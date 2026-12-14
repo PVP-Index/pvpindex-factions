@@ -13,22 +13,19 @@ jobs:
   dynmap-startup:
     name: dynmap smoke — Paper ${{ matrix.mc }}
     runs-on: ubuntu-latest
-    # Upstream Dynmap (3.9-SNAPSHOT) cannot load on MC 26.4 yet (BukkitVersionHelperCB
-    # fails to find server classes), so the hook can never succeed. Non-blocking for 26.4
-    # until Dynmap ships 26.x support; then drop the condition.
-    continue-on-error: ${{ matrix.mc == '26.4' }}
     # Allow enough time for Paper to initialise and both plugins to start.
     timeout-minutes: 15
 
     strategy:
       fail-fast: false
       matrix:
-        mc: ["1.21.11", "26.4"]
+        # MC 26.4 is intentionally absent: Dynmap 3.9-SNAPSHOT cannot load on it yet
+        # (BukkitVersionHelperCB fails to find server classes). Add "26.4" (java "25")
+        # back once Dynmap ships 26.x support.
+        mc: ["1.21.11"]
         include:
           - mc: "1.21.11"
             java: "21"
-          - mc: "26.4"
-            java: "25"
 
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +85,8 @@ jobs:
       - name: Download Dynmap plugin (dynmap.us 3.9-SNAPSHOT spigot build)
         run: |
           mkdir -p server-env/plugins
-          curl -fsSL 'https://dynmap.us/builds/dynmap/Dynmap-3.9-SNAPSHOT-spigot.jar' \
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 \
+            'https://dynmap.us/builds/dynmap/Dynmap-3.9-SNAPSHOT-spigot.jar' \
             -o server-env/plugins/dynmap.jar
           echo "Dynmap plugin: $(wc -c < server-env/plugins/dynmap.jar) bytes"
 
