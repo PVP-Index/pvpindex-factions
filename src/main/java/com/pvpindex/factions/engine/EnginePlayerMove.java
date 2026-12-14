@@ -3,7 +3,6 @@ package com.pvpindex.factions.engine;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.util.MsgUtil;
@@ -97,12 +96,12 @@ public final class EnginePlayerMove implements Listener {
     // -------------------------------------------------------------------------
 
     private TerritoryInfo resolveTerritory(final Chunk chunk) throws StorageException {
-        final Optional<BoardEntry> entry = repos.board().findByChunk(
+        final Optional<String> entry = repos.board().factionIdAt(
             chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
         if (entry.isEmpty()) {
             return new TerritoryInfo(FactionModel.WILDERNESS_ID, "Wilderness", false, null);
         }
-        final String factionId = entry.get().getFactionId();
+        final String factionId = entry.get();
         if (FactionModel.SAFEZONE_ID.equals(factionId)) {
             if (config.isSafeZoneEnabled()) {
                 return new TerritoryInfo(FactionModel.SAFEZONE_ID, "Safezone", false, null);

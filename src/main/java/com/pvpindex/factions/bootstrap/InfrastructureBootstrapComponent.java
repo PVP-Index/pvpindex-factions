@@ -132,7 +132,16 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
             return false;
         }
         context.infra().setDatabaseManager(db);
-        context.infra().setRepositories(new Repositories(db.getStore()));
+        final Repositories repositories = new Repositories(db.getStore());
+        context.infra().setRepositories(repositories);
+        try {
+            repositories.board().loadIndex();
+            logger(context).info("Loaded " + repositories.board().index().size() + " claims into the claim index.");
+        } catch (com.github.ezframework.jaloquent.exception.StorageException e) {
+            // Not fatal: board reads fall back to the database until the index is loaded.
+            logger(context).log(java.util.logging.Level.WARNING,
+                "Failed to load the claim index; falling back to database lookups", e);
+        }
         if (context.infra().getMessagesConfig() != null) {
             context.infra().getMessagesConfig().setRepositories(context.infra().getRepositories());
         }

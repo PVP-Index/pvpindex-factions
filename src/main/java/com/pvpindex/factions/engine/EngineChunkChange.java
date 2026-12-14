@@ -4,7 +4,6 @@ import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.Relation;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.event.FactionChunkClaimEvent;
@@ -82,11 +81,11 @@ public class EngineChunkChange {
                 final FactionModel faction = factionOpt.get();
 
                 // 3. Check chunk is not already claimed — or attempt an overclaim
-                final Optional<BoardEntry> existing = repos.board().findByChunk(
+                final Optional<String> existing = repos.board().factionIdAt(
                     chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
                 FactionModel victimFaction = null;
                 if (existing.isPresent()) {
-                    final String existingFactionId = existing.get().getFactionId();
+                    final String existingFactionId = existing.get();
                     if (!config.isOverclaimingEnabled()) {
                         MsgUtil.send(player, "<red>This chunk is already claimed.");
                         return false;
@@ -236,13 +235,13 @@ public class EngineChunkChange {
                 }
                 final String factionId = pmOpt.get().getFactionId();
 
-                final Optional<BoardEntry> entry = repos.board().findByChunk(
+                final Optional<String> entry = repos.board().factionIdAt(
                     chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
                 if (entry.isEmpty()) {
                     MsgUtil.send(player, "<red>This chunk is not claimed.");
                     return false;
                 }
-                if (!factionId.equals(entry.get().getFactionId())) {
+                if (!factionId.equals(entry.get())) {
                     MsgUtil.send(player, "<red>You can only unclaim your own faction's territory.");
                     return false;
                 }
@@ -330,13 +329,13 @@ public class EngineChunkChange {
         final int[][] offsets = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         final String worldName = chunk.getWorld().getName();
         for (final int[] offset : offsets) {
-            final Optional<BoardEntry> neighbor = repos.board().findByChunk(
+            final Optional<String> neighbor = repos.board().factionIdAt(
                 worldName, chunk.getX() + offset[0], chunk.getZ() + offset[1]);
             if (neighbor.isEmpty()) {
                 // Wilderness border — valid
                 return true;
             }
-            final String neighborFactionId = neighbor.get().getFactionId();
+            final String neighborFactionId = neighbor.get();
             if (factionId.equals(neighborFactionId)) {
                 // Own territory — valid
                 return true;
