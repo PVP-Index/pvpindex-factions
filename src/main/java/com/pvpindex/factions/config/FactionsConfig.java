@@ -486,6 +486,10 @@ public class FactionsConfig {
         return cfg.getBoolean("integrations.lwc.remove-on-claim-change", true);
     }
 
+    public int getPlaceholderCacheSeconds() {
+        return Math.max(0, cfg.getInt("placeholders.cache-seconds", 5));
+    }
+
     public boolean isDiscordSrvEnabled() {
         return cfg.getBoolean("integrations.discordsrv.enabled", false);
     }

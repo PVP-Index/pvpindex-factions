@@ -3,7 +3,6 @@ package com.pvpindex.factions.engine;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.service.PowerService;
@@ -144,13 +143,13 @@ public final class EnginePower implements Runnable, Listener {
             }
 
             // Skip power changes in safezone territory when safe zones are active.
-            final Optional<BoardEntry> claim = repos.board().findByChunk(worldName, chunkX, chunkZ);
+            final Optional<String> claim = repos.board().factionIdAt(worldName, chunkX, chunkZ);
             final Optional<PlayerModel> deadOpt = repos.players().find(deadId);
             final String deadFactionId = deadOpt.map(PlayerModel::getFactionId).orElse(null);
-            final ZoneContext zone = PowerServiceImpl.zoneFromClaim(claim, deadFactionId);
+            final ZoneContext zone = PowerServiceImpl.zoneFromOwner(claim, deadFactionId);
             if (config.isSafeZoneEnabled()
                     && claim.isPresent()
-                    && FactionModel.SAFEZONE_ID.equals(claim.get().getFactionId())) {
+                    && FactionModel.SAFEZONE_ID.equals(claim.get())) {
                 return;
             }
 

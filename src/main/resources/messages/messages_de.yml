@@ -328,7 +328,7 @@ custom:
     leader-transfer-failed: "<red>Das Eigentum konnte nicht übertragen werden."
     promoted: "<green>Gefördert <white>{name}<green>."
     promote-failed: "<red>Dieser Spieler konnte nicht befördert werden."
-    kick-actor: "<yellow>Kicked <white>{Spieler}<yellow>."
+    kick-actor: "<yellow>Kicked <white>{player}<yellow>."
   faction:
     disbanded: "<yellow>Ihre Fraktion wurde aufgelöst."
     disband-failed: "<red>Fraktion konnte nicht aufgelöst werden."

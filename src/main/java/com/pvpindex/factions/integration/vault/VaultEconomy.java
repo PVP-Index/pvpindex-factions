@@ -43,9 +43,16 @@ public class VaultEconomy {
      */
     private Economy economy() {
         if (!vaultPresent) return null;
-        final RegisteredServiceProvider<Economy> rsp =
-            Bukkit.getServicesManager().getRegistration(Economy.class);
-        return rsp != null ? rsp.getProvider() : null;
+        try {
+            final RegisteredServiceProvider<Economy> rsp =
+                Bukkit.getServicesManager().getRegistration(Economy.class);
+            return rsp != null ? rsp.getProvider() : null;
+        } catch (LinkageError e) {
+            // Vault API classes are not loadable (plugin absent or incompatible): degrade to no economy.
+            vaultPresent = false;
+            logger.warning("Vault API classes could not be loaded - economy features disabled: " + e.getMessage());
+            return null;
+        }
     }
 
     /** @return {@code true} if Vault is present and an economy provider is registered. */

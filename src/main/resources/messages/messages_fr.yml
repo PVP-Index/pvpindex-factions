@@ -60,25 +60,25 @@ faction:
 
 member:
   joined: "<green>Vous avez rejoint la faction <yellow>{faction}</yellow>."
-  player-joined: "<green>{joueur} a rejoint votre faction."
+  player-joined: "<green>{player} a rejoint votre faction."
   left: "<yellow>Vous avez quitté la faction <yellow>{faction}</yellow>."
-  player-left: "<yellow>{joueur} a quitté votre faction."
+  player-left: "<yellow>{player} a quitté votre faction."
   kicked: "<red>Vous avez été expulsé de <yellow>{faction}</yellow> par <yellow>{kicker}</yellow>."
-  player-kicked: "<yellow>{joueur} a été expulsé par {kicker}."
-  not-member: "<red>{joueur} n'est pas membre de votre faction."
+  player-kicked: "<yellow>{player} a été expulsé par {kicker}."
+  not-member: "<red>{player} n'est pas membre de votre faction."
   cannot-kick-self: "<red>Vous ne pouvez pas vous donner un coup de pied."
   cannot-kick-leader: "<red>Vous ne pouvez pas expulser le chef de faction."
 
 invite:
-  sent: "<green>Invitation envoyée à <yellow>{joueur}</yellow>."
+  sent: "<green>Invitation envoyée à <yellow>{player}</yellow>."
   received: >-
-    <yellow>{joueur} vous a invité à rejoindre <gold>{faction}</gold>. Tapez <green>/f rejoignez {faction}</green> pour accepter.
+    <yellow>{player} vous a invité à rejoindre <gold>{faction}</gold>. Tapez <green>/f rejoignez {faction}</green> pour accepter.
   summary: "<gold>Vous avez <white>{count}</white> en attente d'invitation(s) de faction :"
   summary-line: "<yellow>- <white>{faction}</white> <gray>(invité par <white>{inviter}</white>)"
   accepted: "<green>Vous avez accepté l'invitation à <yellow>{faction}</yellow>."
   declined: "<yellow>Vous avez refusé l'invitation à <yellow>{faction}</yellow>."
   expired: "<red>Votre invitation à <yellow>{faction}</yellow> a expiré."
-  already-invited: "<red>{joueur} a déjà une invitation en attente."
+  already-invited: "<red>{player} a déjà une invitation en attente."
   not-invited: "<red>Vous n'avez pas d'invitation en attente de cette faction."
   no-invite-pending: "<red>Vous n'avez aucune invitation en attente."
   received-short: "<yellow>{faction}<gray> vous a invité dans sa faction !"
@@ -192,23 +192,23 @@ power:
   history-entry-loss: "<dark_aqua>{time} <white>{reason} <red>{delta} <gray>\u2192 <white>{power_after}"
   history-storage-error: "<red>Une erreur de stockage s'est produite. Veuillez réessayer."
   blocked-frozen: "<yellow>Changement de puissance bloqué pendant le gel. Source : <white>{source}</white>."
-  staff-blocked-frozen: "<gray>[Puissance] <white>{joueur}</white> bloqué par le gel. Source : <white>{source}</white>."
+  staff-blocked-frozen: "<gray>[Puissance] <white>{player}</white> bloqué par le gel. Source : <white>{source}</white>."
   change-actor: "<gray>Puissance <white>{before}</white> -> <white>{after}</white> (<yellow>{delta}</yellow>)"
-  change-faction: "<gray>[Faction] <white>{joueur}</white> : <yellow>{delta}</yellow> (<white>{after}</white>)"
+  change-faction: "<gray>[Faction] <white>{player}</white> : <yellow>{delta}</yellow> (<white>{after}</white>)"
   change-staff: >-
-    <gray>[Puissance] <white>{joueur}</white> {delta} ({before} -> {after}) <dark_gray>{source} {reason} {world} {zone}
-  admin-view: "<gray>[Puissance] <white>{joueur}</white> puissance=<yellow>{power}</yellow>, gelé=<yellow>{frozen}</yellow>"
+    <gray>[Puissance] <white>{player}</white> {delta} ({before} -> {after}) <dark_gray>{source} {reason} {world} {zone}
+  admin-view: "<gray>[Puissance] <white>{player}</white> puissance=<yellow>{power}</yellow>, gelé=<yellow>{frozen}</yellow>"
   admin-set-success: >-
-    <green>Régler la puissance pour <white>{joueur}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
+    <green>Régler la puissance pour <white>{player}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
   admin-add-success: >-
-    <green>Ajout de la puissance <yellow>{delta}</yellow> à <white>{joueur}</white> (<yellow>{before}</yellow> ->
+    <green>Ajout de la puissance <yellow>{delta}</yellow> à <white>{player}</white> (<yellow>{before}</yellow> ->
     <yellow>{after}</yellow>).
   admin-remove-success: >-
-    <green>Suppression de l'alimentation <yellow>{delta}</yellow> de <white>{joueur}</white> (<yellow>{before}</yellow> ->
+    <green>Suppression de l'alimentation <yellow>{delta}</yellow> de <white>{player}</white> (<yellow>{before}</yellow> ->
     <yellow>{after}</yellow>).
   admin-reset-success: >-
-    <green>Réinitialiser l'alimentation pour <white>{joueur}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
-  admin-freeze-success: "<green>Le gel de puissance pour <white>{joueur}</white> est désormais <yellow>{state}</yellow>."
+    <green>Réinitialiser l'alimentation pour <white>{player}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
+  admin-freeze-success: "<green>Le gel de puissance pour <white>{player}</white> est désormais <yellow>{state}</yellow>."
 
 raidable:
   became-raidable: "<red>\u26a0 Votre faction est désormais accessible en raid ! Les ennemis peuvent envahir vos terres."
@@ -334,7 +334,7 @@ custom:
     leader-transfer-failed: "<red>Impossible de transférer la propriété."
     promoted: "<green>Promu <white>{name}<green>."
     promote-failed: "<red>Impossible de promouvoir ce joueur."
-    kick-actor: "<yellow> Coup de pied <white>{joueur}<yellow>."
+    kick-actor: "<yellow> Coup de pied <white>{player}<yellow>."
   faction:
     disbanded: "<yellow>Votre faction a été dissoute."
     disband-failed: "<red>Échec de la dissolution de la faction."
@@ -353,7 +353,7 @@ custom:
       <yellow>#{rank} <white>{name}<gray> | puissance <white>{power}<gray> | terrain <white>{land}<gray> | banque <white>{bank}
   invite:
     target-already-in-faction: "<red>Ce joueur fait déjà partie d'une faction."
-    sent: "<green>Invité <white>{joueur}<green>."
+    sent: "<green>Invité <white>{player}<green>."
     already-pending: "<red>Impossible d'inviter ce joueur (déjà en attente ?)."
   gui:
     menu-not-found: "<red>Menu GUI inconnu : <yellow>{menu}"

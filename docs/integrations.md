@@ -21,3 +21,4 @@ Use the pages in this section for setup, config toggles, and validation steps pe
 7. [LWC / LWCX](integrations/lwc.md)
 8. [TeamsAPI](integrations/teamsapi.md)
 9. [EzEconomy (via Vault)](integrations/ezeconomy.md)
+10. [Running Standalone](integrations/standalone.md)

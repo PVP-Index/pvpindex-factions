@@ -219,16 +219,20 @@ public class FactionServiceImpl implements FactionService {
 
             Bukkit.getPluginManager().callEvent(new FactionDisbandEvent(opt.get()));
 
-            repos.factions().transaction(() -> {
-                repos.board().deleteByFactionId(factionId);
-                repos.warps().deleteByFactionId(factionId);
-                repos.teamChests().deleteByFactionId(factionId);
-                repos.invitations().deleteByFactionId(factionId);
-                repos.ranks().deleteByFactionId(factionId);
-                repos.players().clearFactionMembers(factionId);
-                clearIncomingRelations(factionId);
-                repos.factions().delete(factionId);
-            });
+            try {
+                repos.factions().transaction(() -> {
+                    repos.board().deleteByFactionId(factionId);
+                    repos.warps().deleteByFactionId(factionId);
+                    repos.teamChests().deleteByFactionId(factionId);
+                    repos.invitations().deleteByFactionId(factionId);
+                    repos.ranks().deleteByFactionId(factionId);
+                    repos.players().clearFactionMembers(factionId);
+                    clearIncomingRelations(factionId);
+                    repos.factions().delete(factionId);
+                });
+            } finally {
+                resyncClaimIndex();
+            }
 
             return true;
         } catch (StorageException e) {
@@ -879,39 +883,43 @@ public class FactionServiceImpl implements FactionService {
                 .map(pm -> UUID.fromString(pm.getId()))
                 .toList();
 
-            repos.factions().transaction(() -> {
-                // Transfer bank balance
-                targetFaction.setMoney(targetFaction.getMoney() + senderFaction.getMoney());
-                repos.factions().save(targetFaction);
+            try {
+                repos.factions().transaction(() -> {
+                    // Transfer bank balance
+                    targetFaction.setMoney(targetFaction.getMoney() + senderFaction.getMoney());
+                    repos.factions().save(targetFaction);
 
-                // Transfer claims
-                for (final var entry : repos.board().findByFactionId(senderFactionId)) {
-                    entry.setFactionId(targetFactionId);
-                    repos.board().save(entry);
-                }
+                    // Transfer claims
+                    for (final var entry : repos.board().findByFactionId(senderFactionId)) {
+                        entry.setFactionId(targetFactionId);
+                        repos.board().save(entry);
+                    }
 
-                // Transfer warps
-                for (final var warp : repos.warps().findByFactionId(senderFactionId)) {
-                    warp.setFactionId(targetFactionId);
-                    repos.warps().save(warp);
-                }
+                    // Transfer warps
+                    for (final var warp : repos.warps().findByFactionId(senderFactionId)) {
+                        warp.setFactionId(targetFactionId);
+                        repos.warps().save(warp);
+                    }
 
-                // Migrate members to target faction at default rank
-                for (final var pm : repos.players().findByFactionId(senderFactionId)) {
-                    pm.setFactionId(targetFactionId);
-                    pm.setRankId(defaultRank.getId());
-                    pm.setJoinedAt(System.currentTimeMillis());
-                    repos.players().save(pm);
-                }
+                    // Migrate members to target faction at default rank
+                    for (final var pm : repos.players().findByFactionId(senderFactionId)) {
+                        pm.setFactionId(targetFactionId);
+                        pm.setRankId(defaultRank.getId());
+                        pm.setJoinedAt(System.currentTimeMillis());
+                        repos.players().save(pm);
+                    }
 
-                // Clean up sender faction (no disbandFaction() — assets already transferred)
-                repos.invitations().deleteByFactionId(senderFactionId);
-                repos.mergeRequests().deleteBySenderFactionId(senderFactionId);
-                repos.mergeRequests().deleteByTargetFactionId(senderFactionId);
-                repos.ranks().deleteByFactionId(senderFactionId);
-                clearIncomingRelations(senderFactionId);
-                repos.factions().delete(senderFactionId);
-            });
+                    // Clean up sender faction (no disbandFaction() — assets already transferred)
+                    repos.invitations().deleteByFactionId(senderFactionId);
+                    repos.mergeRequests().deleteBySenderFactionId(senderFactionId);
+                    repos.mergeRequests().deleteByTargetFactionId(senderFactionId);
+                    repos.ranks().deleteByFactionId(senderFactionId);
+                    clearIncomingRelations(senderFactionId);
+                    repos.factions().delete(senderFactionId);
+                });
+            } finally {
+                resyncClaimIndex();
+            }
 
             // Fire join events for migrated players outside the transaction
             for (final UUID playerUUID : migratedPlayers) {
@@ -1007,25 +1015,42 @@ public class FactionServiceImpl implements FactionService {
             return;
         }
         try {
-            repos.factions().transaction(() -> {
-                if (preset.home() != null) {
-                    faction.setHomeWorld(preset.home().world());
-                    faction.setHomeX(preset.home().x());
-                    faction.setHomeY(preset.home().y());
-                    faction.setHomeZ(preset.home().z());
-                    faction.setHomeYaw(preset.home().yaw());
-                    faction.setHomePitch(preset.home().pitch());
-                    repos.factions().save(faction);
-                }
-                for (final PredefinedConfigManager.ClaimPreset claim : preset.claims()) {
-                    if (repos.board().findByChunk(claim.world(), claim.x(), claim.z()).isEmpty()) {
-                        repos.board().claimChunk(claim.world(), claim.x(), claim.z(), faction.getId());
+            try {
+                repos.factions().transaction(() -> {
+                    if (preset.home() != null) {
+                        faction.setHomeWorld(preset.home().world());
+                        faction.setHomeX(preset.home().x());
+                        faction.setHomeY(preset.home().y());
+                        faction.setHomeZ(preset.home().z());
+                        faction.setHomeYaw(preset.home().yaw());
+                        faction.setHomePitch(preset.home().pitch());
+                        repos.factions().save(faction);
                     }
-                }
-            });
+                    for (final PredefinedConfigManager.ClaimPreset claim : preset.claims()) {
+                        if (repos.board().findByChunk(claim.world(), claim.x(), claim.z()).isEmpty()) {
+                            repos.board().claimChunk(claim.world(), claim.x(), claim.z(), faction.getId());
+                        }
+                    }
+                });
+            } finally {
+                resyncClaimIndex();
+            }
             manager.setCreated(preset.name(), true);
         } catch (StorageException e) {
             logger.log(Level.WARNING, "Failed to apply predefined seed for faction " + faction.getName(), e);
+        }
+    }
+
+    /**
+     * Rebuild the in-memory claim index from the database after a multi-step transaction that
+     * touched the board. If the transaction rolled back, this discards the index entries that
+     * were written through before the rollback, so the index cannot drift from the database.
+     */
+    private void resyncClaimIndex() {
+        try {
+            repos.board().loadIndex();
+        } catch (StorageException e) {
+            logger.log(Level.SEVERE, "Failed to resync claim index after transaction", e);
         }
     }
 

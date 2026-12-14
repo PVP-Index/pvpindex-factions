@@ -5,6 +5,7 @@ import com.pvpindex.factions.integration.discordsrv.DiscordSrvNotifier;
 import com.pvpindex.factions.integration.dynmap.DynmapLayer;
 import com.pvpindex.factions.integration.ezcountdown.EzCountdownNotifier;
 import com.pvpindex.factions.integration.placeholderapi.FactionsPlaceholders;
+import com.pvpindex.factions.integration.placeholderapi.PlaceholderCacheInvalidator;
 import com.pvpindex.factions.metrics.BStatsMetricsManager;
 
 /**
@@ -68,9 +69,19 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
             return;
         }
 
-        new FactionsPlaceholders(context.infra().getRepositories(), logger(context)).register();
-        logger(context).info("PlaceholderAPI hooked.");
-        context.setPlaceholderApiEnabled(true);
+        try {
+            final FactionsPlaceholders placeholders = new FactionsPlaceholders(
+                context.infra().getRepositories(), logger(context),
+                context.infra().getConfig().getPlaceholderCacheSeconds());
+            placeholders.register();
+            context.plugin().getServer().getPluginManager()
+                .registerEvents(new PlaceholderCacheInvalidator(placeholders), context.plugin());
+            logger(context).info("PlaceholderAPI hooked.");
+            context.setPlaceholderApiEnabled(true);
+        } catch (LinkageError e) {
+            logger(context).warning("Failed to hook PlaceholderAPI: " + e.getMessage());
+            context.setPlaceholderApiEnabled(false);
+        }
     }
 
     private void initDynmap(final BootstrapContext context) {
@@ -92,7 +103,7 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
             } else {
                 context.setDynmapEnabled(false);
             }
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             logger(context).warning("Failed to hook dynmap: " + e.getMessage());
             context.setDynmapEnabled(false);
         }

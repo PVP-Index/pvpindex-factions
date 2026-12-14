@@ -182,6 +182,12 @@ Each built-in flag has two keys: `default` (boolean) and `player-editable` (bool
 |---|---|---|
 | `factions.merge.enabled` | Enable the `/f merge send` and `/f merge accept` commands. Off by default — turn on to allow factions to absorb one another. | `enabled: false` |
 
+### `placeholders.*`
+
+| Key | Description | Example |
+|---|---|---|
+| `placeholders.cache-seconds` | Per-player PlaceholderAPI value cache TTL in seconds. `0` disables caching. | `cache-seconds: 5` |
+
 ### `integrations.*`
 
 | Key | Description | Example |
