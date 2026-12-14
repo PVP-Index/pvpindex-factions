@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Performance
+
+- Added an in-memory claim index (chunk to faction id) that is loaded at startup and written through from `BoardRepository` on every claim, unclaim, overclaim, disband, merge and admin claim change. Hot event handlers (block protection, PvP, fire spread, explosions, territory-change messages, death power loss, claim/unclaim checks) and claim counts no longer run synchronous database queries on the main thread to resolve chunk ownership. The database remains the source of truth, and the index falls back to database lookups until it is loaded.
+
 ## [1.1.9] - 2026-06-07
 
 ### Fixed

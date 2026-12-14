@@ -247,10 +247,21 @@ public final class PowerServiceImpl implements PowerService {
     }
 
     public static ZoneContext zoneFromClaim(final Optional<BoardEntry> claim, final String factionId) {
-        if (claim.isEmpty()) {
+        return zoneFromOwner(claim.map(BoardEntry::getFactionId), factionId);
+    }
+
+    /**
+     * Resolve the zone context from the owning faction id of a chunk (as served by the claim index).
+     *
+     * @param owner owning faction id, or empty if unclaimed
+     * @param factionId the acting player's faction id, may be null
+     * @return the zone context
+     */
+    public static ZoneContext zoneFromOwner(final Optional<String> owner, final String factionId) {
+        if (owner.isEmpty()) {
             return ZoneContext.WILDERNESS;
         }
-        final String fid = claim.get().getFactionId();
+        final String fid = owner.get();
         if (FactionModel.SAFEZONE_ID.equals(fid)) {
             return ZoneContext.SAFEZONE;
         }
