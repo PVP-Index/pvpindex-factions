@@ -6,6 +6,16 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- Startup config validation (`ConfigValidator`) for `config.yml`, `roles.yml`, `gui.yml` and `notifications.yml`. Missing keys, wrong types, out-of-range values, unknown enum values (GUI actions, EzCountdown display types), invalid materials and dangling menu references are logged as `WARN`/`ERROR` lines naming the file and YAML path. Invalid values fall back to their defaults in memory instead of failing startup.
+- `LocaleParityTest` verifies that every bundled locale has the same keys and the same `{placeholders}` and MiniMessage formatting tags as English.
+
+### Fixed
+
+- Translated `{placeholder}` names in the `de` (`{Spieler}`) and `fr` (`{joueur}`) message bundles, which were never substituted at runtime; they now use the English names.
+- Added the missing `language.override-disabled` message to the `ru` and `zh` bundles and the missing `<green>` formatting in two `ja` merge messages.
+
 ## [1.1.9] - 2026-06-07
 
 ### Fixed
