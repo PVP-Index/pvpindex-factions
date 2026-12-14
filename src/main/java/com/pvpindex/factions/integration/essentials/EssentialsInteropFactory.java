@@ -26,6 +26,15 @@ public final class EssentialsInteropFactory {
             logger.info("EssentialsX not found — interop disabled.");
             return new NoopEssentialsInterop();
         }
+        try {
+            return createInterop(essentials, logger);
+        } catch (LinkageError e) {
+            logger.warning("Essentials classes could not be loaded — interop disabled: " + e.getMessage());
+            return new NoopEssentialsInterop();
+        }
+    }
+
+    private static EssentialsInterop createInterop(final Plugin essentials, final Logger logger) {
         if (!(essentials instanceof IEssentials)) {
             logger.warning("Found plugin named 'Essentials' but it does not implement IEssentials"
                 + " — interop disabled.");

@@ -6,13 +6,20 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Changed
+
+- Hardened soft-dependency handling: Vault, EssentialsX, EzCountdown, PlaceholderAPI, dynmap, WorldGuard region sync and the TeamsAPI command bridge now treat linkage errors (provider classes not loadable) as "provider absent" instead of failing startup or economy calls.
+
+### Added
+
+- Tests proving the plugin runs standalone: a compiled-class scan that restricts optional API references to adapter classes, a hiding class loader test for each integration entry point, and an optional-hooks bootstrap test.
+- Docs page "Running Standalone".
+- Startup config validation (`ConfigValidator`) for `config.yml`, `roles.yml`, `gui.yml` and `notifications.yml`. Missing keys, wrong types, out-of-range values, unknown enum values (GUI actions, EzCountdown display types), invalid materials and dangling menu references are logged as `WARN`/`ERROR` lines naming the file and YAML path. Invalid values fall back to their defaults in memory instead of failing startup.
+- `LocaleParityTest` verifies that every bundled locale has the same keys and the same `{placeholders}` and MiniMessage formatting tags as English.
+
 ### Performance
 
 - Added an in-memory claim index (chunk to faction id) that is loaded at startup and written through from `BoardRepository` on every claim, unclaim, overclaim, disband, merge and admin claim change. Hot event handlers (block protection, PvP, fire spread, explosions, territory-change messages, death power loss, claim/unclaim checks) and claim counts no longer run synchronous database queries on the main thread to resolve chunk ownership. The database remains the source of truth, and the index falls back to database lookups until it is loaded.
-### Added
-
-- Startup config validation (`ConfigValidator`) for `config.yml`, `roles.yml`, `gui.yml` and `notifications.yml`. Missing keys, wrong types, out-of-range values, unknown enum values (GUI actions, EzCountdown display types), invalid materials and dangling menu references are logged as `WARN`/`ERROR` lines naming the file and YAML path. Invalid values fall back to their defaults in memory instead of failing startup.
-- `LocaleParityTest` verifies that every bundled locale has the same keys and the same `{placeholders}` and MiniMessage formatting tags as English.
 
 ### Fixed
 
