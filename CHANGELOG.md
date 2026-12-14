@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- PlaceholderAPI values are now cached per player for `placeholders.cache-seconds` (default `5`, `0` disables) to avoid repeated database lookups from scoreboards and tablists. Join/leave/create/disband, claim/unclaim and bank events invalidate the cache; other changes (power, roles) show up after the TTL.
+
 ## [1.1.9] - 2026-06-07
 
 ### Fixed

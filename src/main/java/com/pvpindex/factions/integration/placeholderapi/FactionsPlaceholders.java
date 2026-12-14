@@ -6,6 +6,7 @@ import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.model.RankModel;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -28,10 +29,33 @@ public final class FactionsPlaceholders extends PlaceholderExpansion {
 
     private final Repositories repos;
     private final Logger logger;
+    private final PlaceholderCache cache;
 
     public FactionsPlaceholders(final Repositories repos, final Logger logger) {
+        this(repos, logger, 0);
+    }
+
+    /**
+     * @param cacheSeconds TTL for resolved values; {@code 0} (or negative) disables caching
+     */
+    public FactionsPlaceholders(final Repositories repos, final Logger logger, final int cacheSeconds) {
+        this(repos, logger, new PlaceholderCache(cacheSeconds));
+    }
+
+    FactionsPlaceholders(final Repositories repos, final Logger logger, final PlaceholderCache cache) {
         this.repos = repos;
         this.logger = logger;
+        this.cache = cache;
+    }
+
+    /** Drops all cached placeholder values (call after faction/membership/claim/power changes). */
+    public void invalidateAll() {
+        cache.invalidateAll();
+    }
+
+    /** Drops cached placeholder values for one player. */
+    public void invalidatePlayer(final UUID playerId) {
+        cache.invalidatePlayer(playerId.toString());
     }
 
     @Override
@@ -57,7 +81,7 @@ public final class FactionsPlaceholders extends PlaceholderExpansion {
     @Override
     public @Nullable String onRequest(final OfflinePlayer player, final @NotNull String params) {
         try {
-            return resolve(player, params);
+            return cache.get(player.getUniqueId().toString(), params, () -> resolve(player, params));
         } catch (StorageException e) {
             logger.log(Level.WARNING, "PlaceholderAPI lookup failed for " + params, e);
             return "";
