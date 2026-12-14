@@ -12,6 +12,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- PlaceholderAPI values are now cached per player for `placeholders.cache-seconds` (default `5`, `0` disables) to avoid repeated database lookups from scoreboards and tablists. Join/leave/create/disband, claim/unclaim and bank events invalidate the cache; other changes (power, roles) show up after the TTL.
 - Tests proving the plugin runs standalone: a compiled-class scan that restricts optional API references to adapter classes, a hiding class loader test for each integration entry point, and an optional-hooks bootstrap test.
 - Docs page "Running Standalone".
 - Startup config validation (`ConfigValidator`) for `config.yml`, `roles.yml`, `gui.yml` and `notifications.yml`. Missing keys, wrong types, out-of-range values, unknown enum values (GUI actions, EzCountdown display types), invalid materials and dangling menu references are logged as `WARN`/`ERROR` lines naming the file and YAML path. Invalid values fall back to their defaults in memory instead of failing startup.

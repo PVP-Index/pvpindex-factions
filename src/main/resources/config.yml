@@ -253,6 +253,13 @@ factions:
 
 # Soft-integration toggles. The plugin checks for the provider plugin at startup
 # and gracefully disables the integration if it is absent.
+# PlaceholderAPI value cache. Scoreboards/tablists request placeholders many times per second, so
+# resolved values are cached per player for this many seconds. 0 disables caching. Faction
+# join/leave/create/disband, claim/unclaim and bank events clear the cache; other changes
+# (e.g. power regeneration, role edits) become visible once the TTL expires.
+placeholders:
+  cache-seconds: 5
+
 integrations:
   vault: true
   worldguard: true
