@@ -69,14 +69,19 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
             return;
         }
 
-        final FactionsPlaceholders placeholders = new FactionsPlaceholders(
-            context.infra().getRepositories(), logger(context),
-            context.infra().getConfig().getPlaceholderCacheSeconds());
-        placeholders.register();
-        context.plugin().getServer().getPluginManager()
-            .registerEvents(new PlaceholderCacheInvalidator(placeholders), context.plugin());
-        logger(context).info("PlaceholderAPI hooked.");
-        context.setPlaceholderApiEnabled(true);
+        try {
+            final FactionsPlaceholders placeholders = new FactionsPlaceholders(
+                context.infra().getRepositories(), logger(context),
+                context.infra().getConfig().getPlaceholderCacheSeconds());
+            placeholders.register();
+            context.plugin().getServer().getPluginManager()
+                .registerEvents(new PlaceholderCacheInvalidator(placeholders), context.plugin());
+            logger(context).info("PlaceholderAPI hooked.");
+            context.setPlaceholderApiEnabled(true);
+        } catch (LinkageError e) {
+            logger(context).warning("Failed to hook PlaceholderAPI: " + e.getMessage());
+            context.setPlaceholderApiEnabled(false);
+        }
     }
 
     private void initDynmap(final BootstrapContext context) {
@@ -98,7 +103,7 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
             } else {
                 context.setDynmapEnabled(false);
             }
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             logger(context).warning("Failed to hook dynmap: " + e.getMessage());
             context.setDynmapEnabled(false);
         }

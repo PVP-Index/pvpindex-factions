@@ -41,7 +41,7 @@ public class EzCountdownNotifier {
                 .getDeclaredConstructor(Logger.class)
                 .newInstance(logger);
             return true;
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             logger.warning("Failed to load EzCountdown integration: " + e.getMessage());
             return false;
         }

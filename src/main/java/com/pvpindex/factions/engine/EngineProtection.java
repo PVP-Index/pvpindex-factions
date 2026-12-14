@@ -5,7 +5,6 @@ import com.pvpindex.factions.FactionFlag;
 import com.pvpindex.factions.Relation;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.integration.worldguard.TerritoryGuard;
@@ -145,13 +144,13 @@ public final class EngineProtection implements Listener {
             }
 
             final org.bukkit.Chunk chunk = event.getEntity().getLocation().getChunk();
-            final Optional<BoardEntry> entry = repos.board().findByChunk(
+            final Optional<String> entry = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
             if (entry.isEmpty()) {
                 // Wilderness — PvP follows server rules
                 return;
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId) && config.isSafeZoneEnabled()) {
                 event.setCancelled(true);
                 MsgUtil.sendKey(attacker, "custom.protection.pvp-safezone",
@@ -199,12 +198,12 @@ public final class EngineProtection implements Listener {
         }
         try {
             final org.bukkit.Chunk chunk = event.getSource().getChunk();
-            final Optional<BoardEntry> entry = repos.board().findByChunk(
+            final Optional<String> entry = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
             if (entry.isEmpty()) {
                 return;
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId)
                     || FactionModel.WARZONE_ID.equals(factionId)) {
                 return;
@@ -224,12 +223,12 @@ public final class EngineProtection implements Listener {
     private boolean isProtectedFromExplosion(final Block block) {
         try {
             final org.bukkit.Chunk chunk = block.getChunk();
-            final Optional<BoardEntry> entry = repos.board().findByChunk(
+            final Optional<String> entry = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
             if (entry.isEmpty()) {
                 return false;
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId)
                     || FactionModel.WARZONE_ID.equals(factionId)) {
                 return true; // Always protect zones
@@ -286,12 +285,12 @@ public final class EngineProtection implements Listener {
             if (pm.isEmpty() || !pm.get().isInFaction()) {
                 return false;
             }
-            final Optional<BoardEntry> entry = repos.board().findByChunk(
+            final Optional<String> entry = repos.board().factionIdAt(
                 block.getWorld().getName(), block.getChunk().getX(), block.getChunk().getZ());
             if (entry.isEmpty()) {
                 return false;
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId)
                     || FactionModel.WARZONE_ID.equals(factionId)) {
                 return false;
@@ -320,12 +319,12 @@ public final class EngineProtection implements Listener {
             if (pm.isPresent() && pm.get().isOverriding()) {
                 return true;
             }
-            final Optional<BoardEntry> entry = repos.board().findByChunk(
+            final Optional<String> entry = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
             if (entry.isEmpty()) {
                 return true; // Wilderness — allowed
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId) && config.isSafeZoneEnabled()) {
                 return false; // Safezone — no building
             }
