@@ -14,17 +14,19 @@ jobs:
     name: dynmap smoke — Paper ${{ matrix.mc }}
     runs-on: ubuntu-latest
     # Upstream Dynmap (3.9-SNAPSHOT) cannot load on MC 26.4 yet (BukkitVersionHelperCB
-    # fails to find server classes), so the hook can never succeed. Non-blocking until
-    # Dynmap ships 26.x support; then remove this line.
-    continue-on-error: true
+    # fails to find server classes), so the hook can never succeed. Non-blocking for 26.4
+    # until Dynmap ships 26.x support; then drop the condition.
+    continue-on-error: ${{ matrix.mc == '26.4' }}
     # Allow enough time for Paper to initialise and both plugins to start.
     timeout-minutes: 15
 
     strategy:
       fail-fast: false
       matrix:
-        mc: ["26.4"]
+        mc: ["1.21.11", "26.4"]
         include:
+          - mc: "1.21.11"
+            java: "21"
           - mc: "26.4"
             java: "25"
 

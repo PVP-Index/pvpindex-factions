@@ -20,15 +20,23 @@ jobs:
       fail-fast: false
       matrix:
         platform: [paper, folia, spigot]
-        mc: ["26.4"]
+        mc: ["1.21.4", "26.3", "26.4"]
+        exclude:
+          # Folia has no 26.4 build yet (latest is 26.3); drop this once it does.
+          - platform: folia
+            mc: "26.4"
         include:
+          - mc: "1.21.4"
+            java: "21"
+          - mc: "26.3"
+            java: "25"
           - mc: "26.4"
             java: "25"
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Java 25
+      - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin

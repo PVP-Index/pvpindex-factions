@@ -269,13 +269,13 @@
         </resources>
 
         <plugins>
-            <!-- Java 25 bytecode — Paper 26.x requires Java 25 -->
+            <!-- Java 21 bytecode — keeps Paper 1.21.x (Java 21) through 26.x (Java 25) supported; compiled against the newest API -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.16.0</version>
                 <configuration>
-                    <release>25</release>
+                    <release>21</release>
                     <encoding>UTF-8</encoding>
                     <!-- Workaround for intermittent Maven compiler incremental cache crash:
                          "Cannot load from object array because \"this.hashes\" is null" -->
