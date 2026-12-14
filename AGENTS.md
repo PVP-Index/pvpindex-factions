@@ -67,9 +67,9 @@ This is a Maven project.
 - Build shaded plugin jar: `mvn package`
 - Run tests plus Checkstyle: `mvn verify`
 
-The build targets Java 21 bytecode for Paper 1.21.4. The Maven `java.version` property may
+The build targets Java 25 bytecode for Paper 26.4. The Maven `java.version` property may
 reference a newer local JDK, but source compatibility should remain suitable for Paper's
-Java 21 baseline.
+Java 25 baseline.
 
 Checkstyle runs during `verify` using `checkstyle.xml`. Keep Java files UTF-8, with no
 trailing whitespace, no star imports, and lines at or below 130 characters unless the

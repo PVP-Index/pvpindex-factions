@@ -170,10 +170,14 @@ class CmdMapTest extends CommandTestBase {
     }
 
 
+    private static String clickValue(final ClickEvent click) {
+        return click.payload() instanceof ClickEvent.Payload.Text text ? text.value() : "";
+    }
+
     private boolean hasClaimAtClick(final Component component) {
         final ClickEvent click = component.clickEvent();
         if (click != null && click.action() == ClickEvent.Action.RUN_COMMAND
-                && click.value().startsWith("/f claim at ")) {
+                && clickValue(click).startsWith("/f claim at ")) {
             return true;
         }
         for (final Component child : component.children()) {
@@ -189,7 +193,7 @@ class CmdMapTest extends CommandTestBase {
         final ClickEvent click = component.clickEvent();
         if (click != null
             && click.action() == ClickEvent.Action.RUN_COMMAND
-            && click.value().equals("/f claim at " + x + " " + z)) {
+            && clickValue(click).equals("/f claim at " + x + " " + z)) {
             return true;
         }
         for (final Component child : component.children()) {
