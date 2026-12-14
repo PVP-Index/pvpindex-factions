@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-14
+
 ### Changed
 
 - Hardened soft-dependency handling: Vault, EssentialsX, EzCountdown, PlaceholderAPI, dynmap, WorldGuard region sync and the TeamsAPI command bridge now treat linkage errors (provider classes not loadable) as "provider absent" instead of failing startup or economy calls.
@@ -24,6 +26,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Fixed
 
+- Death streak state (`lastDeathAt`, `deathStreak`) is now saved before death power is applied. It was previously discarded when the power service re-loaded the player, so the death-streak multiplier never took effect.
 - Translated `{placeholder}` names in the `de` (`{Spieler}`) and `fr` (`{joueur}`) message bundles, which were never substituted at runtime; they now use the English names.
 - Added the missing `language.override-disabled` message to the `ru` and `zh` bundles and the missing `<green>` formatting in two `ja` merge messages.
 
