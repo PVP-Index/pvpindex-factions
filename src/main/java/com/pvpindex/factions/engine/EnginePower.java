@@ -176,6 +176,9 @@ public final class EnginePower implements Runnable, Listener {
                     }
                     deadModel.setLastDeathAt(now);
                     deadModel.setDeathStreak(streak);
+                    // PowerService#apply re-loads the player from the repository, so the streak
+                    // state must be persisted first or it is lost and the multiplier never applies.
+                    repos.players().save(deadModel);
                 }
 
                 final PowerService.Result deathResult = powerService.apply(new PowerService.Request(
