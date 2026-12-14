@@ -305,17 +305,31 @@ class EnginePowerTest {
     }
 
     /**
-     * Documents CURRENT behaviour that looks like a bug: the engine mutates {@code lastDeathAt} and
-     * {@code deathStreak} on the loaded {@link PlayerModel} but never saves it, and
-     * {@code PowerServiceImpl#apply} re-loads the player from the repository before saving, so the
-     * streak state would be lost against a real store. See PR description.
+     * The streak fields must be saved BEFORE {@code powerService.apply}, because the service re-loads
+     * the player from the repository and would otherwise discard them.
      */
     @Test
-    @DisplayName("death streak fields are never saved by the engine (suspected bug)")
-    void deathStreakStateNotPersistedByEngine() throws StorageException {
+    @DisplayName("death streak state is persisted before the power change is applied")
+    void deathStreakStatePersistedBeforeApply() throws StorageException {
         when(config.isDeathStreakEnabled()).thenReturn(true);
         when(config.getDeathStreakWindowSeconds()).thenReturn(600);
         when(config.getDeathStreakMultiplier()).thenReturn(1.5);
+        deadModel.setDeathStreak(1);
+        deadModel.setLastDeathAt(System.currentTimeMillis() - 1000L);
+
+        engine.onDeath(deathEvent);
+
+        final org.mockito.InOrder order = org.mockito.Mockito.inOrder(players, powerService);
+        order.verify(players).save(deadModel);
+        order.verify(powerService).apply(argThatSource(Source.DEATH));
+        assertEquals(2, deadModel.getDeathStreak());
+        assertTrue(deadModel.getLastDeathAt() > 0);
+    }
+
+    @Test
+    @DisplayName("player is not saved by the engine when death streak is disabled")
+    void deathStreakDisabledDoesNotSave() throws StorageException {
+        when(config.isDeathStreakEnabled()).thenReturn(false);
 
         engine.onDeath(deathEvent);
 
