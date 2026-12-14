@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.repository.BoardRepository;
@@ -103,7 +102,7 @@ class EnginePlayerMoveTest {
         when(toChunk.getX()).thenReturn(1);
         when(toChunk.getZ()).thenReturn(0);
 
-        when(board.findByChunk(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
+        when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
         faction = new FactionModel(FACTION_ID);
         faction.setName("Gyvex");
@@ -114,15 +113,11 @@ class EnginePlayerMoveTest {
     }
 
     private void claimTo(final String factionId) throws StorageException {
-        final BoardEntry entry = new BoardEntry(BoardEntry.buildId("world", 1, 0));
-        entry.setFactionId(factionId);
-        when(board.findByChunk("world", 1, 0)).thenReturn(Optional.of(entry));
+        when(board.factionIdAt("world", 1, 0)).thenReturn(Optional.of(factionId));
     }
 
     private void claimFrom(final String factionId) throws StorageException {
-        final BoardEntry entry = new BoardEntry(BoardEntry.buildId("world", 0, 0));
-        entry.setFactionId(factionId);
-        when(board.findByChunk("world", 0, 0)).thenReturn(Optional.of(entry));
+        when(board.factionIdAt("world", 0, 0)).thenReturn(Optional.of(factionId));
     }
 
     private String sentText() {

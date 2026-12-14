@@ -16,7 +16,6 @@ import static org.mockito.Mockito.when;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.repository.BoardRepository;
@@ -98,7 +97,7 @@ class EnginePowerTest {
         when(repos.players()).thenReturn(players);
         when(repos.factions()).thenReturn(factions);
         when(repos.board()).thenReturn(board);
-        when(board.findByChunk(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
+        when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
         // Run scheduled work inline.
         doAnswer(inv -> {
@@ -156,9 +155,7 @@ class EnginePowerTest {
     }
 
     private void claim(final String factionId) throws StorageException {
-        final BoardEntry entry = new BoardEntry(BoardEntry.buildId("world", 5, 6));
-        entry.setFactionId(factionId);
-        when(board.findByChunk("world", 5, 6)).thenReturn(Optional.of(entry));
+        when(board.factionIdAt("world", 5, 6)).thenReturn(Optional.of(factionId));
     }
 
     // -------------------------------------------------------------------------

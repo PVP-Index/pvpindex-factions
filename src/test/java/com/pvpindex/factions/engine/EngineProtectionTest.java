@@ -15,7 +15,6 @@ import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.FactionFlag;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.repository.BoardRepository;
@@ -112,15 +111,13 @@ class EngineProtectionTest {
         when(factions.find(MY_FACTION)).thenReturn(Optional.of(myFaction));
         when(factions.find(OTHER_FACTION)).thenReturn(Optional.of(otherFaction));
 
-        when(board.findByChunk(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
+        when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
         engine = new EngineProtection(repos, config, flagService, null, LOGGER);
     }
 
     private void claim(final String factionId) throws StorageException {
-        final BoardEntry entry = new BoardEntry(BoardEntry.buildId(WORLD, 3, 4));
-        entry.setFactionId(factionId);
-        when(board.findByChunk(WORLD, 3, 4)).thenReturn(Optional.of(entry));
+        when(board.factionIdAt(WORLD, 3, 4)).thenReturn(Optional.of(factionId));
     }
 
     private BlockBreakEvent breakEvent() {
@@ -288,7 +285,7 @@ class EngineProtectionTest {
         @Test
         @DisplayName("storage failure fails safe (denied)")
         void storageFailureDenied() throws StorageException {
-            when(board.findByChunk(anyString(), anyInt(), anyInt()))
+            when(board.factionIdAt(anyString(), anyInt(), anyInt()))
                 .thenThrow(new StorageException("boom"));
             assertFalse(breakAllowed());
         }
@@ -505,7 +502,7 @@ class EngineProtectionTest {
         @Test
         @DisplayName("storage failure protects the block")
         void storageFailureProtects() throws StorageException {
-            when(board.findByChunk(anyString(), anyInt(), anyInt()))
+            when(board.factionIdAt(anyString(), anyInt(), anyInt()))
                 .thenThrow(new StorageException("boom"));
             final List<Block> blocks = new ArrayList<>(List.of(block));
             engine.onEntityExplode(explode(blocks));
