@@ -5,7 +5,7 @@ Guidance for coding agents working in this repository.
 ## Project Goal
 
 This repository is being refactored from the legacy MassiveCraft Factions codebase into
-PvPIndex Factions: a modern Paper factions plugin under the `com.gyvex.pvpindex.factions`
+PvPIndex Factions: a modern Paper factions plugin under the `com.pvpindex.factions`
 namespace, backed by Jaloquent persistence and optional TeamsAPI integration.
 
 Treat the active PvPIndex implementation as the source of truth. Preserve familiar
@@ -14,12 +14,14 @@ MassiveCore/MassiveCraft framework dependencies.
 
 ## Active Code vs Legacy Code
 
-- Active plugin code lives in `src/main/java/com/gyvex/pvpindex/factions`.
-- Active tests live in `src/test/java/com/gyvex/pvpindex/factions`.
-- Active runtime resources live in `src/main/resources`.
+- Active plugin code lives in `src/main/java/com/pvpindex/factions`.
+- Active tests live in `src/test/java/com/pvpindex/factions`.
+- Active runtime resources live in `src/main/resources`: `plugin.yml`, `config.yml`,
+  `database.yml`, `roles.yml`, `gui.yml`, `notifications.yml`, `pre-defined.yml`, and
+  per-locale `messages/messages_<locale>.yml` files.
 - The old MassiveCraft source tree under `src/com/massivecraft/factions` is legacy
   reference material. Read it only to understand behavior being ported.
-- The root-level `plugin.yml` is legacy. Maven packages `src/main/resources/plugin.yml`.
+- Maven packages `src/main/resources/plugin.yml`; there is no root-level `plugin.yml`.
 
 When adding or changing functionality, implement it in the PvPIndex tree. Do not add new
 classes under `src/com/massivecraft`.
@@ -28,8 +30,10 @@ classes under `src/com/massivecraft`.
 
 - `PvPIndexFactions` is the Bukkit/Paper entry point and delegates lifecycle work to
   `Bootstrap`.
-- `Bootstrap` owns startup and shutdown order:
-  config, database, Vault, services, TeamsAPI adapters, engines, commands, PlaceholderAPI.
+- `Bootstrap` owns startup and shutdown order and runs the `BootstrapComponent`
+  implementations in `bootstrap/` (infrastructure, services, engines, commands, optional
+  hooks). Order: config, database, Vault, services, TeamsAPI adapters, engines, commands,
+  PlaceholderAPI.
 - Registries are simple holders populated during startup:
   `InfraRegistry`, `ServiceRegistry`, `EngineRegistry`, and `CommandRegistry`.
 - Data access goes through `DatabaseManager`, `Repositories`, and repository classes in
@@ -38,6 +42,11 @@ classes under `src/com/massivecraft`.
 - Core behavior belongs in services or engines:
   services handle faction/member/invite/warp business operations, engines handle Bukkit
   listeners and scheduled behavior.
+- Scheduling goes through `TaskScheduler` in `scheduler/` (`FoliaTaskScheduler` or
+  `BukkitTaskScheduler`, chosen by `PlatformDetector`). The plugin declares
+  `folia-supported: true`, so avoid calling the Bukkit scheduler directly.
+- Optional plugin hooks live in `integration/` (discordsrv, dynmap, essentials,
+  ezcountdown, lwc, placeholderapi, vault, worldguard).
 - Commands are thin adapters in `command/sub`; they should validate command input,
   call services/engines, and format user-facing messages.
 - TeamsAPI classes in `api` are adapters around internal services. Internal behavior must
@@ -45,7 +54,7 @@ classes under `src/com/massivecraft`.
 
 ## Refactor Rules
 
-- Use package `com.gyvex.pvpindex.factions` for all new Java code.
+- Use package `com.pvpindex.factions` for all new Java code.
 - Remove MassiveCraft concepts as they are replaced: `MPlugin`, `MConf`, `MStore`,
   `Coll`, `Entity`, Massive command classes, and direct `com.massivecraft.*` imports.
 - Keep soft integrations optional. The plugin should run standalone without TeamsAPI,
@@ -55,7 +64,9 @@ classes under `src/com/massivecraft`.
   intentionally different, make the new behavior explicit in config, messages, tests, or
   command output.
 - Update `src/main/resources/plugin.yml`, `config.yml`, `database.yml`, and
-  `messages.yml` when user-facing commands, permissions, settings, or text change.
+  `messages/messages_*.yml` (plus `roles.yml`, `gui.yml`, `notifications.yml`, or
+  `pre-defined.yml` where relevant) when user-facing commands, permissions, settings, or
+  text change.
 - Avoid broad rewrites of unrelated legacy code. Port one behavior slice at a time and
   leave a clear tested path in the active tree.
 
@@ -67,9 +78,10 @@ This is a Maven project.
 - Build shaded plugin jar: `mvn package`
 - Run tests plus Checkstyle: `mvn verify`
 
-The build targets Java 21 bytecode, compiled against the Paper 26.4 API and meant to run on Paper 1.21.x through 26.x. The Maven `java.version` property may
-reference a newer local JDK, but source compatibility should remain suitable for Paper's
-Java 21 baseline.
+The build targets Java 21 bytecode (`<release>21</release>`), compiled against the Paper
+26.4 API (`paper-api` 26.4.build.67-alpha) and meant to run on Paper 1.21.x through 26.x
+(`api-version: '1.21'`). The Maven `java.version` property is 25 (the local JDK), but
+source compatibility must stay suitable for Paper's Java 21 baseline.
 
 Checkstyle runs during `verify` using `checkstyle.xml`. Keep Java files UTF-8, with no
 trailing whitespace, no star imports, and lines at or below 130 characters unless the
@@ -100,16 +112,17 @@ Checkstyle exclusions apply.
 - Public command aliases are defined in `src/main/resources/plugin.yml`.
 - Permission nodes use the current `factions.cmd.*` and `factions.admin` style unless a
   compatibility task explicitly requires legacy nodes.
-- User-facing text should come from `messages.yml` where practical.
+- User-facing text should come from `messages/messages_*.yml` where practical.
 - Messages use MiniMessage formatting. Preserve placeholder names when editing existing
   messages, and add tests around formatting-sensitive command output when possible.
 
 ## Dependencies and Integrations
 
 - Paper API, TeamsAPI, Vault, WorldEdit, WorldGuard, and PlaceholderAPI are provided
-  dependencies.
+  dependencies. The other `softdepend` entries in `plugin.yml` (Essentials, dynmap,
+  DiscordSRV, EzEconomy, EzCountdown, LWC) are optional runtime hooks.
 - Jaloquent, H2, HikariCP, and MySQL Connector/J are shaded and relocated under
-  `com.gyvex.pvpindex.lib`.
+  `com.pvpindex.lib`.
 - Vault, PlaceholderAPI, and TeamsAPI hooks must fail gracefully when the provider plugin
   is absent.
 - Avoid static hard dependencies on optional plugins outside adapter/bootstrap code.
@@ -121,4 +134,3 @@ Checkstyle exclusions apply.
 - Do not delete legacy MassiveCraft files unless the task explicitly asks for cleanup or
   the active PvPIndex replacement is complete and verified.
 - Keep generated build output in `target/` out of commits.
-

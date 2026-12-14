@@ -63,6 +63,11 @@ public final class TestDatabase implements AutoCloseable {
         return repositories;
     }
 
+    /** Returns the underlying JDBC store, or {@code null} for the mock fixture. */
+    public com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore store() {
+        return dbManager == null ? null : dbManager.getStore();
+    }
+
     /** Returns the storage type backing this fixture. */
     public StorageType storageType() {
         return storageType;

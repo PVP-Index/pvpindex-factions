@@ -250,14 +250,15 @@ ezcountdown:
 merge:
   disabled: "<red>此服务器未启用派系合并功能。"
   request-sent: "<green>已向 <yellow>{faction}</yellow> 发送合并请求。"
-  request-received: "<yellow>{faction}</yellow> 向你的派系发送了合并请求。使用 <white>/f merge accept {faction}</white> 来接受。"
-  accepted: "<yellow>{faction}</yellow> 已合并到你的派系！"
+  request-received: "<green><yellow>{faction}</yellow> 向你的派系发送了合并请求。使用 <white>/f merge accept {faction}</white> 来接受。"
+  accepted: "<green><yellow>{faction}</yellow> 已合并到你的派系！"
   merged-into: "<green>已成功将 <yellow>{faction}</yellow> 合并到你的派系。"
   already-requested: "<red>向 <yellow>{faction}</yellow> 的合并请求已在待处理中。"
   no-request-found: "<red>未找到来自 <yellow>{faction}</yellow> 的待处理合并请求。"
   self-merge: "<red>你不能将自己的派系合并到自身。"
   target-not-found: "<red>派系 <yellow>{faction}</yellow> 不存在。"
 language:
+  override-disabled: "<red>服务器已禁用玩家自定义语言。"
   system-unavailable: "<red>语言系统不可用。"
   profile-load-failed: "<red>当前无法加载你的配置文件。"
   reset-success: "<green>已将语言重置为服务器默认值。"

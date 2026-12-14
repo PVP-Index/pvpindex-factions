@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.repository.BoardRepository;
@@ -73,13 +72,11 @@ class EngineChunkChangeOverclaimTest {
         when(factions.find(VICTIM_FACTION_ID)).thenReturn(Optional.of(victimFaction));
 
         // The target chunk is owned by the victim faction
-        final BoardEntry victimEntry = new BoardEntry("world:0:0");
-        victimEntry.setFactionId(VICTIM_FACTION_ID);
         when(chunk.getWorld()).thenReturn(world);
         when(world.getName()).thenReturn("world");
         when(chunk.getX()).thenReturn(0);
         when(chunk.getZ()).thenReturn(0);
-        when(board.findByChunk("world", 0, 0)).thenReturn(Optional.of(victimEntry));
+        when(board.factionIdAt("world", 0, 0)).thenReturn(Optional.of(VICTIM_FACTION_ID));
 
         // Config defaults (power computation)
         when(config.getMaxLand()).thenReturn(100);
@@ -100,9 +97,7 @@ class EngineChunkChangeOverclaimTest {
     @DisplayName("overclaim blocked — system zone (safezone) cannot be overclaimed")
     void testOverclaimBlockedSystemZone() throws StorageException {
         when(config.isOverclaimingEnabled()).thenReturn(true);
-        final BoardEntry safezoneEntry = new BoardEntry("world:0:0");
-        safezoneEntry.setFactionId(FactionModel.SAFEZONE_ID);
-        when(board.findByChunk("world", 0, 0)).thenReturn(Optional.of(safezoneEntry));
+        when(board.factionIdAt("world", 0, 0)).thenReturn(Optional.of(FactionModel.SAFEZONE_ID));
 
         assertFalse(engine.claim(player, chunk));
     }
@@ -111,9 +106,7 @@ class EngineChunkChangeOverclaimTest {
     @DisplayName("overclaim blocked — chunk already owned by player's own faction")
     void testOverclaimBlockedOwnFaction() throws StorageException {
         when(config.isOverclaimingEnabled()).thenReturn(true);
-        final BoardEntry ownEntry = new BoardEntry("world:0:0");
-        ownEntry.setFactionId(ATTACKER_FACTION_ID);
-        when(board.findByChunk("world", 0, 0)).thenReturn(Optional.of(ownEntry));
+        when(board.factionIdAt("world", 0, 0)).thenReturn(Optional.of(ATTACKER_FACTION_ID));
 
         assertFalse(engine.claim(player, chunk));
     }
