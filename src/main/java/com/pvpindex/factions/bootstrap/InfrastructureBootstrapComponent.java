@@ -1,5 +1,6 @@
 package com.pvpindex.factions.bootstrap;
 
+import com.pvpindex.factions.config.ConfigValidator;
 import com.pvpindex.factions.config.DatabaseConfig;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.config.GuiConfig;
@@ -21,8 +22,11 @@ import com.pvpindex.factions.scheduler.TaskScheduler;
 import com.pvpindex.factions.util.MsgUtil;
 import java.io.File;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -67,14 +71,14 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
         if (!rolesFile.exists()) {
             context.javaPlugin().saveResource("roles.yml", false);
         }
-        context.infra().setConfig(new FactionsConfig(
-            context.plugin().getConfig(),
-            YamlConfiguration.loadConfiguration(rolesFile)));
+        final FileConfiguration rolesRaw = YamlConfiguration.loadConfiguration(rolesFile);
+        context.infra().setConfig(new FactionsConfig(context.plugin().getConfig(), rolesRaw));
         final File guiFile = new File(context.plugin().getDataFolder(), "gui.yml");
         if (!guiFile.exists()) {
             context.javaPlugin().saveResource("gui.yml", false);
         }
-        context.infra().setGuiConfig(new GuiConfig(YamlConfiguration.loadConfiguration(guiFile)));
+        final FileConfiguration guiRaw = YamlConfiguration.loadConfiguration(guiFile);
+        context.infra().setGuiConfig(new GuiConfig(guiRaw));
         final File dbFile = new File(context.plugin().getDataFolder(), "database.yml");
         if (!dbFile.exists()) {
             context.javaPlugin().saveResource("database.yml", false);
@@ -92,9 +96,31 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
         if (!notifFile.exists()) {
             context.javaPlugin().saveResource("notifications.yml", false);
         }
-        context.infra().setNotificationsConfig(
-            new NotificationsConfig(YamlConfiguration.loadConfiguration(notifFile)));
+        final FileConfiguration notifRaw = YamlConfiguration.loadConfiguration(notifFile);
+        context.infra().setNotificationsConfig(new NotificationsConfig(notifRaw));
+        validateConfigs(context, rolesRaw, guiRaw, notifRaw);
         return true;
+    }
+
+    /** Reports bad values in the config files and falls back to defaults in memory; never aborts startup. */
+    private void validateConfigs(final BootstrapContext context, final FileConfiguration roles,
+                                 final FileConfiguration gui, final FileConfiguration notifications) {
+        final ConfigValidator validator = new ConfigValidator(name -> Material.matchMaterial(name) != null);
+        final FileConfiguration main = context.plugin().getConfig();
+        final Logger log = logger(context);
+        int total = 0;
+        for (final var entry : List.of(
+            Map.entry(main, validator.validateConfig(main)),
+            Map.entry(roles, validator.validateRoles(roles)),
+            Map.entry(gui, validator.validateGui(gui)),
+            Map.entry(notifications, validator.validateNotifications(notifications)))) {
+            ConfigValidator.log(log, entry.getValue());
+            ConfigValidator.applyFallbacks(entry.getKey(), entry.getValue());
+            total += entry.getValue().size();
+        }
+        if (total > 0) {
+            log.warning("Config validation found " + total + " issue(s); defaults were used where possible.");
+        }
     }
 
     private boolean initDatabase(final BootstrapContext context) {

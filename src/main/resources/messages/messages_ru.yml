@@ -258,15 +258,16 @@ merge:
   disabled: "<red>Слияние фракций на этом сервере не включено."
   request-sent: "<green>Запрос на слияние отправлен фракции <yellow>{faction}</yellow>."
   request-received: >-
-    <yellow>{faction}</yellow> отправила вашей фракции запрос на слияние. Используйте <white>/f merge accept {faction}</white> для
+    <green><yellow>{faction}</yellow> отправила вашей фракции запрос на слияние. Используйте <white>/f merge accept {faction}</white> для
     принятия.
-  accepted: "<yellow>{faction}</yellow> слилась с вашей фракцией!"
+  accepted: "<green><yellow>{faction}</yellow> слилась с вашей фракцией!"
   merged-into: "<green>Фракция <yellow>{faction}</yellow> успешно объединена с вашей."
   already-requested: "<red>Запрос на слияние с <yellow>{faction}</yellow> уже ожидает рассмотрения."
   no-request-found: "<red>Ожидающий запрос на слияние от <yellow>{faction}</yellow> не найден."
   self-merge: "<red>Нельзя объединить фракцию саму с собой."
   target-not-found: "<red>Фракция <yellow>{faction}</yellow> не найдена."
 language:
+  override-disabled: "<red>Переопределение языка игроками отключено сервером."
   system-unavailable: "<red>Система языков недоступна."
   profile-load-failed: "<red>Не удалось загрузить ваш профиль."
   reset-success: "<green>Язык сброшен до настроек сервера по умолчанию."

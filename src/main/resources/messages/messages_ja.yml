@@ -250,8 +250,8 @@ ezcountdown:
 merge:
   disabled: "<red>このサーバーではファクションの合併は有効になっていません。"
   request-sent: "<green>合併リクエストを <yellow>{faction}</green> に送信しました。"
-  request-received: "<yellow>{faction}</yellow> があなたのファクションに合併リクエストを送信しました。<white>/f merge accept {faction}</white> で吸収できます。"
-  accepted: "<yellow>{faction}</yellow> があなたのファクションに合併しました！"
+  request-received: "<green><yellow>{faction}</yellow> があなたのファクションに合併リクエストを送信しました。<white>/f merge accept {faction}</white> で吸収できます。"
+  accepted: "<green><yellow>{faction}</yellow> があなたのファクションに合併しました！"
   merged-into: "<green><yellow>{faction}</yellow> をあなたのファクションに合併しました。"
   already-requested: "<red><yellow>{faction}</yellow> への合併リクエストはすでに保留中です。"
   no-request-found: "<red><yellow>{faction}</yellow> からの保留中の合併リクエストが見つかりません。"
