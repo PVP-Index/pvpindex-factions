@@ -116,7 +116,8 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
             repos,
             context.services().getFactionService(),
             cfg,
-            logger(context));
+            logger(context),
+            context.infra().getTaskScheduler());
         guiManager.register();
         context.engines().setFactionsGuiManager(guiManager);
 
