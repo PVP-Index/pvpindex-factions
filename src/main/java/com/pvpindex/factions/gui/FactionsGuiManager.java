@@ -7,6 +7,7 @@ import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.github.ezframework.jaloquent.exception.StorageException;
+import com.pvpindex.factions.scheduler.TaskScheduler;
 import com.pvpindex.factions.service.FactionService;
 import com.pvpindex.factions.util.MsgUtil;
 import java.util.ArrayList;
@@ -49,6 +50,8 @@ public class FactionsGuiManager implements Listener {
     private final FactionsConfig cfg;
     private final Logger logger;
     private final Map<UUID, String> openMenus = new ConcurrentHashMap<>();
+    private final Map<UUID, PlaceholderContext> contexts = new ConcurrentHashMap<>();
+    private final TaskScheduler scheduler;
 
     public FactionsGuiManager(
             final Plugin plugin,
@@ -56,7 +59,9 @@ public class FactionsGuiManager implements Listener {
             final Repositories repos,
             final FactionService factionService,
             final FactionsConfig cfg,
-            final Logger logger) {
+            final Logger logger,
+            final TaskScheduler scheduler) {
+        this.scheduler = scheduler;
         this.plugin = plugin;
         this.guiConfig = guiConfig;
         this.repos = repos;
@@ -76,13 +81,39 @@ public class FactionsGuiManager implements Listener {
         return openMenu(player, guiConfig.getDefaultMenu());
     }
 
+    /**
+     * Open a menu. Placeholder data is loaded off the main thread (it hits the
+     * database), then the inventory is built and shown on the player's thread.
+     *
+     * @return {@code false} when the menu is not configured
+     */
     public boolean openMenu(final Player player, final String menuId) {
         final ConfigurationSection section = guiConfig.raw().getConfigurationSection(ROOT + "." + menuId);
         if (section == null) {
             return false;
         }
+        if (scheduler == null) {
+            showMenu(player, menuId, loadContext(player));
+            return true;
+        }
+        scheduler.runAsync(() -> {
+            final PlaceholderContext context = loadContext(player);
+            scheduler.runSyncForPlayer(player, () -> {
+                if (player.isOnline()) {
+                    showMenu(player, menuId, context);
+                }
+            });
+        });
+        return true;
+    }
+
+    private void showMenu(final Player player, final String menuId, final PlaceholderContext context) {
+        final ConfigurationSection section = guiConfig.raw().getConfigurationSection(ROOT + "." + menuId);
+        if (section == null) {
+            return;
+        }
         final int size = normalizeSize(section.getInt("size", 54));
-        final String title = render(section.getString("title", "<gold>Factions"), player);
+        final String title = render(section.getString("title", "<gold>Factions"), player, context);
         final Inventory inventory = Bukkit.createInventory(
             new MenuHolder(menuId), size, MsgUtil.toLegacy(title));
         final ConfigurationSection items = section.getConfigurationSection("items");
@@ -99,12 +130,12 @@ public class FactionsGuiManager implements Listener {
                 if (shouldHideItem(itemSection)) {
                     continue;
                 }
-                inventory.setItem(slot, buildItem(key, itemSection, player));
+                inventory.setItem(slot, buildItem(key, itemSection, player, context));
             }
         }
         openMenus.put(player.getUniqueId(), menuId);
+        contexts.put(player.getUniqueId(), context);
         player.openInventory(inventory);
-        return true;
     }
 
     @EventHandler
@@ -145,6 +176,7 @@ public class FactionsGuiManager implements Listener {
         }
         if (event.getInventory().getHolder() instanceof MenuHolder) {
             openMenus.remove(player.getUniqueId());
+            contexts.remove(player.getUniqueId());
         }
     }
 
@@ -152,12 +184,12 @@ public class FactionsGuiManager implements Listener {
         final String action = section.getString("action", "NONE").toUpperCase(Locale.ROOT);
         switch (action) {
             case "RUN_COMMAND" -> {
-                final String command = render(section.getString("command", "f help"), player);
+                final String command = renderAction(section.getString("command", "f help"), player);
                 player.closeInventory();
                 player.performCommand(command.startsWith("/") ? command.substring(1) : command);
             }
             case "SUGGEST_COMMAND" -> {
-                final String command = render(section.getString("command", "/f help"), player);
+                final String command = renderAction(section.getString("command", "/f help"), player);
                 player.closeInventory();
                 MsgUtil.sendKey(player, "custom.gui.suggested-command",
                     "<gray>Suggested: <yellow>{command}", "command", command);
@@ -229,7 +261,8 @@ public class FactionsGuiManager implements Listener {
     private ItemStack buildItem(
             final String itemKey,
             final ConfigurationSection section,
-            final Player player) {
+            final Player player,
+            final PlaceholderContext context) {
         final Material material = Material.matchMaterial(section.getString("material", "PAPER"));
         final ItemStack item = new ItemStack(material == null ? Material.PAPER : material);
         final ItemMeta meta = item.getItemMeta();
@@ -245,7 +278,7 @@ public class FactionsGuiManager implements Listener {
             } else {
                 rawName = section.getString("name", "<white>Factions");
             }
-            final String nameStr = render(rawName, player);
+            final String nameStr = render(rawName, player, context);
             final List<String> loreRaw;
             final String msgLoreKey = "gui.items." + itemKey + ".lore";
             if (messages != null) {
@@ -259,7 +292,7 @@ public class FactionsGuiManager implements Listener {
             if (!loreRaw.isEmpty()) {
                 final List<String> lorePlain = new ArrayList<>();
                 for (final String line : loreRaw) {
-                    lorePlain.add(MsgUtil.toLegacy(render(line, player)));
+                    lorePlain.add(MsgUtil.toLegacy(render(line, player, context)));
                 }
                 meta.setLore(lorePlain);
             }
@@ -272,49 +305,70 @@ public class FactionsGuiManager implements Listener {
         return item;
     }
 
-    private String render(final String input, final Player player) {
+    /** Placeholder values resolved once per menu open (requires database access). */
+    private record PlaceholderContext(
+            String factionName,
+            int factionMembers,
+            int factionLand,
+            double factionBank,
+            double power,
+            String localeCurrent,
+            String localeDefault,
+            String localeAvailable) {
+    }
+
+    /** Resolve placeholder data. Performs database queries: never call from the main thread. */
+    private PlaceholderContext loadContext(final Player player) {
+        final MessagesConfig messagesConfig = MsgUtil.getMessagesConfig();
+        final String localeDefault = messagesConfig == null ? "en" : messagesConfig.getDefaultLocale();
+        final String localeAvailable = messagesConfig == null
+            ? "en"
+            : String.join(", ", messagesConfig.getAvailableLocales());
         try {
             final UUID uuid = player.getUniqueId();
             final Optional<FactionModel> factionOpt = factionService.getFactionByPlayer(uuid);
             final PlayerModel self = repos.players().find(uuid.toString()).orElse(null);
-            final String factionName = factionOpt.map(FactionModel::getName).orElse("Wilderness");
             final String factionId = factionOpt.map(FactionModel::getId).orElse("");
-            final int factionMembers = factionId.isEmpty() ? 0 : repos.players().findByFactionId(factionId).size();
-            final int factionLand = factionId.isEmpty() ? 0 : repos.board().countByFactionId(factionId);
-            final double factionBank = factionOpt.map(FactionModel::getBank).orElse(0.0D);
-            final double power = self == null ? 0.0D : self.getPower();
-            final MessagesConfig messagesConfig = MsgUtil.getMessagesConfig();
+            final int members = factionId.isEmpty() ? 0 : repos.players().findByFactionId(factionId).size();
+            final int land = factionId.isEmpty() ? 0 : repos.board().countByFactionId(factionId);
             final String localeCurrent = self == null || self.getLocale() == null || self.getLocale().isBlank()
-                ? (messagesConfig == null ? "en" : messagesConfig.getDefaultLocale())
+                ? localeDefault
                 : self.getLocale();
-            final String localeDefault = messagesConfig == null ? "en" : messagesConfig.getDefaultLocale();
-            final String localeAvailable = messagesConfig == null
-                ? "en"
-                : String.join(", ", messagesConfig.getAvailableLocales());
-            return input
-                .replace("{player}", player.getName())
-                .replace("{faction}", factionName)
-                .replace("{faction_members}", Integer.toString(factionMembers))
-                .replace("{faction_land}", Integer.toString(factionLand))
-                .replace("{faction_bank}", String.format(Locale.US, "%.2f", factionBank))
-                .replace("{power}", String.format(Locale.US, "%.2f", power))
-                .replace("{max_power}", String.format(Locale.US, "%.2f", cfg.getMaxPower()))
-                .replace("{language_current}", localeCurrent)
-                .replace("{language_default}", localeDefault)
-                .replace("{language_available}", localeAvailable);
+            return new PlaceholderContext(
+                factionOpt.map(FactionModel::getName).orElse("Wilderness"),
+                members,
+                land,
+                factionOpt.map(FactionModel::getBank).orElse(0.0D),
+                self == null ? 0.0D : self.getPower(),
+                localeCurrent,
+                localeDefault,
+                localeAvailable);
         } catch (StorageException ex) {
             logger.warning("Failed to render faction GUI placeholders for " + player.getName() + ": " + ex.getMessage());
-            return input.replace("{player}", player.getName())
-                .replace("{faction}", "Wilderness")
-                .replace("{faction_members}", "0")
-                .replace("{faction_land}", "0")
-                .replace("{faction_bank}", "0.00")
-                .replace("{power}", "0.00")
-                .replace("{max_power}", String.format(Locale.US, "%.2f", cfg.getMaxPower()))
-                .replace("{language_current}", "en")
-                .replace("{language_default}", "en")
-                .replace("{language_available}", "en");
+            return new PlaceholderContext("Wilderness", 0, 0, 0.0D, 0.0D, "en", "en", "en");
         }
+    }
+
+    private String render(final String input, final Player player, final PlaceholderContext ctx) {
+        return input
+            .replace("{player}", player.getName())
+            .replace("{faction}", ctx.factionName())
+            .replace("{faction_members}", Integer.toString(ctx.factionMembers()))
+            .replace("{faction_land}", Integer.toString(ctx.factionLand()))
+            .replace("{faction_bank}", String.format(Locale.US, "%.2f", ctx.factionBank()))
+            .replace("{power}", String.format(Locale.US, "%.2f", ctx.power()))
+            .replace("{max_power}", String.format(Locale.US, "%.2f", cfg.getMaxPower()))
+            .replace("{language_current}", ctx.localeCurrent())
+            .replace("{language_default}", ctx.localeDefault())
+            .replace("{language_available}", ctx.localeAvailable());
+    }
+
+    /** Render a click action string using the context captured when the menu was opened. */
+    private String renderAction(final String input, final Player player) {
+        final PlaceholderContext ctx = contexts.get(player.getUniqueId());
+        return ctx == null
+            ? input.replace("{player}", player.getName())
+            : render(input, player, ctx);
     }
 
     private int normalizeSize(final int configured) {
