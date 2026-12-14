@@ -33,15 +33,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Java ${{ matrix.java }}
+      # The Paper 26.x API jar is Java 25 class files, so the build needs JDK 25
+      # (bytecode is still emitted for Java 21 via -release 21).
+      - name: Set up Java 25 (build)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: "25"
           cache: maven
 
       - name: Build plugin jar (tests skipped)
         run: mvn --batch-mode --no-transfer-progress package -DskipTests
+
+      - name: Set up Java ${{ matrix.java }} (server runtime)
+        if: matrix.java != '25'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
 
       # ── Paper server jar ─────────────────────────────────────────────────────
       - name: Resolve latest Paper ${{ matrix.mc }} build
