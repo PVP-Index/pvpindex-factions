@@ -67,7 +67,7 @@ This is a Maven project.
 - Build shaded plugin jar: `mvn package`
 - Run tests plus Checkstyle: `mvn verify`
 
-The build targets Java 21 bytecode for Paper 1.21.4. The Maven `java.version` property may
+The build targets Java 21 bytecode, compiled against the Paper 26.4 API and meant to run on Paper 1.21.x through 26.x. The Maven `java.version` property may
 reference a newer local JDK, but source compatibility should remain suitable for Paper's
 Java 21 baseline.
 

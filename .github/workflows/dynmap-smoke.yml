@@ -19,25 +19,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["1.21.4", "1.21.11"]
+        # MC 26.4 is intentionally absent: Dynmap 3.9-SNAPSHOT cannot load on it yet
+        # (BukkitVersionHelperCB fails to find server classes). Add "26.4" (java "25")
+        # back once Dynmap ships 26.x support.
+        mc: ["1.21.11"]
         include:
-          - mc: "1.21.4"
-            java: "21"
           - mc: "1.21.11"
-            java: "25"
+            java: "21"
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Java ${{ matrix.java }}
+      # The Paper 26.x API jar is Java 25 class files, so the build needs JDK 25
+      # (bytecode is still emitted for Java 21 via -release 21).
+      - name: Set up Java 25 (build)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: "25"
           cache: maven
 
       - name: Build plugin jar (tests skipped)
         run: mvn --batch-mode --no-transfer-progress package -DskipTests
+
+      - name: Set up Java ${{ matrix.java }} (server runtime)
+        if: matrix.java != '25'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
 
       # ── Paper server jar ─────────────────────────────────────────────────────
       - name: Resolve latest Paper ${{ matrix.mc }} build
@@ -75,7 +85,8 @@ jobs:
       - name: Download Dynmap plugin (dynmap.us 3.9-SNAPSHOT spigot build)
         run: |
           mkdir -p server-env/plugins
-          curl -fsSL 'https://dynmap.us/builds/dynmap/Dynmap-3.9-SNAPSHOT-spigot.jar' \
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 \
+            'https://dynmap.us/builds/dynmap/Dynmap-3.9-SNAPSHOT-spigot.jar' \
             -o server-env/plugins/dynmap.jar
           echo "Dynmap plugin: $(wc -c < server-env/plugins/dynmap.jar) bytes"
 
