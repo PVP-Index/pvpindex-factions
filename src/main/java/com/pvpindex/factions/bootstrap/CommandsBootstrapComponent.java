@@ -194,7 +194,7 @@ public final class CommandsBootstrapComponent extends AbstractBootstrapComponent
                 .forName("com.pvpindex.factions.command.TeamsCommandBridgeImpl")
                 .getDeclaredConstructor()
                 .newInstance();
-        } catch (ReflectiveOperationException e) {
+        } catch (ReflectiveOperationException | LinkageError e) {
             logger(context).warning("Failed to load TeamsCommandBridgeImpl: " + e.getMessage());
             return null;
         }

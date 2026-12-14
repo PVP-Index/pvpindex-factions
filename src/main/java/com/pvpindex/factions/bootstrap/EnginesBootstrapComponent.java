@@ -64,10 +64,14 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
 
         if (cfg.isWorldGuardSyncRegions()
                 && context.plugin().getServer().getPluginManager().getPlugin("WorldGuard") != null) {
-            final WorldGuardRegionSync wgSync =
-                new WorldGuardRegionSync(repos, context.plugin(), logger(context));
-            wgSync.register();
-            wgSync.syncAll();
+            try {
+                final WorldGuardRegionSync wgSync =
+                    new WorldGuardRegionSync(repos, context.plugin(), logger(context));
+                wgSync.register();
+                wgSync.syncAll();
+            } catch (LinkageError e) {
+                logger(context).warning("WorldGuard region sync disabled (classes not loadable): " + e.getMessage());
+            }
         }
 
         final EnginePlayerMove playerMove = new EnginePlayerMove(repos, cfg, logger(context));

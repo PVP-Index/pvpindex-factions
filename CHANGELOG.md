@@ -6,6 +6,15 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Changed
+
+- Hardened soft-dependency handling: Vault, EssentialsX, EzCountdown, PlaceholderAPI, dynmap, WorldGuard region sync and the TeamsAPI command bridge now treat linkage errors (provider classes not loadable) as "provider absent" instead of failing startup or economy calls.
+
+### Added
+
+- Tests proving the plugin runs standalone: a compiled-class scan that restricts optional API references to adapter classes, a hiding class loader test for each integration entry point, and an optional-hooks bootstrap test.
+- Docs page "Running Standalone".
+
 ## [1.1.9] - 2026-06-07
 
 ### Fixed
