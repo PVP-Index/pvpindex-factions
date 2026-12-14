@@ -2,24 +2,31 @@
   <img src="https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/pvpindex-factions-icon-animated-250-short.gif" alt="PvPIndex Factions" />
 </p>
 
-PvPIndex Factions is a long-term modernization of the classic Factions experience for modern Paper servers.
+# PvPIndex Factions – Factions Minecraft Plugin for Paper, Folia & Spigot (1.21 – 26.x)
 
-The goal is simple: revive Factions with a timeless architecture, reliable persistence, clean gameplay UX, and API-connectable systems that can integrate with modern server ecosystems for years to come.
+**PvPIndex Factions is a modern, free and open-source Factions Minecraft plugin** for Paper, Folia and Spigot servers on 1.21.x through 26.x. Create factions, claim land, manage power, set relations, run a faction bank and raid your enemies, all with the classic `/f` commands you know and a clean, production-ready backend.
 
-If you love classic Factions gameplay but need something maintainable, scalable, and integration-ready, PvPIndex Factions is built for exactly that.
+Looking for a **Minecraft Factions plugin** that is actively maintained, runs on current Minecraft versions and integrates with Vault, PlaceholderAPI, WorldGuard, dynmap and more? PvPIndex Factions is a modern successor to the classic MassiveCraft Factions, built for **Factions, Raiding and PvP servers** that want familiar gameplay without legacy technical debt.
 
-> **TeamsAPI integration available** - PvPIndex Factions connects natively with TeamsAPI to expose faction data to other compatible plugins and services. Requires TeamsAPI 2.4.0+. [Download TeamsAPI on Modrinth →](https://modrinth.com/plugin/teams-api)
+**Quick facts**
+
+- Platforms: Paper (recommended), Folia, Spigot; Java 21+
+- Storage: embedded H2 (zero setup) or MySQL/MariaDB
+- Languages: English, Spanish, German, French, Portuguese (BR), Japanese, Chinese, Russian
+- License: LGPL-3.0, open source on [GitHub](https://github.com/PVP-Index/pvpindex-factions)
+
+> **TeamsAPI integration available** - PvPIndex Factions connects natively with TeamsAPI to expose faction data to other compatible plugins and services. Requires TeamsAPI 2.5.0+. [Download TeamsAPI on Modrinth →](https://modrinth.com/plugin/teams-api)
 
 ## Supported platforms
 
 | Platform | Version | Notes |
 |---|---|---|
-| Paper | 1.21.x, 1.26.x | Recommended |
-| Folia | 1.21.x, 1.26.x | Native Folia scheduler support |
-| Spigot | 1.21.x, 1.26.x | Legacy compatibility mode |
+| Paper | 1.21.x – 26.x | Recommended; full feature set |
+| Folia | 1.21.x – 26.x | Native Folia scheduler support |
+| Spigot | 1.21.x – 26.x | Legacy compatibility mode |
 | Java | 21+ | |
 
-## Vision: timeless Factions, modern backend
+## Why PvPIndex Factions? A modern Factions plugin
 
 PvPIndex Factions is not a quick port. It is an active refactor effort to make Factions:
 
@@ -30,7 +37,7 @@ PvPIndex Factions is not a quick port. It is an active refactor effort to make F
 
 This project keeps the recognizable Factions identity while replacing legacy internals with a modern service/repository model and optional integration adapters.
 
-## What is modernized vs legacy Factions
+## Improvements over classic Factions plugins
 
 Compared to older Factions-era plugins, PvPIndex Factions focuses on:
 
@@ -46,7 +53,7 @@ Compared to older Factions-era plugins, PvPIndex Factions focuses on:
 
 You keep the Factions gameplay loop, but gain a modern operational foundation.
 
-## Why server owners choose PvPIndex Factions
+## Why server owners choose this Factions plugin
 
 - Modernized `/f` command experience with familiar muscle memory
 - Persistent faction invites with login-time invite notifications
@@ -132,6 +139,11 @@ You keep the Factions gameplay loop, but gain a modern operational foundation.
 - Raidable state broadcast — members (and optionally the server) are notified when a faction crosses the raidable threshold
 - War shield system — admins assign a daily UTC protection window; during the window territory cannot be overclaimed
 - `/f powerhistory` — paginated per-player power change log (alias: `/f phist`); shows death, kill, and passive-regen events
+
+### Relations and fly
+
+- Faction relations: `ally`, `truce`, `enemy`, `neutral` via `/f relation <faction> <relation>`; relations drive territory and combat protection
+- `/f fly` faction flight with configurable rules: disable on nearby threats, restrict to your own territory
 
 ### Notifications and QoL
 
@@ -262,6 +274,26 @@ Admin power history:
 If your server comes from legacy Factions communities, PvPIndex Factions is intentionally built to feel familiar while offering a cleaner and more future-proof base.
 
 The objective is not to erase Factions identity; it is to preserve it and make it sustainable for modern server operations.
+
+## Factions Minecraft plugin FAQ
+
+**Which Minecraft versions does PvPIndex Factions support?**
+Paper, Folia and Spigot 1.21.x through 26.x on Java 21+.
+
+**Is this a Factions plugin for Paper and Folia?**
+Yes. Paper is the recommended platform, Folia is supported with native regional schedulers, and Spigot runs in legacy compatibility mode.
+
+**Is it free?**
+Yes. PvPIndex Factions is free and open source (LGPL-3.0).
+
+**Does it replace MassiveCraft Factions / FactionsUUID?**
+It is a modern refactor of MassiveCraft Factions with familiar `/f` commands, claims, power, relations and banks, but without the old MassiveCore dependency.
+
+**Do I need Vault, WorldGuard or a database?**
+No. It runs standalone with embedded H2. Vault, PlaceholderAPI, WorldGuard, dynmap and others are optional.
+
+**Can I translate it?**
+Yes. Eight languages are built in, and players pick theirs with `/f language`.
 
 ## Documentation
 

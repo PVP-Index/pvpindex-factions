@@ -1,20 +1,30 @@
 [CENTER][IMG]https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/pvpindex-factions-icon-animated-250-short.gif[/IMG][/CENTER]
 
-PvPIndex Factions is a long-term modernization of the classic Factions experience for modern Paper servers.
+[SIZE=6][B]PvPIndex Factions - Factions Minecraft Plugin for Paper, Folia & Spigot (1.21 - 26.x)[/B][/SIZE]
 
-The mission is to revive Factions as an API-connectable, timeless, and production-ready plugin while preserving the gameplay identity players already love.
+[B]PvPIndex Factions is a modern, free and open-source Factions Minecraft plugin[/B] for Paper, Folia and Spigot servers on 1.21.x through 26.x. Create factions, claim land, manage power, set relations, run a faction bank and raid your enemies, all with the classic /f commands you know and a clean, production-ready backend.
+
+Looking for a [B]Minecraft Factions plugin[/B] that is actively maintained, runs on current Minecraft versions and integrates with Vault, PlaceholderAPI, WorldGuard, dynmap and more? PvPIndex Factions is a modern successor to the classic MassiveCraft Factions, built for [B]Factions, Raiding and PvP servers[/B] that want familiar gameplay without legacy technical debt.
+
+[B]Quick facts[/B]
+[LIST]
+[*]Platforms: Paper (recommended), Folia, Spigot; Java 21+
+[*]Storage: embedded H2 (zero setup) or MySQL/MariaDB
+[*]Languages: English, Spanish, German, French, Portuguese (BR), Japanese, Chinese, Russian
+[*]License: LGPL-3.0, open source on [URL='https://github.com/PVP-Index/pvpindex-factions']GitHub[/URL]
+[/LIST]
 
 [QUOTE][B]TeamsAPI integration available[/B] - PvPIndex Factions connects natively with TeamsAPI to expose faction data to other compatible plugins and services. Requires TeamsAPI 2.5.0+. [URL='https://modrinth.com/plugin/teams-api']Download TeamsAPI on Modrinth →[/URL][/QUOTE]
 
 [B]Supported platforms[/B]
 [LIST]
-[*][B]Paper 1.21.x / 1.26.x[/B] - Recommended; full feature set
-[*][B]Folia 1.21.x / 1.26.x[/B] - Supported; uses Folia-native regional and async schedulers
-[*][B]Spigot 1.21.x / 1.26.x[/B] - Supported; runs in legacy compatibility mode (standard Bukkit scheduler, legacy chat listener)
+[*][B]Paper 1.21.x - 26.x[/B] - Recommended; full feature set
+[*][B]Folia 1.21.x - 26.x[/B] - Supported; uses Folia-native regional and async schedulers
+[*][B]Spigot 1.21.x - 26.x[/B] - Supported; runs in legacy compatibility mode (standard Bukkit scheduler, legacy chat listener)
 [*]Java 21+
 [/LIST]
 
-[B]Vision: timeless Factions with modern internals[/B]
+[B]Why a modern Factions plugin?[/B]
 [LIST]
 [*]Preserve familiar faction gameplay while modernizing architecture
 [*]Provide stable persistence and operational reliability
@@ -22,7 +32,7 @@ The mission is to revive Factions as an API-connectable, timeless, and productio
 [*]Reduce technical debt from legacy-era implementations
 [/LIST]
 
-[B]What is improved vs old Factions-era plugins[/B]
+[B]Improvements over classic Factions plugins[/B]
 [LIST]
 [*]Cleaner command UX and help discoverability
 [*]Persistent invite lifecycle with login-time invite summaries
@@ -34,7 +44,7 @@ The mission is to revive Factions as an API-connectable, timeless, and productio
 [*]Soft integrations that fail gracefully when providers are missing
 [/LIST]
 
-[B]Why PvPIndex Factions[/B]
+[B]Why server owners choose this Factions plugin[/B]
 [LIST]
 [*]Modernized /f command surface with familiar Factions flow
 [*]Persistent invite lifecycle with login-time notification summaries
@@ -78,6 +88,12 @@ Faction lifecycle[/B]
 [*]Deposit, withdraw, transfer, and bank history tracking
 [*]Optional periodic tax engine with configurable rate and interval
 [*]Vault-ready for economy ecosystem compatibility
+[/LIST]
+
+[B]Relations and fly[/B]
+[LIST]
+[*]Faction relations: ally, truce, enemy, neutral via /f relation <faction> <relation>; relations drive territory and combat protection
+[*]/f fly faction flight with configurable rules: disable on nearby threats, restrict to your own territory
 [/LIST]
 
 [B]Homes, warps, and QoL[/B]
@@ -143,6 +159,7 @@ Faction lifecycle[/B]
 [*]EzShops (faction shops)
 [*]EzRTP (avoids faction claims)
 [*]EzClean (avoids faction claims)
+[*]DiscordSRV (faction event broadcasts to Discord)
 [/LIST]
 
 [B]Integration downloads[/B]
@@ -159,6 +176,7 @@ Faction lifecycle[/B]
 [*]EzShops: [URL]https://modrinth.com/plugin/ezshops[/URL]
 [*]EzRTP: [URL]https://modrinth.com/plugin/ezplugins-ezrtp[/URL]
 [*]EzClean: [URL]https://modrinth.com/plugin/ezclean[/URL]
+[*]DiscordSRV: [URL]https://modrinth.com/plugin/discordsrv[/URL]
 [/LIST]
 
 [B]API/connectability direction[/B]
@@ -213,6 +231,25 @@ GUI[/B]
 
 [B]Migration-oriented for existing communities[/B]
 If your network comes from legacy Factions servers, PvPIndex Factions is built to keep the familiar gameplay loop while giving you a cleaner and more future-proof backend.
+
+[B]Factions Minecraft plugin FAQ[/B]
+[B]Which Minecraft versions does PvPIndex Factions support?[/B]
+Paper, Folia and Spigot 1.21.x through 26.x on Java 21+.
+
+[B]Is this a Factions plugin for Paper and Folia?[/B]
+Yes. Paper is recommended, Folia is supported with native regional schedulers, and Spigot runs in legacy compatibility mode.
+
+[B]Is it free?[/B]
+Yes. PvPIndex Factions is free and open source (LGPL-3.0).
+
+[B]Does it replace MassiveCraft Factions / FactionsUUID?[/B]
+It is a modern refactor of MassiveCraft Factions with familiar /f commands, claims, power, relations and banks, but without the old MassiveCore dependency.
+
+[B]Do I need Vault, WorldGuard or a database?[/B]
+No. It runs standalone with embedded H2. Vault, PlaceholderAPI, WorldGuard, dynmap and others are optional.
+
+[B]Can I translate it?[/B]
+Yes. Eight languages are built in, and players pick theirs with /f language.
 
 [B]Documentation and links[/B]
 [LIST]
