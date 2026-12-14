@@ -19,11 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["1.21.4", "1.21.11"]
+        mc: ["26.4"]
         include:
-          - mc: "1.21.4"
-            java: "21"
-          - mc: "1.21.11"
+          - mc: "26.4"
             java: "25"
 
     steps:
