@@ -45,10 +45,12 @@ jobs:
         if: matrix.platform != 'spigot'
         id: resolve
         run: |
-          BUILDS_JSON=$(curl -fsSL \
-            "https://api.papermc.io/v2/projects/${{ matrix.platform }}/versions/${{ matrix.mc }}/builds")
-          BUILD=$(echo "$BUILDS_JSON" | jq -re '.builds[-1].build')
-          JAR="${{ matrix.platform }}-${{ matrix.mc }}-${BUILD}.jar"
+          BUILD_JSON=$(curl -fsSL \
+            "https://fill.papermc.io/v3/projects/${{ matrix.platform }}/versions/${{ matrix.mc }}/builds/latest")
+          BUILD=$(echo "$BUILD_JSON" | jq -re '.id')
+          JAR=$(echo "$BUILD_JSON" | jq -re '.downloads."server:default".name')
+          URL=$(echo "$BUILD_JSON" | jq -re '.downloads."server:default".url')
+          echo "url=${URL}"     >> "$GITHUB_OUTPUT"
           echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
           echo "jar=${JAR}"     >> "$GITHUB_OUTPUT"
 
@@ -64,11 +66,8 @@ jobs:
         if: matrix.platform != 'spigot' && steps.cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p server-env
-          BUILD="${{ steps.resolve.outputs.build }}"
-          JAR="${{ steps.resolve.outputs.jar }}"
-          BASE="https://api.papermc.io/v2/projects/${{ matrix.platform }}/versions/${{ matrix.mc }}"
           curl -fsSL \
-            "${BASE}/builds/${BUILD}/downloads/${JAR}" \
+            "${{ steps.resolve.outputs.url }}" \
             -o server-env/server.jar
 
       # ── Spigot (BuildTools) ──────────────────────────────────────────────────
