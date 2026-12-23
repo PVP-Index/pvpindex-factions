@@ -33,7 +33,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarp — /f warp [name | set | delete]")
+@DisplayName("CmdWarp - /f warp [name | set | delete]")
 class CmdWarpTest extends CommandTestBase {
 
 
@@ -58,7 +58,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no args — lists faction warps")
+    @DisplayName("no args - lists faction warps")
     void testListWarps() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final WarpModel warp = mock(WarpModel.class);
@@ -75,7 +75,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no args, no warps — empty message shown")
+    @DisplayName("no args, no warps - empty message shown")
     void testListWarpsEmpty() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(warpService.getWarps(factionId)).thenReturn(List.of());
@@ -89,7 +89,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name arg — teleports to warp location")
+    @DisplayName("name arg - teleports to warp location")
     void testTeleportSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final WarpModel warp = mock(WarpModel.class);
@@ -108,7 +108,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name arg — warp not found")
+    @DisplayName("name arg - warp not found")
     void testTeleportWarpNotFound() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(warpService.getWarp(factionId, "ghost")).thenReturn(Optional.empty());
@@ -123,7 +123,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name arg — warp world not loaded")
+    @DisplayName("name arg - warp world not loaded")
     void testTeleportNullWorld() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final WarpModel warp = mock(WarpModel.class);
@@ -140,7 +140,7 @@ class CmdWarpTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 

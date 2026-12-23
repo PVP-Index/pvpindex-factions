@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdList — /f list")
+@DisplayName("CmdList - /f list")
 class CmdListTest extends CommandTestBase {
 
 
@@ -37,6 +37,13 @@ class CmdListTest extends CommandTestBase {
 
     @BeforeEach
     void setUp() {
+        if (org.mockito.Mockito.mockingDetails(repos).isMock()
+                && !org.mockito.Mockito.mockingDetails(repos).isSpy()) {
+            org.mockito.Mockito.when(repos.players()).thenReturn(
+                org.mockito.Mockito.mock(com.pvpindex.factions.data.repository.PlayerRepository.class));
+            org.mockito.Mockito.when(repos.board()).thenReturn(
+                org.mockito.Mockito.mock(com.pvpindex.factions.data.repository.BoardRepository.class));
+        }
         cmd = new CmdList(factionService);
         when(config.getListPageSize()).thenReturn(10);
         when(faction.getName()).thenReturn("Alpha");
@@ -47,7 +54,7 @@ class CmdListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no factions — empty message")
+    @DisplayName("no factions - empty message")
     void testNoFactions() {
         when(factionService.getAllFactions()).thenReturn(List.of());
 
@@ -60,7 +67,7 @@ class CmdListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("has factions — faction name shown")
+    @DisplayName("has factions - faction name shown")
     void testFactionListed() {
         when(factionService.getAllFactions()).thenReturn(List.of(faction));
 
@@ -73,7 +80,7 @@ class CmdListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("sort by bank — runs without error")
+    @DisplayName("sort by bank - runs without error")
     void testSortByBank() {
         when(factionService.getAllFactions()).thenReturn(List.of(faction));
 
@@ -82,5 +89,15 @@ class CmdListTest extends CommandTestBase {
 
 
         verify(player).sendMessage(argThat(componentContains("Alpha")));
+    }
+
+    @StorageTest
+    void oversizedPageDoesNotWrapToFirstPage() {
+        when(factionService.getAllFactions()).thenReturn(List.of(faction));
+
+        cmd.execute(ctx("2147483647"));
+
+        org.mockito.Mockito.verify(player, org.mockito.Mockito.never())
+            .sendMessage(argThat(componentContains("Alpha")));
     }
 }

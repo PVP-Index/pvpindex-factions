@@ -38,7 +38,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInvite — /f invite <player>")
+@DisplayName("CmdInvite - /f invite <player>")
 class CmdInviteTest extends CommandTestBase {
 
 
@@ -83,7 +83,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — invites online player")
+    @DisplayName("success - invites online player")
     void testInviteSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final Player target = mock(Player.class);
@@ -110,7 +110,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -124,7 +124,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("target not online — rejected")
+    @DisplayName("target not online - rejected")
     void testTargetNotOnline() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(org.bukkit.Bukkit.getServer().getPlayer("Ghost")).thenReturn(null);
@@ -138,7 +138,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("target already in faction — rejected")
+    @DisplayName("target already in faction - rejected")
     void testTargetAlreadyInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final Player target = mock(Player.class);
@@ -156,7 +156,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("invite already pending — error shown")
+    @DisplayName("invite already pending - error shown")
     void testInviteAlreadyPending() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final Player target = mock(Player.class);
@@ -174,7 +174,7 @@ class CmdInviteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("tab complete — returns online player names")
+    @DisplayName("tab complete - returns online player names")
     void testTabComplete() {
         final Player online = mock(Player.class);
         when(online.getName()).thenReturn("Carol");

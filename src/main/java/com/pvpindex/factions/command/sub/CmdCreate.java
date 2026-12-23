@@ -7,7 +7,7 @@ import com.pvpindex.factions.service.FactionService;
 import com.pvpindex.factions.util.MsgUtil;
 import org.bukkit.entity.Player;
 
-/** {@code /f create <name>} — Create a new faction. */
+/** {@code /f create <name>} - Create a new faction. */
 public final class CmdCreate extends FactionCommand {
 
     private final FactionService factionService;

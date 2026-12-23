@@ -30,7 +30,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdHelp — /f help")
+@DisplayName("CmdHelp - /f help")
 class CmdHelpTest extends CommandTestBase {
 
 

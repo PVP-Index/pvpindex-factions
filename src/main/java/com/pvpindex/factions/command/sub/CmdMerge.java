@@ -9,7 +9,7 @@ import com.pvpindex.factions.service.MergeService;
 import com.pvpindex.factions.util.MsgUtil;
 import org.bukkit.entity.Player;
 
-/** {@code /f merge [send|accept]} — parent command for faction merge operations. */
+/** {@code /f merge [send|accept]} - parent command for faction merge operations. */
 public final class CmdMerge extends FactionCommand {
 
     public CmdMerge(final FactionService factionService, final MergeService mergeService) {

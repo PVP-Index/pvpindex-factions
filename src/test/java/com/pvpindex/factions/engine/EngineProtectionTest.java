@@ -17,6 +17,8 @@ import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
+import com.pvpindex.factions.data.model.RankModel;
+import com.pvpindex.factions.data.repository.RankRepository;
 import com.pvpindex.factions.data.repository.BoardRepository;
 import com.pvpindex.factions.data.repository.FactionRepository;
 import com.pvpindex.factions.data.repository.PlayerRepository;
@@ -74,6 +76,7 @@ class EngineProtectionTest {
     @Mock private PlayerRepository players;
     @Mock private FactionRepository factions;
     @Mock private BoardRepository board;
+    @Mock private RankRepository ranks;
 
     @Mock private Player player;
     @Mock private Block block;
@@ -96,6 +99,8 @@ class EngineProtectionTest {
 
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(block.getChunk()).thenReturn(chunk);
+        when(block.getX()).thenReturn(48);
+        when(block.getZ()).thenReturn(64);
         when(block.getWorld()).thenReturn(world);
         when(chunk.getWorld()).thenReturn(world);
         when(chunk.getX()).thenReturn(3);
@@ -104,6 +109,11 @@ class EngineProtectionTest {
 
         playerModel = new PlayerModel(playerUuid.toString());
         playerModel.setFactionId(MY_FACTION);
+        playerModel.setRankId("rank");
+        final RankModel rank = new RankModel("rank");
+        rank.setFactionId(MY_FACTION);
+        when(repos.ranks()).thenReturn(ranks);
+        when(ranks.find("rank")).thenReturn(Optional.of(rank));
         when(players.find(playerUuid.toString())).thenReturn(Optional.of(playerModel));
 
         myFaction = new FactionModel(MY_FACTION);
@@ -114,6 +124,16 @@ class EngineProtectionTest {
         when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
         engine = new EngineProtection(repos, config, flagService, null, LOGGER);
+    }
+
+    @Test
+    void buildPermissionCanBeDisabled() throws StorageException {
+        final RankModel rank = new RankModel("rank");
+        rank.setFactionId(MY_FACTION);
+        rank.setPermissions(2);
+        when(ranks.find("rank")).thenReturn(Optional.of(rank));
+        claim(MY_FACTION);
+        assertFalse(breakAllowed());
     }
 
     private void claim(final String factionId) throws StorageException {
@@ -159,6 +179,12 @@ class EngineProtectionTest {
         @DisplayName("wilderness is open to everyone, even factionless players")
         void wildernessAllowed() {
             assertTrue(breakAllowed());
+        }
+
+        @Test
+        void wildernessDoesNotLookUpPlayer() throws StorageException {
+            assertTrue(breakAllowed());
+            verify(players, never()).find(anyString());
         }
 
         @Test
@@ -358,6 +384,26 @@ class EngineProtectionTest {
         }
 
         @Test
+        void playerProjectileRespectsSafezone() throws StorageException {
+            claim(FactionModel.SAFEZONE_ID);
+            final var projectile = org.mockito.Mockito.mock(org.bukkit.entity.Projectile.class);
+            when(projectile.getShooter()).thenReturn(player);
+            final EntityDamageByEntityEvent event = hit();
+            when(event.getDamager()).thenReturn(projectile);
+            engine.onPvp(event);
+            verify(event).setCancelled(true);
+        }
+
+        @Test
+        void nonPlayerProjectileIsIgnored() {
+            final var projectile = org.mockito.Mockito.mock(org.bukkit.entity.Projectile.class);
+            final EntityDamageByEntityEvent event = hit();
+            when(event.getDamager()).thenReturn(projectile);
+            engine.onPvp(event);
+            verify(event, never()).setCancelled(true);
+        }
+
+        @Test
         @DisplayName("PvP is cancelled in the safezone")
         void safezoneCancelled() throws StorageException {
             claim(FactionModel.SAFEZONE_ID);
@@ -448,6 +494,9 @@ class EngineProtectionTest {
         @BeforeEach
         void setUpWild() {
             when(wildBlock.getChunk()).thenReturn(wildChunk);
+            when(wildBlock.getWorld()).thenReturn(world);
+            when(wildBlock.getX()).thenReturn(1600);
+            when(wildBlock.getZ()).thenReturn(1600);
             when(wildChunk.getWorld()).thenReturn(world);
             when(wildChunk.getX()).thenReturn(100);
             when(wildChunk.getZ()).thenReturn(100);
@@ -487,6 +536,18 @@ class EngineProtectionTest {
             final List<Block> blocks = new ArrayList<>(List.of(block));
             engine.onEntityExplode(explode(blocks));
             assertTrue(blocks.isEmpty());
+        }
+
+        @Test
+        void explosionChecksEachFactionFlagOnce() throws StorageException {
+            claim(OTHER_FACTION);
+            when(flagService.getFlag(otherFaction, FactionFlag.EXPLOSIONS)).thenReturn(false);
+            final List<Block> blocks = new ArrayList<>(List.of(block, block, block));
+            engine.onEntityExplode(explode(blocks));
+            assertTrue(blocks.isEmpty());
+            verify(factions).find(OTHER_FACTION);
+            verify(board).factionIdAt(WORLD, 3, 4);
+            verify(flagService).getFlag(otherFaction, FactionFlag.EXPLOSIONS);
         }
 
         @Test

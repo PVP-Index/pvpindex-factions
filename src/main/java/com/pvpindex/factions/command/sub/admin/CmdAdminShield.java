@@ -3,6 +3,7 @@ package com.pvpindex.factions.command.sub.admin;
 import com.pvpindex.factions.command.CommandContext;
 import com.pvpindex.factions.command.FactionCommand;
 import com.pvpindex.factions.data.model.FactionModel;
+import com.pvpindex.factions.service.ShieldRules;
 import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 
@@ -20,7 +21,7 @@ public final class CmdAdminShield extends FactionCommand {
         setPermission("factions.cmd.shield");
         setDescription("Set or clear a faction's daily war shield window.");
         setRequiredArgs("<faction>");
-        setOptionalArgs("<clear|<start-hour (0-23)> <duration-hours>>");
+        setOptionalArgs("<clear|start-hour>", "[duration-hours]", "[weekdays]");
         setRequiresPlayer(false);
     }
 
@@ -41,9 +42,11 @@ public final class CmdAdminShield extends FactionCommand {
 
         Optional<FactionModel> faction = Optional.empty();
         try {
-            faction = ctx.getRepos().factions().findAll().stream()
-                    .filter(f -> f.getName().equalsIgnoreCase(factionName))
-                    .findFirst();
+            faction = ctx.getRepos().factions().findByName(factionName);
+            if (faction.isEmpty()) {
+                faction = ctx.getRepos().factions().findAll().stream()
+                    .filter(candidate -> candidate.getName().equalsIgnoreCase(factionName)).findFirst();
+            }
         } catch (Exception e) {
             MsgUtil.send(ctx.getSender(), "<red>Failed to look up faction.");
             return;
@@ -60,6 +63,7 @@ public final class CmdAdminShield extends FactionCommand {
         if ("clear".equals(action)) {
             target.setShieldStartHour(null);
             target.setShieldDurationHours(0);
+            target.setShieldChangedAt(System.currentTimeMillis());
             try {
                 ctx.getRepos().factions().save(target);
             } catch (Exception e) {
@@ -108,8 +112,43 @@ public final class CmdAdminShield extends FactionCommand {
             return;
         }
 
+        final int days;
+        try {
+            days = ShieldRules.days(ctx.arg(3));
+        } catch (IllegalArgumentException e) {
+            MsgUtil.sendKey(ctx.getSender(), "shield.invalid-days",
+                "<red>Use all or comma-separated weekdays, such as mon,tue,fri.");
+            return;
+        }
+        if (!ShieldRules.validSpacing(days, duration, ctx.getConfig().getShieldActivationCooldownSeconds())) {
+            MsgUtil.sendKey(ctx.getSender(), "shield.spacing",
+                "<red>The schedule leaves too little time between shield windows.");
+            return;
+        }
+        final long now = System.currentTimeMillis();
+        final long remaining = ShieldRules.cooldownRemaining(target.getShieldChangedAt(),
+            ctx.getConfig().getShieldChangeCooldownSeconds(), now);
+        if (remaining > 0) {
+            MsgUtil.sendKey(ctx.getSender(), "shield.cooldown",
+                "<red>Shield changes are available in {seconds}s.", "seconds", "" + ((remaining + 999) / 1000));
+            return;
+        }
+        try {
+            if (ctx.getConfig().isShieldChangeBlockedDuringRaid()
+                    && ShieldRules.raidActive(ctx.getRepos(), ctx.getConfig(), target.getId(), now)) {
+                MsgUtil.sendKey(ctx.getSender(), "shield.raid-active",
+                    "<red>Shield changes are blocked while a raid is active.");
+                return;
+            }
+        } catch (Exception e) {
+            MsgUtil.send(ctx.getSender(), "<red>Failed to check raid status.");
+            return;
+        }
+
         target.setShieldStartHour(startHour);
         target.setShieldDurationHours(duration);
+        target.setShieldDays(days);
+        target.setShieldChangedAt(now);
         try {
             ctx.getRepos().factions().save(target);
         } catch (Exception e) {
@@ -127,5 +166,7 @@ public final class CmdAdminShield extends FactionCommand {
                 "start", String.valueOf(startHour)),
             "duration", String.valueOf(duration));
         MsgUtil.send(ctx.getSender(), msg);
+        MsgUtil.sendKey(ctx.getSender(), "shield.days", "<gray>UTC weekdays: <white>{days}",
+            "days", ctx.arg(3).isBlank() ? "all" : ctx.arg(3));
     }
 }

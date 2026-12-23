@@ -9,9 +9,11 @@ import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.event.FactionChunkClaimEvent;
 import com.pvpindex.factions.event.FactionChunkUnclaimEvent;
 import com.pvpindex.factions.util.MsgUtil;
+import com.pvpindex.factions.service.RoleAccess;
+import com.pvpindex.factions.service.RolePermission;
+import com.pvpindex.factions.service.RaidRules;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
@@ -22,22 +24,38 @@ import org.bukkit.entity.Player;
  * Handles chunk claiming and unclaiming logic with all known bug fixes applied:
  *
  * <ol>
- *   <li>Stale power check — uses real-time DB count, never a cache.</li>
- *   <li>Border logic — allows claim if any neighbor is unclaimed, own faction, or non-enemy.
+ *   <li>Stale power check - uses real-time DB count, never a cache.</li>
+ *   <li>Border logic - allows claim if any neighbor is unclaimed, own faction, or non-enemy.
  *       Rejects if ALL neighbors are enemy territory.</li>
- *   <li>NPE after disband — re-fetches faction inside the per-chunk lock.</li>
- *   <li>Concurrent-claim race — per-chunk lock via {@link ConcurrentHashMap}.</li>
- *   <li>Stale max-land cache — always computed fresh from DB.</li>
+ *   <li>NPE after disband - re-fetches faction inside the per-chunk lock.</li>
+ *   <li>Concurrent-claim race - striped per-chunk locks.</li>
+ *   <li>Stale max-land cache - always computed fresh from DB.</li>
  * </ol>
  */
 public class EngineChunkChange {
+
+    private com.pvpindex.factions.mission.MissionListener missionListener;
+
+    public void setMissionListener(final com.pvpindex.factions.mission.MissionListener listener) {
+        missionListener = listener;
+    }
 
     private final Repositories repos;
     private final FactionsConfig config;
     private final Logger logger;
 
     /** Guards concurrent claim attempts for the same chunk. */
-    private final ConcurrentHashMap<String, Object> claimLocks = new ConcurrentHashMap<>();
+    private final Object[] claimLocks = createClaimLocks();
+
+    private static Object[] createClaimLocks() {
+        final Object[] locks = new Object[256];
+        java.util.Arrays.setAll(locks, index -> new Object());
+        return locks;
+    }
+
+    private Object claimLock(final String key) {
+        return claimLocks[Math.floorMod(key.hashCode(), claimLocks.length)];
+    }
 
     public EngineChunkChange(
             final Repositories repos,
@@ -60,111 +78,131 @@ public class EngineChunkChange {
      * @return {@code true} if the claim succeeded
      */
     public boolean claim(final Player player, final Chunk chunk) {
+        return claim(player, chunk, false);
+    }
+
+    /** Claim a chunk, optionally suppressing individual player messages for bulk operations. */
+    public boolean claim(final Player player, final Chunk chunk, final boolean quiet) {
         final String chunkKey = buildKey(chunk);
-        final Object lock = claimLocks.computeIfAbsent(chunkKey, k -> new Object());
+        final Object lock = claimLock(chunkKey);
         synchronized (lock) {
             try {
                 // 1. Resolve player model
                 final Optional<PlayerModel> pmOpt = repos.players().find(player.getUniqueId().toString());
                 if (pmOpt.isEmpty() || !pmOpt.get().isInFaction()) {
-                    MsgUtil.send(player, "<red>You are not in a faction.");
+                    send(player, quiet, "<red>You are not in a faction.");
+                    return false;
+                }
+                if (!RoleAccess.allows(repos, pmOpt.get(), RolePermission.LAND)) {
+                    sendKey(player, quiet, "permissions.land-denied", "<red>Your role cannot manage land.");
                     return false;
                 }
                 final String factionId = pmOpt.get().getFactionId();
 
-                // 2. Re-fetch faction (Bug fix #3 — disband during claim)
+                // 2. Re-fetch faction (Bug fix #3 - disband during claim)
                 final Optional<FactionModel> factionOpt = repos.factions().find(factionId);
                 if (factionOpt.isEmpty()) {
-                    MsgUtil.send(player, "<red>Your faction no longer exists.");
+                    send(player, quiet, "<red>Your faction no longer exists.");
                     return false;
                 }
                 final FactionModel faction = factionOpt.get();
 
-                // 3. Check chunk is not already claimed — or attempt an overclaim
+                // 3. Check chunk is not already claimed - or attempt an overclaim
                 final Optional<String> existing = repos.board().factionIdAt(
                     chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
                 FactionModel victimFaction = null;
                 if (existing.isPresent()) {
                     final String existingFactionId = existing.get();
                     if (!config.isOverclaimingEnabled()) {
-                        MsgUtil.send(player, "<red>This chunk is already claimed.");
+                        send(player, quiet, "<red>This chunk is already claimed.");
                         return false;
                     }
                     if (FactionModel.SAFEZONE_ID.equals(existingFactionId)
                             || FactionModel.WARZONE_ID.equals(existingFactionId)) {
-                        MsgUtil.send(player, "<red>This chunk is already claimed.");
+                        send(player, quiet, "<red>This chunk is already claimed.");
                         return false;
                     }
                     if (existingFactionId.equals(factionId)) {
-                        MsgUtil.send(player, "<red>This chunk is already claimed by your faction.");
+                        send(player, quiet, "<red>This chunk is already claimed by your faction.");
                         return false;
                     }
                     if (config.isOverclaimRequireEnemyRelation()
                             && getRelation(faction, existingFactionId) != Relation.ENEMY) {
-                        MsgUtil.send(player,
+                        send(player, quiet,
                             "<red>You can only overclaim land from factions you are at war with.");
                         return false;
                     }
                     final Optional<FactionModel> victimOpt = repos.factions().find(existingFactionId);
                     if (victimOpt.isPresent()) {
                         final FactionModel candidate = victimOpt.get();
-                        final int victimLand = repos.board().countByFactionId(existingFactionId);
-                        final int victimMaxLand = computeMaxLand(candidate, existingFactionId);
-                        if (victimLand <= victimMaxLand) {
-                            MsgUtil.send(player, MsgUtil.replace(
+                        final boolean raidable = config.isDtrMode()
+                            ? RaidRules.dtrRaidable(repos, config, existingFactionId, System.currentTimeMillis())
+                            : repos.board().countByFactionId(existingFactionId) > computeMaxLand(candidate, existingFactionId);
+                        if (config.getRaidRecoverySeconds() > 0
+                                && RaidRules.inRecovery(repos, existingFactionId, System.currentTimeMillis())) {
+                            send(player, quiet, MsgUtil.message("raids.recovering",
+                                "<green>This faction is protected during raid recovery."));
+                            return false;
+                        }
+                        if (!raidable) {
+                            send(player, quiet, MsgUtil.replace(
                                 MsgUtil.message("claim.enemy-not-raidable",
                                     "<red>{faction} still has enough power"
-                                    + " — you cannot overclaim their land yet."),
+                                    + " - you cannot overclaim their land yet."),
                                 "faction", candidate.getName()));
                             return false;
                         }
-                        // F5: Offline protection — block overclaim while all defenders are offline
+                        // F5: Offline protection - block overclaim while all defenders are offline
                         if (config.isOfflineProtectionEnabled()) {
                             final boolean hasOnline = repos.players()
-                                    .findByFactionId(existingFactionId).stream()
+                                    .findIdsByFactionId(existingFactionId).stream()
                                     .anyMatch(m -> {
                                         try {
                                             return Bukkit.getPlayer(
-                                                    java.util.UUID.fromString(m.getId())) != null;
+                                                    java.util.UUID.fromString(m)) != null;
                                         } catch (IllegalArgumentException ignored) {
                                             return false;
                                         }
                                     });
                             if (!hasOnline) {
-                                MsgUtil.send(player, MsgUtil.replace(
+                                send(player, quiet, MsgUtil.replace(
                                     MsgUtil.message("claim.enemy-offline-protected",
-                                        "<red>{faction} is offline — you cannot overclaim"
+                                        "<red>{faction} is offline - you cannot overclaim"
                                         + " their land while all members are offline."),
                                     "faction", candidate.getName()));
                                 return false;
                             }
                         }
-                        // F6: War shield — block overclaim during the faction's protection window
-                        if (config.isWarShieldEnabled() && candidate.isShieldActive()) {
-                            MsgUtil.send(player, MsgUtil.replace(
+                        // F6: War shield - block overclaim during the faction's protection window
+                        if (config.isWarShieldEnabled()
+                                && com.pvpindex.factions.service.ShieldRules.scheduled(candidate, config)
+                                && (!config.isShieldActivationBlockedDuringRaid()
+                                    || !com.pvpindex.factions.service.ShieldRules.raidActive(
+                                        repos, config, existingFactionId, System.currentTimeMillis()))) {
+                            send(player, quiet, MsgUtil.replace(
                                 MsgUtil.message("claim.shield-active",
                                     "<red>{faction} has an active war shield"
-                                    + " — their territory is protected right now."),
+                                    + " - their territory is protected right now."),
                                 "faction", candidate.getName()));
                             return false;
                         }
                         victimFaction = candidate;
                     }
-                    // victimFaction null means victim row is gone — allow the claim to clean it up
+                    // victimFaction null means victim row is gone - allow the claim to clean it up
                 }
 
-                // 4. Power / land check (Bug fixes #1 and #5 — real-time, no cache)
+                // 4. Power / land check (Bug fixes #1 and #5 - real-time, no cache)
                 final int currentLand = repos.board().countByFactionId(factionId);
                 final int maxLand = computeMaxLand(faction, factionId);
                 if (currentLand >= maxLand) {
-                    MsgUtil.send(player, "<red>Your faction does not have enough power to claim more land.");
+                    send(player, quiet, "<red>Your faction does not have enough power to claim more land.");
                     return false;
                 }
 
-                // 5. Border check (Bug fix #2 — correct adjacency logic)
-                // Skipped when overclaiming — any underpowered enemy chunk is fair game.
+                // 5. Border check (Bug fix #2 - correct adjacency logic)
+                // Skipped when overclaiming - any underpowered enemy chunk is fair game.
                 if (victimFaction == null && !isValidBorder(chunk, factionId, faction)) {
-                    MsgUtil.send(player, "<red>You may only claim land that borders your own territory or wilderness.");
+                    send(player, quiet, "<red>You may only claim land that borders your own territory or wilderness.");
                     return false;
                 }
 
@@ -179,10 +217,38 @@ public class EngineChunkChange {
 
                 // 7. Persist
                 repos.board().claimChunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ(), factionId);
+                if (missionListener != null && victimFaction == null) {
+                    final String world = chunk.getWorld().getName();
+                    missionListener.action(player, factionId, com.pvpindex.factions.mission.MissionType.CLAIM,
+                        world, null, true, world + ":" + chunk.getX() + ":" + chunk.getZ());
+                }
+                if (faction.isRaidable() && victimFaction == null) {
+                    try {
+                        RaidRules.recordEvent(repos, factionId, victimFaction == null ? null : victimFaction.getId(),
+                            "CLAIM", chunk.getWorld().getName(), chunk.getX(), chunk.getZ(), "Territory claimed");
+                    } catch (StorageException e) {
+                        logger.log(Level.WARNING, "Failed to record raid territory change", e);
+                    }
+                }
 
                 // Notify parties on overclaim
                 if (victimFaction != null) {
-                    MsgUtil.send(player, MsgUtil.replace(
+                    if (missionListener != null) {
+                        missionListener.overclaim(player, factionId, victimFaction.getId(), chunk.getWorld().getName());
+                    }
+                    try {
+                        RaidRules.noteOpponent(repos, victimFaction.getId(), factionId);
+                        if (config.isWarShieldEnabled()) {
+                            com.pvpindex.factions.service.ShieldRules.markHostile(
+                                repos, victimFaction.getId(), System.currentTimeMillis());
+                        }
+                        RaidRules.recordEvent(repos, victimFaction.getId(), factionId, "OVERCLAIM",
+                            chunk.getWorld().getName(), chunk.getX(), chunk.getZ(),
+                            "Overclaimed by " + faction.getName() + " from " + victimFaction.getName());
+                    } catch (StorageException e) {
+                        logger.log(Level.WARNING, "Failed to record raid", e);
+                    }
+                    send(player, quiet, MsgUtil.replace(
                         MsgUtil.message("claim.overclaimed",
                             "<green>You overclaimed a chunk from <yellow>{faction}<green>!"),
                         "faction", victimFaction.getName()));
@@ -195,11 +261,15 @@ public class EngineChunkChange {
                                 + " <yellow>{remaining}<red> chunk(s) remain."),
                             "attacker", faction.getName()),
                         "remaining", String.valueOf(remaining));
-                    final List<PlayerModel> victimMembers =
-                        repos.players().findByFactionId(victimFactionId);
-                    for (final PlayerModel memberPm : victimMembers) {
-                        final Player memberPlayer = Bukkit.getPlayer(
-                            java.util.UUID.fromString(memberPm.getId()));
+                    final List<String> victimMembers =
+                        repos.players().findIdsByFactionId(victimFactionId);
+                    for (final String memberId : victimMembers) {
+                        final Player memberPlayer;
+                        try {
+                            memberPlayer = Bukkit.getPlayer(java.util.UUID.fromString(memberId));
+                        } catch (IllegalArgumentException ignored) {
+                            continue;
+                        }
                         if (memberPlayer != null) {
                             MsgUtil.send(memberPlayer, victimMsg);
                         }
@@ -208,10 +278,8 @@ public class EngineChunkChange {
                 return true;
             } catch (StorageException e) {
                 logger.log(Level.SEVERE, "Failed to claim chunk " + chunkKey, e);
-                MsgUtil.send(player, "<red>An internal error occurred. Please try again.");
+                send(player, quiet, "<red>An internal error occurred. Please try again.");
                 return false;
-            } finally {
-                claimLocks.remove(chunkKey);
             }
         }
     }
@@ -224,13 +292,22 @@ public class EngineChunkChange {
      * @return {@code true} if the unclaim succeeded
      */
     public boolean unclaim(final Player player, final Chunk chunk) {
+        return unclaim(player, chunk, false);
+    }
+
+    /** Unclaim a chunk, optionally suppressing individual player messages for bulk operations. */
+    public boolean unclaim(final Player player, final Chunk chunk, final boolean quiet) {
         final String chunkKey = buildKey(chunk);
-        final Object lock = claimLocks.computeIfAbsent(chunkKey, k -> new Object());
+        final Object lock = claimLock(chunkKey);
         synchronized (lock) {
             try {
                 final Optional<PlayerModel> pmOpt = repos.players().find(player.getUniqueId().toString());
                 if (pmOpt.isEmpty() || !pmOpt.get().isInFaction()) {
-                    MsgUtil.send(player, "<red>You are not in a faction.");
+                    send(player, quiet, "<red>You are not in a faction.");
+                    return false;
+                }
+                if (!RoleAccess.allows(repos, pmOpt.get(), RolePermission.LAND)) {
+                    sendKey(player, quiet, "permissions.land-denied", "<red>Your role cannot manage land.");
                     return false;
                 }
                 final String factionId = pmOpt.get().getFactionId();
@@ -238,17 +315,17 @@ public class EngineChunkChange {
                 final Optional<String> entry = repos.board().factionIdAt(
                     chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
                 if (entry.isEmpty()) {
-                    MsgUtil.send(player, "<red>This chunk is not claimed.");
+                    send(player, quiet, "<red>This chunk is not claimed.");
                     return false;
                 }
                 if (!factionId.equals(entry.get())) {
-                    MsgUtil.send(player, "<red>You can only unclaim your own faction's territory.");
+                    send(player, quiet, "<red>You can only unclaim your own faction's territory.");
                     return false;
                 }
 
                 final Optional<FactionModel> factionOpt = repos.factions().find(factionId);
                 if (factionOpt.isEmpty()) {
-                    // Faction gone — clean up the claim anyway
+                    // Faction gone - clean up the claim anyway
                     repos.board().unclaimChunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
                     return true;
                 }
@@ -262,14 +339,33 @@ public class EngineChunkChange {
                 }
 
                 repos.board().unclaimChunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+                if (factionOpt.get().isRaidable()) {
+                    try {
+                        RaidRules.recordEvent(repos, factionId, null, "UNCLAIM", chunk.getWorld().getName(),
+                            chunk.getX(), chunk.getZ(), "Territory unclaimed");
+                    } catch (StorageException e) {
+                        logger.log(Level.WARNING, "Failed to record raid territory change", e);
+                    }
+                }
                 return true;
             } catch (StorageException e) {
                 logger.log(Level.SEVERE, "Failed to unclaim chunk " + chunkKey, e);
-                MsgUtil.send(player, "<red>An internal error occurred. Please try again.");
+                send(player, quiet, "<red>An internal error occurred. Please try again.");
                 return false;
-            } finally {
-                claimLocks.remove(chunkKey);
             }
+        }
+    }
+
+    private static void send(final Player player, final boolean quiet, final String message) {
+        if (!quiet) {
+            MsgUtil.send(player, message);
+        }
+    }
+
+    private static void sendKey(
+            final Player player, final boolean quiet, final String key, final String fallback) {
+        if (!quiet) {
+            MsgUtil.sendKey(player, key, fallback);
         }
     }
 
@@ -280,31 +376,25 @@ public class EngineChunkChange {
     /**
      * Max land = total faction power (sum of member power + faction power boost) / land-per-power ratio.
      *
-     * <p>Bug fix #1 and #5: always computed real-time from the DB, never cached.</p>
+     * <p>Bug fix #1 and #5: computed from current database aggregates.</p>
      *
-     * <p>F1 — inactive exclusion: members offline longer than the configured threshold do
+     * <p>F1 - inactive exclusion: members offline longer than the configured threshold do
      * not contribute to the total, discouraging dead factions from holding territory.</p>
      */
-    private int computeMaxLand(final FactionModel faction, final String factionId)
+    public int computeMaxLand(final FactionModel faction, final String factionId)
             throws StorageException {
-        double totalPower = faction.getPowerBoost();
-        final boolean inactiveExclude = config.isPowerInactiveExclusionEnabled();
-        final long inactiveMs = config.getPowerInactiveDays() * 24L * 3600L * 1000L;
-        final long now = System.currentTimeMillis();
-        for (final PlayerModel pm : repos.players().findByFactionId(factionId)) {
-            if (inactiveExclude) {
-                final long last = pm.getLastActivity();
-                if (last > 0 && now - last > inactiveMs) {
-                    continue; // member too inactive — skip their power
-                }
-            }
-            totalPower += pm.getPower();
+        if (config.isDtrMode()) {
+            return RaidRules.dtrLandLimit(config, repos.players().countByFactionId(factionId), factionId);
         }
+        final long cutoff = config.isPowerInactiveExclusionEnabled()
+            ? System.currentTimeMillis() - config.getPowerInactiveDays() * 24L * 3600L * 1000L : 0L;
+        final double totalPower = faction.getPowerBoost() + config.factionPowerBonus(factionId)
+            + repos.players().liveMetrics(factionId, cutoff).activePower();
         final double landPerPower = config.getLandPerPower();
         if (landPerPower <= 0) {
             return config.getMaxLand();
         }
-        return Math.min(config.getMaxLand(), (int) (totalPower / landPerPower));
+        return config.upgrades().claims(factionId, (int) (totalPower / landPerPower), config.getMaxLand());
     }
 
     /**
@@ -332,12 +422,12 @@ public class EngineChunkChange {
             final Optional<String> neighbor = repos.board().factionIdAt(
                 worldName, chunk.getX() + offset[0], chunk.getZ() + offset[1]);
             if (neighbor.isEmpty()) {
-                // Wilderness border — valid
+                // Wilderness border - valid
                 return true;
             }
             final String neighborFactionId = neighbor.get();
             if (factionId.equals(neighborFactionId)) {
-                // Own territory — valid
+                // Own territory - valid
                 return true;
             }
             // Check relation to neighbor faction
@@ -346,7 +436,7 @@ public class EngineChunkChange {
                 return true;
             }
         }
-        // All neighbors are enemy territory — not valid
+        // All neighbors are enemy territory - not valid
         return false;
     }
 

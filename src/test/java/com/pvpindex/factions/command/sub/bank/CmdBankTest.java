@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdBank — /f bank")
+@DisplayName("CmdBank - /f bank")
 class CmdBankTest extends CommandTestBase {
 
 
@@ -62,7 +62,7 @@ class CmdBankTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 

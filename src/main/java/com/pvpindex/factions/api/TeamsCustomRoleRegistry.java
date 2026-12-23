@@ -39,8 +39,10 @@ public final class TeamsCustomRoleRegistry {
 
     public static void registerAll(final Plugin plugin, final Repositories repos, final Logger logger) {
         try {
-            for (final var faction : repos.factions().findAll()) {
-                for (final RankModel rank : repos.ranks().findByFactionId(faction.getId())) {
+            final var factionIds = repos.factions().findAll().stream()
+                .map(faction -> faction.getId()).collect(java.util.stream.Collectors.toSet());
+            for (final RankModel rank : repos.ranks().findAll()) {
+                if (factionIds.contains(rank.getFactionId())) {
                     TeamsAPI.registerCustomRole(plugin, toRoleDefinition(rank));
                 }
             }
@@ -62,8 +64,10 @@ public final class TeamsCustomRoleRegistry {
 
     private static Collection<String> collectKeys(final Repositories repos) throws StorageException {
         final List<String> keys = new ArrayList<>();
-        for (final var faction : repos.factions().findAll()) {
-            for (final RankModel rank : repos.ranks().findByFactionId(faction.getId())) {
+        final var factionIds = repos.factions().findAll().stream()
+            .map(faction -> faction.getId()).collect(java.util.stream.Collectors.toSet());
+        for (final RankModel rank : repos.ranks().findAll()) {
+            if (factionIds.contains(rank.getFactionId())) {
                 keys.add(roleKey(rank.getFactionId(), rank.getId(), rank.getName()));
             }
         }

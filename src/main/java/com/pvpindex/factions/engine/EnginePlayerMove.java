@@ -9,7 +9,6 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.bukkit.Chunk;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -38,27 +37,37 @@ public final class EnginePlayerMove implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(final PlayerMoveEvent event) {
-        if (event.getFrom().getChunk().equals(event.getTo().getChunk())) {
+        if (event.getTo() == null || !event.getFrom().getWorld().equals(event.getTo().getWorld())) {
             return;
         }
-        final Chunk from = event.getFrom().getChunk();
-        final Chunk to = event.getTo().getChunk();
-        if (!from.getWorld().equals(to.getWorld())) {
+        final boolean sameChunk = (event.getFrom().getBlockX() >> 4) == (event.getTo().getBlockX() >> 4)
+            && (event.getFrom().getBlockZ() >> 4) == (event.getTo().getBlockZ() >> 4);
+        if (sameChunk) {
             return;
         }
         try {
+            final String world = event.getFrom().getWorld().getName();
+            final Optional<String> fromOwner = repos.board().factionIdAt(
+                world, event.getFrom().getBlockX() >> 4, event.getFrom().getBlockZ() >> 4);
+            final Optional<String> toOwner = repos.board().factionIdAt(
+                world, event.getTo().getBlockX() >> 4, event.getTo().getBlockZ() >> 4);
+            if (fromOwner.equals(toOwner)) {
+                return;
+            }
             final Optional<PlayerModel> playerModelOpt = repos.players().find(event.getPlayer().getUniqueId().toString());
             if (playerModelOpt.isPresent() && !playerModelOpt.get().hasTerritoryTitles()) {
                 return;
             }
-            final TerritoryInfo fromInfo = resolveTerritory(from);
-            final TerritoryInfo toInfo = resolveTerritory(to);
+            final TerritoryInfo fromInfo = resolveTerritory(fromOwner);
+            final TerritoryInfo toInfo = resolveTerritory(toOwner);
             if (!fromInfo.id().equals(toInfo.id())) {
                 if (toInfo.claimed()) {
                     final String leader = formatLeader(toInfo.faction());
-                    final int members = countMembers(toInfo.faction());
+                    final var metrics = repos.players().displayMetrics(toInfo.faction().getId());
+                    final int members = metrics.members();
                     final int land = repos.board().countByFactionId(toInfo.faction().getId());
-                    final double power = computeFactionPower(toInfo.faction());
+                    final double power = toInfo.faction().getPowerBoost() + config.factionPowerBonus(toInfo.faction().getId())
+                        + metrics.power();
                     MsgUtil.send(event.getPlayer(), MsgUtil.factionInfoHover(
                         MsgUtil.replace(
                             MsgUtil.message(event.getPlayer(), "custom.move.enter-claimed",
@@ -95,9 +104,7 @@ public final class EnginePlayerMove implements Listener {
     // Private helpers
     // -------------------------------------------------------------------------
 
-    private TerritoryInfo resolveTerritory(final Chunk chunk) throws StorageException {
-        final Optional<String> entry = repos.board().factionIdAt(
-            chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+    private TerritoryInfo resolveTerritory(final Optional<String> entry) throws StorageException {
         if (entry.isEmpty()) {
             return new TerritoryInfo(FactionModel.WILDERNESS_ID, "Wilderness", false, null);
         }
@@ -132,18 +139,6 @@ public final class EnginePlayerMove implements Listener {
         } catch (IllegalArgumentException ignored) {
             return faction.getOwnerId();
         }
-    }
-
-    private int countMembers(final FactionModel faction) throws StorageException {
-        return repos.players().findByFactionId(faction.getId()).size();
-    }
-
-    private double computeFactionPower(final FactionModel faction) throws StorageException {
-        double total = faction.getPowerBoost();
-        for (final PlayerModel member : repos.players().findByFactionId(faction.getId())) {
-            total += member.getPower();
-        }
-        return total;
     }
 
     private record TerritoryInfo(String id, String name, boolean claimed, FactionModel faction) {

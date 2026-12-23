@@ -11,7 +11,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f merge accept <faction>} — accept a pending merge request from another faction. */
+/** {@code /f merge accept <faction>} - accept a pending merge request from another faction. */
 public final class CmdMergeAccept extends FactionCommand {
 
     private final FactionService factionService;

@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminWarzone — /fa warzone")
+@DisplayName("CmdAdminWarzone - /fa warzone")
 class CmdAdminWarzoneTest extends CommandTestBase {
 
     @Mock private BoardRepository boardRepository;
@@ -51,7 +51,7 @@ class CmdAdminWarzoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("default mode — assigns current chunk as war zone")
+    @DisplayName("default mode - assigns current chunk as war zone")
     void testAssignSingleChunk() throws Exception {
         cmd.execute(ctx());
 
@@ -60,7 +60,7 @@ class CmdAdminWarzoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("remove mode — chunk is warzone — removed")
+    @DisplayName("remove mode - chunk is warzone - removed")
     void testRemoveWarzoneChunk() throws Exception {
         when(boardRepository.findByChunk("world", 5, 6)).thenReturn(Optional.of(boardEntry));
         when(boardEntry.getFactionId()).thenReturn(FactionModel.WARZONE_ID);
@@ -72,7 +72,7 @@ class CmdAdminWarzoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("remove mode — chunk is not warzone — error message")
+    @DisplayName("remove mode - chunk is not warzone - error message")
     void testRemoveNonWarzone() throws Exception {
         when(boardRepository.findByChunk("world", 5, 6)).thenReturn(Optional.empty());
 

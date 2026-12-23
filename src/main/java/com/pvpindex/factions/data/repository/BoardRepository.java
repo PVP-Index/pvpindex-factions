@@ -7,6 +7,7 @@ import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
 import com.github.ezframework.javaquerybuilder.query.builder.QueryBuilder;
 import com.github.ezframework.javaquerybuilder.query.Query;
 import com.pvpindex.factions.data.ClaimIndex;
+import com.pvpindex.factions.data.DirtyFactions;
 import com.pvpindex.factions.data.model.BoardEntry;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,6 +26,29 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
 
     private final ClaimIndex index = new ClaimIndex();
     private final Object writeLock = new Object();
+    private DirtyFactions dirtyFactions;
+
+    public void trackChanges(final DirtyFactions tracker) {
+        this.dirtyFactions = tracker;
+    }
+
+    private void changed(final String id, final String nextOwner) {
+        if (dirtyFactions == null) {
+            return;
+        }
+        if (!index.isLoaded()) {
+            dirtyFactions.markAll();
+            return;
+        }
+        dirtyFactions.mark(index.factionAt(id).orElse(null));
+        dirtyFactions.mark(nextOwner);
+    }
+
+    private void changedAll() {
+        if (dirtyFactions != null) {
+            dirtyFactions.markAll();
+        }
+    }
 
     public BoardRepository(final DataSourceJdbcStore store) {
         super(store, BoardEntry.PREFIX, (id, data) -> new BoardEntry(id));
@@ -76,6 +100,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void save(final BoardEntry entry) throws StorageException {
         synchronized (writeLock) {
             super.save(entry);
+            changed(entry.getId(), entry.getFactionId());
             if (entry.getFactionId() == null) {
                 index.remove(entry.getId());
             } else {
@@ -88,6 +113,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void delete(final String id) throws StorageException {
         synchronized (writeLock) {
             super.delete(id);
+            changed(id, null);
             index.remove(id);
         }
     }
@@ -96,6 +122,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void deleteAll(final List<String> ids) throws StorageException {
         synchronized (writeLock) {
             super.deleteAll(ids);
+            changedAll();
             ids.forEach(index::remove);
         }
     }
@@ -104,6 +131,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void deleteWhere(final String column, final Object value) throws StorageException {
         synchronized (writeLock) {
             super.deleteWhere(column, value);
+            changedAll();
             if ("faction_id".equals(column) && value != null) {
                 index.removeFaction(value.toString());
             } else {
@@ -116,6 +144,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void deleteWhere(final Query query) throws StorageException {
         synchronized (writeLock) {
             super.deleteWhere(query);
+            changedAll();
             resync();
         }
     }
@@ -124,6 +153,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void deleteWhereInSubquery(final String column, final Query subquery) throws StorageException {
         synchronized (writeLock) {
             super.deleteWhereInSubquery(column, subquery);
+            changedAll();
             resync();
         }
     }
@@ -132,6 +162,7 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
     public void deleteWhereExists(final Query subquery) throws StorageException {
         synchronized (writeLock) {
             super.deleteWhereExists(subquery);
+            changedAll();
             resync();
         }
     }
@@ -166,6 +197,15 @@ public class BoardRepository extends ModelRepository<BoardEntry> {
      */
     public List<BoardEntry> findByFactionId(final String factionId) throws StorageException {
         return query(new QueryBuilder().whereEquals("faction_id", factionId).build());
+    }
+
+    /** Read a stable page of claims for integration initialization. */
+    public List<BoardEntry> findPageAfter(final String afterId, final int limit) throws StorageException {
+        final QueryBuilder query = new QueryBuilder();
+        if (afterId != null) {
+            query.whereGreaterThan("id", afterId);
+        }
+        return query(query.orderBy("id", true).limit(Math.max(1, limit)).build());
     }
 
     /**

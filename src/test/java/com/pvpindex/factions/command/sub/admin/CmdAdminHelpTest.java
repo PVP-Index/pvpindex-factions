@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminHelp — /fa help")
+@DisplayName("CmdAdminHelp - /fa help")
 class CmdAdminHelpTest extends CommandTestBase {
 
     @Mock private CommandRegistry commandRegistry;
@@ -34,7 +34,7 @@ class CmdAdminHelpTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("no commands in registry — header only")
+    @DisplayName("no commands in registry - header only")
     void testEmptyRegistry() {
         when(commandRegistry.getAll()).thenReturn(List.of());
 
@@ -44,7 +44,7 @@ class CmdAdminHelpTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("command in registry — entry shown")
+    @DisplayName("command in registry - entry shown")
     void testCommandListed() {
         final FactionCommand subCmd = Mockito.mock(FactionCommand.class);
         when(subCmd.getName()).thenReturn("disband");

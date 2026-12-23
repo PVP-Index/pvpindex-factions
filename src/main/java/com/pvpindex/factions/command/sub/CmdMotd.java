@@ -9,7 +9,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f motd [clear | <text...>]} — View or set the faction message of the day. */
+/** {@code /f motd [clear | <text...>]} - View or set the faction message of the day. */
 public final class CmdMotd extends FactionCommand {
 
     private final FactionService factionService;

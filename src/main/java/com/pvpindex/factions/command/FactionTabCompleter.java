@@ -30,7 +30,7 @@ public final class FactionTabCompleter implements TabCompleter {
     private final Repositories repos;
     private final FactionsConfig config;
     private final Logger logger;
-    /** Null when TeamsAPI is absent; never call directly — always null-check first. */
+    /** Null when TeamsAPI is absent; never call directly - always null-check first. */
     private final TeamsCommandBridge teamsBridge;
 
     public FactionTabCompleter(

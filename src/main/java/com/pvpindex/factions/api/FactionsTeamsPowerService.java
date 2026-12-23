@@ -119,7 +119,7 @@ public class FactionsTeamsPowerService implements TeamsPowerService {
             if (faction.isEmpty()) {
                 return 0.0;
             }
-            double total = faction.get().getPowerBoost();
+            double total = faction.get().getPowerBoost() + config.factionPowerBonus(teamId.toString());
             for (final PlayerModel pm : repos.players().findByFactionId(teamId.toString())) {
                 total += pm.getPower();
             }
@@ -146,7 +146,7 @@ public class FactionsTeamsPowerService implements TeamsPowerService {
                     return 0.0;
                 }
             }
-            return config.getMaxPower() * members.size();
+            return config.getMaxPower() * members.size() + config.factionPowerBonus(teamId.toString());
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to compute max team power for " + teamId, e);
             return 0.0;

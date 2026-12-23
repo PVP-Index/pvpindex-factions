@@ -83,7 +83,7 @@ in-game notifications to online players.
 | `TeamNotificationType` | Persisted preference | Default |
 |------------------------|---------------------|---------|
 | `TEAM_INVITE` | `notify_invites` per-player column | enabled |
-| All other types | — (always enabled) | enabled |
+| All other types | - (always enabled) | enabled |
 
 Players can toggle invite notifications via `/f notifications`.
 
@@ -225,7 +225,7 @@ phist.clearPlayerPowerHistory(playerUUID);  // all entries for a player
 phist.clearTeamPowerHistory(teamUUID);      // all entries for all members of a team
 ```
 
-`updatePowerHistoryEntry` is not supported and always returns `false` — the underlying
+`updatePowerHistoryEntry` is not supported and always returns `false` - the underlying
 schema does not store actor, team, or details fields needed for meaningful updates.
 
 ## Verify

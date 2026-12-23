@@ -4,7 +4,7 @@
 
 # PvPIndex Factions
 
-A modern factions plugin for **Paper, Folia, and Spigot 1.21.x – 26.4**, backed by Jaloquent persistence and optional TeamsAPI integration.
+A modern factions plugin for **Paper, Folia and Spigot 1.21.x to 26.x**, with cooperative missions, faction upgrades, competitive seasons and optional integrations.
 
 > This project is a refactor of [MassiveCraft Factions](https://github.com/MassiveCraft/Factions), which is also licensed under LGPL-3.0.
 > Both projects remain open-source under the same license terms.
@@ -12,6 +12,8 @@ A modern factions plugin for **Paper, Folia, and Spigot 1.21.x – 26.4**, backe
 ---
 
 ## Documentation
+
+[Optional integrations](docs/integrations/voice-and-mission-rewards.md) · [Modrinth listing](listings/modrinth.md) · [Hangar listing](listings/hangar.md)
 
 Project documentation for server owners is available in [`/docs`](docs) and is
 published through the GitHub Pages docs workflow.
@@ -24,9 +26,9 @@ Language contribution docs: [`docs/i18n.md`](docs/i18n.md).
 
 | Requirement | Version | Notes |
 |---|---|---|
-| Paper | 1.21.x – 26.4 | Recommended; full feature set |
-| Folia | 1.21.x – 26.4 | Supported — uses Folia-native schedulers |
-| Spigot | 1.21.x – 26.4 | Supported — legacy chat listener, standard Bukkit scheduler |
+| Paper | 1.21.x to 26.x | Recommended; full feature set |
+| Folia | 1.21.x to 26.x | Supported - uses Folia-native schedulers |
+| Spigot | 1.21.x to 26.x | Supported - legacy chat listener, standard Bukkit scheduler |
 | Java | 21+ | |
 
 ## Optional Integrations
@@ -60,7 +62,7 @@ mvn package
 mvn verify
 ```
 
-The project targets Java 21 bytecode (`-release 21`) and can be compiled with any JDK 21+ (Paper 26.x servers need Java 25 at runtime).
+The project targets Java 21 bytecode (`-release 21`). Building requires JDK 25 because the Paper 26.x API uses Java 25 class files. Paper 26.x servers also require Java 25 at runtime.
 Checkstyle enforces UTF-8 encoding, no star imports, no trailing whitespace, and lines ≤ 130 characters.
 
 ---
@@ -137,6 +139,24 @@ Role-specific settings live in `roles.yml`:
 
 ---
 
+## Progression and competition
+
+| Command | Purpose |
+|---|---|
+| `/f missions` | View daily and weekly missions and the contribution leaderboard |
+| `/f upgrades` | View and purchase permanent faction upgrades with bank funds |
+| `/f competition` | View competition rankings and manage faction wars |
+| `/f raids` | View raid status and history |
+| `/f power` | Inspect power and regeneration details |
+| `/f activity` | View faction activity and capacity |
+| `/f voice` | Join or leave the faction voice group when Simple Voice Chat is available |
+
+Missions, rewards and anti-abuse controls are configurable. Mission reward profiles
+are disabled by default and can run trusted console commands for external plugins.
+EzSeasons is optional. See the [integration guide](docs/integrations/voice-and-mission-rewards.md)
+for voice setup, reward configuration and upgrade notes.
+
+---
 ## Commands
 
 All player commands use `/f` (aliases: `/faction`, `/factions`).  
@@ -174,6 +194,9 @@ Admin commands use `/fa` (aliases: `/factionadmin`) and require the `factions.ad
 | `map` | ASCII territory map of the surrounding area |
 | `language [code\|reset]` | Show or set your personal message language |
 | `claim [mode]` | Claim land for your faction |
+| `claim preview <one\|square\|circle\|fill\|nearby> [radius]` | Preview selected chunks, capacity and configured price |
+| `permissions` | Open the owner-only role permissions editor |
+| `announce <message>` | Send a one-time message to current faction members |
 | `unclaim` | Unclaim the current chunk |
 | `sethome` | Set faction home to your current location |
 | `home` | Teleport to faction home |
@@ -218,6 +241,25 @@ Admin commands use `/fa` (aliases: `/factionadmin`) and require the `factions.ad
 | `flag <faction> <flag> [on\|off]` | Override any faction flag regardless of editability config. |
 | `audit <faction> [page] [--action=<action>]` | View the audit log for any faction. |
 | `power <view\|set\|add\|remove\|reset\|freeze\|history> ...` | Staff power management commands for online/offline players. |
+
+### Claim previews, alerts and announcements
+
+Use `/f claim preview square 2` or `/f claim preview circle 2` to inspect the selection.
+The map shows the central 9×9 chunks and the summary covers the entire selection.
+Previews do not change land. The price is a configured estimate for wilderness chunks;
+the current claim implementation does not charge it. Actual eligibility is checked when claiming.
+Bulk selection radius is limited to 32 chunks and the configured per-command limit.
+
+Online defenders receive an alert when an enemy enters their territory. Configure
+`territory-alerts.enabled` and `territory-alerts.cooldown-seconds` in
+`notifications.yml`. Alerts are limited per intruding player.
+
+The faction owner can use `/f permissions` to toggle building, container access and land management
+for each role. Owners retain all permissions. Existing roles retain all permissions by default.
+
+Officers and owners can use `/f announce <message>` to send a one-time announcement
+to current members. Offline members receive it on their next login. The existing
+`/f motd` remains a persistent login message.
 
 ---
 
@@ -287,3 +329,90 @@ The distributed plugin jar bundles the following libraries, relocated under `com
 
 MySQL Connector/J is included under the [GPL-2.0 FOSS Exception](https://www.mysql.com/about/legal/licensing/foss-exception/),
 which permits its use in LGPL-licensed open-source software.
+
+## Performance and diagnostics
+
+Faction and rank lookups and player ID lookups use bounded, write-invalidated caches.
+Cached models are returned as independent copies. The cache expires entries after 30 seconds
+as a fallback. Direct database edits or multiple servers sharing a database require separate
+coordination and are unsupported for live permission changes. The claim index is local too.
+
+Leaderboards aggregate member statistics in SQL and reuse them for up to five seconds.
+Power regeneration queries only players below the power cap. When offline regeneration is
+enabled, eligible offline players still receive normal tick-based changes and history.
+
+For diagnostic logging, enable `debug.sql-metrics.enabled` in `database.yml` and restart.
+The plugin reports aggregate execution and connection acquisition timings about once per minute
+while queries are running. SQL text and parameters are not logged.
+
+Under `factions.power.history` in `config.yml`, `record-regeneration` can be disabled
+to reduce history writes. `retention-days` defaults to 0, keeping all records. Setting it
+to a positive value permanently deletes older power history in bounded batches.
+
+### Faction aggregation benchmark
+
+Run the opt-in H2 benchmark with
+`mvn -Dtest=DatabaseManagerTest#benchmarkFactionAggregates -Dpvpindex.performance=true test`.
+Override `pvpindex.performance.players` and `pvpindex.performance.factions` with Maven
+system properties to change the default 100,000-player, 10,000-faction dataset.
+The benchmark reports targeted and full aggregation timings for the local database.
+
+Raidable checks now process changed factions between periodic full reconciliations.
+When inactivity exclusion is enabled, checks still reconcile every power tick so
+time-based exclusions take effect on schedule.
+
+### Raid settings
+
+Configure `factions.raids` in `config.yml`. POWER retains personal power and
+land-based overclaim eligibility. DTR uses a shared faction buffer instead.
+Set `mode: DTR` to enable it. Overclaiming must also be enabled in the existing
+claim settings for enemies to take land.
+
+An eligible death pauses regeneration until the configured freeze expires.
+In DTR mode, deaths reduce the buffer and recovery starts after the longer
+configured freeze. DTR at or below zero makes the faction raidable. Land capacity
+in DTR mode is the member count times `dtr.land-per-member`, capped by the
+global land limit.
+
+Anti-abuse protection rejects friendly and neutral player kills and repeated
+kills between the same two players during the cooldown. The bounded cooldown
+cache resets on restart. The optional roster lock blocks joins, leaves, kicks,
+and merges during a faction freeze. Environmental deaths can affect raid state
+when `enemy-player-kills-only` is disabled. Existing installations can add the
+new `raids` section from the bundled config. The fallback faction freeze is
+disabled until configured.
+
+Use `/f raids` for current status and `/f raids history [page]` for officer
+history. Raid history is pruned in bounded batches according to
+`history-retention-days`. Set it to 0 to retain records indefinitely.
+
+Raid history records start/end transitions, hostile entries when territory alerts
+are enabled, overclaims and territory changes during a raid. Entries include
+participating faction IDs and chunk coordinates where applicable. Both
+participants receive an entry for hostile territory changes.
+
+Set `factions.raids.recovery-seconds` to grant a grace period once a faction
+stops being raidable. Overclaims are blocked during recovery. If the faction
+remains underpowered when recovery expires, it can become raidable again.
+The default of 0 disables this grace period.
+
+War shields support UTC weekdays through
+`/fa shield <faction> <start-hour> <duration-hours> [mon,tue,...|all]`.
+Overnight windows use the weekday on which they start. Shield changes respect
+`change-cooldown-seconds`. Administrators can always clear a schedule.
+The `activation-cooldown-seconds` setting requires a minimum unprotected
+interval between scheduled windows. Invalid schedules are rejected.
+An active raid for shield restrictions means an overclaim occurred within
+`active-raid-window-seconds`. The two block settings control schedule changes
+and scheduled activation independently.
+
+`/f power` shows personal power, regeneration and the last recorded change.
+`/f info` includes faction capacity, regeneration and timed protection.
+Officers viewing their own faction also see the last raid change.
+
+### Test coverage
+
+Run `mvn verify` to execute the test suite and generate the JaCoCo report.
+Open `target/site/jacoco/index.html` for line and branch coverage. The XML
+report at `target/site/jacoco/jacoco.xml` is used by CI. Each run starts a fresh
+coverage recording. Use `mvn -Dtest=ClassName test` for a focused test run.

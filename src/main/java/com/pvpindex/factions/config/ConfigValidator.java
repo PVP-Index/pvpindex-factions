@@ -116,6 +116,10 @@ public final class ConfigValidator {
         }
         c.bool("factions.chat.show-tag", false);
         c.integer("factions.war.shield.max-duration-hours", 8, 1, 24);
+        c.integer("factions.war.shield.change-cooldown-seconds", 3600, 0, Integer.MAX_VALUE);
+        c.integer("factions.war.shield.activation-cooldown-seconds", 3600, 0, Integer.MAX_VALUE);
+        c.integer("factions.war.shield.active-raid-window-seconds", 900, 1, Integer.MAX_VALUE);
+        c.integer("factions.raids.recovery-seconds", 0, 0, Integer.MAX_VALUE);
         c.bool("factions.merge.enabled", false);
         c.bool("factions.overclaiming.enabled", false);
         c.bool("integrations.vault", true);

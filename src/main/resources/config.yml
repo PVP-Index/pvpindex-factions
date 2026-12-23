@@ -1,4 +1,4 @@
-# PvPIndex Factions — Configuration
+# PvPIndex Factions - Configuration
 # Restart required for most changes. Reload with /fa reload.
 # Database settings have moved to database.yml.
 
@@ -38,6 +38,11 @@ factions:
     grace-period-seconds: 3600
     # Interval between power-tick updates.
     tick-interval-seconds: 60
+    history:
+      # Disable regeneration history to reduce writes. Other power changes remain recorded.
+      record-regeneration: true
+      # Delete power history older than this many days. 0 keeps all history.
+      retention-days: 0
     # Power gained by a player killer when they kill an enemy player.
     gain-on-kill:
       enabled: true
@@ -103,6 +108,31 @@ factions:
       actor: true
       faction: false
       staff: false
+
+  raids:
+    # POWER uses personal power for land capacity. DTR uses a faction buffer.
+    # Enable overclaiming below to allow enemies to take raidable land.
+    mode: POWER
+    # Pause faction members' power regeneration after an eligible death. 0 disables it.
+    freeze-seconds: 300
+    # Require an enemy faction player kill for faction freezes and DTR loss.
+    enemy-player-kills-only: true
+    # Raid records are pruned in bounded batches. 0 keeps them indefinitely.
+    history-retention-days: 30
+    # Grace after a raid ends. During this period overclaims are blocked. 0 disables it.
+    recovery-seconds: 0
+    dtr:
+      max: 3.0
+      loss-per-death: 1.0
+      freeze-seconds: 1800
+      regen-per-hour: 1.0
+      land-per-member: 10
+    anti-abuse:
+      # Ignore friendly/neutral kills and repeated kills between the same pair.
+      enabled: true
+      repeat-kill-cooldown-seconds: 300
+      # Block joins, leaves, kicks and merges while the faction freeze is active.
+      lock-roster-during-freeze: true
 
   map:
     # Radius used by /f map once rendering.
@@ -245,6 +275,14 @@ factions:
       enabled: false
       # Maximum window length an admin may assign to a single faction.
       max-duration-hours: 8
+      # Minimum time between schedule changes. Clearing remains available to admins.
+      change-cooldown-seconds: 3600
+      # Minimum unprotected time between scheduled windows.
+      activation-cooldown-seconds: 3600
+      # An active raid lasts this long after the most recent overclaim.
+      active-raid-window-seconds: 900
+      block-changes-during-raid: true
+      block-activation-during-raid: true
 
   merge:
     # Allow factions to send and accept merge requests via /f merge send / /f merge accept.

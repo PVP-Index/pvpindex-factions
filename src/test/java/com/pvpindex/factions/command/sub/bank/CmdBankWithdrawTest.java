@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdBankWithdraw — /f bank withdraw <amount>")
+@DisplayName("CmdBankWithdraw - /f bank withdraw <amount>")
 class CmdBankWithdrawTest extends CommandTestBase {
 
 
@@ -50,7 +50,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — withdraws valid amount")
+    @DisplayName("success - withdraws valid amount")
     void testWithdrawSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
 
@@ -63,7 +63,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — parses shorthand amount")
+    @DisplayName("success - parses shorthand amount")
     void testWithdrawShorthand() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
 
@@ -76,7 +76,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -90,7 +90,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("invalid amount (text) — rejected")
+    @DisplayName("invalid amount (text) - rejected")
     void testInvalidAmountNaN() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
 
@@ -104,7 +104,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("zero amount — rejected")
+    @DisplayName("zero amount - rejected")
     void testZeroAmount() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
 
@@ -118,7 +118,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("negative amount — rejected")
+    @DisplayName("negative amount - rejected")
     void testNegativeAmount() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
 
@@ -132,7 +132,7 @@ class CmdBankWithdrawTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("missing arg — usage shown")
+    @DisplayName("missing arg - usage shown")
     void testMissingArg() {
         cmd.execute(ctx());
 

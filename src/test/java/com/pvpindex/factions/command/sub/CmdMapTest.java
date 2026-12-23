@@ -105,6 +105,16 @@ class CmdMapTest extends CommandTestBase {
 
 
     @StorageTest
+    @DisplayName("map rejects excessive radius before reading claims")
+    void mapRejectsExcessiveRadius() throws StorageException {
+        cmd.execute(ctx("once", "--size=2147483647"));
+        verify(boardRepository, org.mockito.Mockito.never()).factionIdAt(
+            org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt(),
+            org.mockito.ArgumentMatchers.anyInt());
+        verify(player).sendMessage(argThat(componentContains("at most")));
+    }
+
+    @StorageTest
     @DisplayName("map once supports --size argument")
     void mapOnceSupportsSizeArgument() {
         cmd.execute(ctx("once", "--size=1"));
@@ -138,7 +148,7 @@ class CmdMapTest extends CommandTestBase {
         boardEntry.setFactionId(factionId);
         final FactionModel faction = new FactionModel(factionId);
         faction.setName("Alpha");
-        when(boardRepository.findByChunk("world", 11, 20)).thenReturn(Optional.of(boardEntry));
+        when(boardRepository.factionIdAt("world", 11, 20)).thenReturn(Optional.of(factionId));
         when(factionRepository.find(factionId)).thenReturn(Optional.of(faction));
 
 

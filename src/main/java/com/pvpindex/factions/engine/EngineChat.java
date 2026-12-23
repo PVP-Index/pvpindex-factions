@@ -43,7 +43,7 @@ public final class EngineChat {
             Class.forName("io.papermc.paper.event.player.AsyncChatEvent");
             paperChat = true;
         } catch (ClassNotFoundException ignored) {
-            // Running on Spigot/Bukkit — fall back to legacy listener.
+            // Running on Spigot/Bukkit - fall back to legacy listener.
         }
         PAPER_CHAT = paperChat;
     }
@@ -109,7 +109,7 @@ public final class EngineChat {
             // String.valueOf is a runtime call, so javac cannot constant-fold the
             // concatenations below.  Without this, the full "net.kyori.adventure.*"
             // literals would end up in the constant pool and maven-shade would rewrite
-            // them to "com.pvpindex.lib.adventure.*" — a package that does not exist
+            // them to "com.pvpindex.lib.adventure.*" - a package that does not exist
             // in the plugin JAR because adventure is a provided (server-bundled) dep.
             final String adv = String.valueOf("net.kyori");
             vuIface =

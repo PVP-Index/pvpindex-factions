@@ -10,7 +10,7 @@ import java.util.UUID;
 import org.bukkit.Location;
 
 /**
- * Internal faction service interface — no TeamsAPI dependency.
+ * Internal faction service interface - no TeamsAPI dependency.
  *
  * <p>Commands and engines depend on this interface so that the plugin can
  * function without TeamsAPI present.  When TeamsAPI is available, the

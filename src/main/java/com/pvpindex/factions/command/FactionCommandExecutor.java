@@ -30,7 +30,7 @@ public final class FactionCommandExecutor implements CommandExecutor {
     private final FactionsConfig config;
     private final FactionsGuiManager guiManager;
     private final Logger logger;
-    /** Null when TeamsAPI is absent; never call directly — always null-check first. */
+    /** Null when TeamsAPI is absent; never call directly - always null-check first. */
     private final TeamsCommandBridge teamsBridge;
 
     public FactionCommandExecutor(

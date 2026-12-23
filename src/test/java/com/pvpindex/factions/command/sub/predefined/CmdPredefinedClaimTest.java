@@ -26,7 +26,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPredefinedClaim — /f predefined claim <faction>")
+@DisplayName("CmdPredefinedClaim - /f predefined claim <faction>")
 class CmdPredefinedClaimTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -54,7 +54,7 @@ class CmdPredefinedClaimTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("predefined disabled — disabled message")
+    @DisplayName("predefined disabled - disabled message")
     void testDisabled() {
         cmd.execute(ctx("Spawn"));
 
@@ -62,7 +62,7 @@ class CmdPredefinedClaimTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("unknown predefined faction — error message")
+    @DisplayName("unknown predefined faction - error message")
     void testUnknownFaction() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -78,7 +78,7 @@ class CmdPredefinedClaimTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — claim saved for predefined faction")
+    @DisplayName("success - claim saved for predefined faction")
     void testClaimSaved() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);

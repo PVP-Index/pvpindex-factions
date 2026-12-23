@@ -74,11 +74,33 @@ public final class MsgUtil {
      * @param sender  recipient
      * @param message MiniMessage string
      */
+    private static final java.util.Map<String, String> PALETTE = java.util.Map.of(
+        "gold", "#F5B942", "yellow", "#FFD878", "aqua", "#48D9E8",
+        "green", "#55D69E", "red", "#FF6473", "gray", "#A8B5C7", "dark_gray", "#68788E", "white", "#F1F5F9");
+    private static final java.util.regex.Pattern COLOR_TAG = java.util.regex.Pattern.compile(
+        "<(/?)(gold|yellow|aqua|green|red|gray|dark_gray|white)>");
+
+    /** Convert standard color tags in a single pass, leaving other MiniMessage tags intact. */
+    private static String brand(final String message) {
+        if (message.indexOf('<') < 0) {
+            return message;
+        }
+        final var matcher = COLOR_TAG.matcher(message);
+        if (!matcher.find()) {
+            return message;
+        }
+        final var result = new StringBuilder(message.length() + 16);
+        do {
+            matcher.appendReplacement(result, "<" + matcher.group(1) + PALETTE.get(matcher.group(2)) + ">");
+        } while (matcher.find());
+        return matcher.appendTail(result).toString();
+    }
+
     public static void send(final CommandSender sender, final String message) {
         if (ADVENTURE) {
-            AdventureOps.send(sender, message);
+            AdventureOps.send(sender, brand(message));
         } else {
-            LegacyOps.send(sender, message);
+            LegacyOps.send(sender, brand(message));
         }
     }
 
@@ -322,7 +344,7 @@ public final class MsgUtil {
     }
 
     // -------------------------------------------------------------------------
-    // Adventure inner classes — loaded lazily on first use
+    // Adventure inner classes - loaded lazily on first use
     // -------------------------------------------------------------------------
 
     /**

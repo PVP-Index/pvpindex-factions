@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdUnsetHome — /f unsethome [confirm]")
+@DisplayName("CmdUnsetHome - /f unsethome [confirm]")
 class CmdUnsetHomeTest extends CommandTestBase {
 
 
@@ -42,7 +42,7 @@ class CmdUnsetHomeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — home removed")
+    @DisplayName("success - home removed")
     void testHomeRemoved() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.unsetFactionHome(uuid)).thenReturn(true);
@@ -56,7 +56,7 @@ class CmdUnsetHomeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(false);
 
@@ -70,7 +70,7 @@ class CmdUnsetHomeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no confirm arg — asks for confirmation")
+    @DisplayName("no confirm arg - asks for confirmation")
     void testNoConfirm() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
 
@@ -84,7 +84,7 @@ class CmdUnsetHomeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("service failure — error message sent")
+    @DisplayName("service failure - error message sent")
     void testServiceFailure() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.unsetFactionHome(uuid)).thenReturn(false);

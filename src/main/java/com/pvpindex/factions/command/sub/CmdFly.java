@@ -11,7 +11,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f fly} — toggle faction flight. */
+/** {@code /f fly} - toggle faction flight. */
 public final class CmdFly extends FactionCommand {
 
     private final FactionService factionService;

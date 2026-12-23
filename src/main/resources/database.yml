@@ -1,4 +1,4 @@
-# PvPIndex Factions — Database Configuration
+# PvPIndex Factions - Database Configuration
 # Changes require a server restart.
 
 # "h2"    → embedded file-based database (default, no external server required)
@@ -25,5 +25,8 @@ mysql:
 debug:
   # Print every SQL query Jaloquent executes to the console.
   # Requires an SLF4J provider on the classpath (e.g. slf4j-jdk14).
-  # Keep false in production — it generates a lot of output.
+  # Keep false in production - it generates a lot of output.
   jaloquent-logging: false
+  # Aggregate SQL timings once per minute without logging SQL or parameters.
+  sql-metrics:
+    enabled: false

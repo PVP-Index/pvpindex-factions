@@ -24,7 +24,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPredefinedSetHome — /f predefined sethome <faction>")
+@DisplayName("CmdPredefinedSetHome - /f predefined sethome <faction>")
 class CmdPredefinedSetHomeTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -48,7 +48,7 @@ class CmdPredefinedSetHomeTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("predefined disabled — disabled message")
+    @DisplayName("predefined disabled - disabled message")
     void testDisabled() {
         cmd.execute(ctx("Spawn"));
 
@@ -56,7 +56,7 @@ class CmdPredefinedSetHomeTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("unknown predefined faction — error message")
+    @DisplayName("unknown predefined faction - error message")
     void testUnknownFaction() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -72,7 +72,7 @@ class CmdPredefinedSetHomeTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — home saved for predefined faction")
+    @DisplayName("success - home saved for predefined faction")
     void testSetHomeSuccess() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);

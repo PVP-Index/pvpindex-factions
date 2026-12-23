@@ -237,7 +237,11 @@ public class FactionsTeamsClaimService implements TeamsClaimService {
             if (faction.isEmpty()) {
                 return 0;
             }
-            double totalPower = faction.get().getPowerBoost();
+            if (config.isDtrMode()) {
+                return com.pvpindex.factions.service.RaidRules.dtrLandLimit(config,
+                    repos.players().countByFactionId(teamId.toString()), teamId.toString());
+            }
+            double totalPower = faction.get().getPowerBoost() + config.factionPowerBonus(teamId.toString());
             for (final PlayerModel pm : repos.players().findByFactionId(teamId.toString())) {
                 totalPower += pm.getPower();
             }
@@ -245,7 +249,7 @@ public class FactionsTeamsClaimService implements TeamsClaimService {
             if (landPerPower <= 0) {
                 return config.getMaxLand();
             }
-            return Math.min(config.getMaxLand(), (int) (totalPower / landPerPower));
+            return config.upgrades().claims(teamId.toString(), (int) (totalPower / landPerPower), config.getMaxLand());
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to compute max claims for team " + teamId, e);
             return 0;
@@ -253,7 +257,7 @@ public class FactionsTeamsClaimService implements TeamsClaimService {
     }
 
     // -------------------------------------------------------------------------
-    // Special territory support — SafeZone and WarZone (TeamsAPI 1.7+)
+    // Special territory support - SafeZone and WarZone (TeamsAPI 1.7+)
     // -------------------------------------------------------------------------
 
     /**

@@ -22,7 +22,8 @@ public enum FactionAuditAction {
     BANK_TRANSFER("bank-transfer"),
     MERGE_REQUEST("merge-request"),
     MERGE_ACCEPT("merge-accept"),
-    MOTD_SET("motd-set");
+    MOTD_SET("motd-set"),
+    RAID("raid");
 
     private final String id;
 

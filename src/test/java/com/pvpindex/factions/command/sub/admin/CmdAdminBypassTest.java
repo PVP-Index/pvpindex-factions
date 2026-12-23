@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminBypass — /fa bypass")
+@DisplayName("CmdAdminBypass - /fa bypass")
 class CmdAdminBypassTest extends CommandTestBase {
 
 
@@ -44,7 +44,7 @@ class CmdAdminBypassTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("bypass toggled on — enabled message shown")
+    @DisplayName("bypass toggled on - enabled message shown")
     void testBypassEnabled() {
         when(playerModel.isOverriding()).thenReturn(false).thenReturn(true);
 
@@ -57,7 +57,7 @@ class CmdAdminBypassTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("bypass toggled off — disabled message shown")
+    @DisplayName("bypass toggled off - disabled message shown")
     void testBypassDisabled() {
         when(playerModel.isOverriding()).thenReturn(true).thenReturn(false);
 

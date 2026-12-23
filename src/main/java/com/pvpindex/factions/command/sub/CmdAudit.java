@@ -22,7 +22,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f audit [page] [--action=<action>]} — view the faction audit log.
+ * {@code /f audit [page] [--action=<action>]} - view the faction audit log.
  *
  * <p>Requires officer rank or above. Supports optional page number and
  * {@code --action} filter to narrow results to a specific action type.

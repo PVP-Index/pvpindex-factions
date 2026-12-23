@@ -45,7 +45,7 @@ public final class WorldGuardTerritoryGuard implements TerritoryGuard {
 
     /**
      * Returns true when the chunk at this location has a synced WG faction region.
-     * Uses WG's in-memory region store — no database access.
+     * Uses WG's in-memory region store - no database access.
      */
     @Override
     public boolean isFactionRegion(final Location location) {

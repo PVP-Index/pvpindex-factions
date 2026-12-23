@@ -28,7 +28,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPowerBuy — /f power buy <amount>")
+@DisplayName("CmdPowerBuy - /f power buy <amount>")
 class CmdPowerBuyTest extends CommandTestBase {
 
 
@@ -53,7 +53,7 @@ class CmdPowerBuyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("feature disabled — rejected")
+    @DisplayName("feature disabled - rejected")
     void testFeatureDisabled() {
         when(config.isPowerBuyEnabled()).thenReturn(false);
 
@@ -67,7 +67,7 @@ class CmdPowerBuyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no economy plugin — rejected")
+    @DisplayName("no economy plugin - rejected")
     void testNoEconomy() {
         when(config.isPowerBuyEnabled()).thenReturn(true);
         when(vaultEconomy.isEnabled()).thenReturn(false);
@@ -82,7 +82,7 @@ class CmdPowerBuyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — power purchased")
+    @DisplayName("success - power purchased")
     void testPurchaseSuccess() throws Exception {
         when(config.isPowerBuyEnabled()).thenReturn(true);
         when(vaultEconomy.isEnabled()).thenReturn(true);
@@ -103,7 +103,7 @@ class CmdPowerBuyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("already at max power — rejected")
+    @DisplayName("already at max power - rejected")
     void testAlreadyMaxPower() throws Exception {
         when(config.isPowerBuyEnabled()).thenReturn(true);
         when(vaultEconomy.isEnabled()).thenReturn(true);

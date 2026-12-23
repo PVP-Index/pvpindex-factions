@@ -42,7 +42,7 @@ import org.mockito.quality.Strictness;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("FactionServiceImpl createFaction — integration (real H2)")
+@DisplayName("FactionServiceImpl createFaction - integration (real H2)")
 class FactionServiceImplCreateFactionTest {
 
     @TempDir
@@ -96,7 +96,7 @@ class FactionServiceImplCreateFactionTest {
     }
 
     @Test
-    @DisplayName("createFaction — persists without NOT NULL violation (regression: H2 error 23502)")
+    @DisplayName("createFaction - persists without NOT NULL violation (regression: H2 error 23502)")
     void createFactionPersistsWithoutNotNullViolation() {
         final UUID ownerUUID = UUID.randomUUID();
 
@@ -111,7 +111,7 @@ class FactionServiceImplCreateFactionTest {
     }
 
     @Test
-    @DisplayName("createFaction — faction is readable back from the database")
+    @DisplayName("createFaction - faction is readable back from the database")
     void createFactionIsReadableFromDatabase() throws Exception {
         final UUID ownerUUID = UUID.randomUUID();
 
@@ -126,7 +126,7 @@ class FactionServiceImplCreateFactionTest {
     }
 
     @Test
-    @DisplayName("createFaction — duplicate name returns empty without saving")
+    @DisplayName("createFaction - duplicate name returns empty without saving")
     void createFactionDuplicateNameReturnsEmpty() {
         final UUID ownerUUID = UUID.randomUUID();
         service.createFaction("Gamma", ownerUUID);

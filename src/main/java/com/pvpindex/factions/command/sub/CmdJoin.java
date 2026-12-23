@@ -16,7 +16,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
-/** {@code /f join <factionName>} — Accept a pending invite and join a faction. */
+/** {@code /f join <factionName>} - Accept a pending invite and join a faction. */
 public final class CmdJoin extends FactionCommand {
 
     private final FactionService factionService;

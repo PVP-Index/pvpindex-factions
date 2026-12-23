@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdLeader — /f leader <player>")
+@DisplayName("CmdLeader - /f leader <player>")
 class CmdLeaderTest extends CommandTestBase {
 
 
@@ -61,7 +61,7 @@ class CmdLeaderTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — ownership transferred to other player")
+    @DisplayName("success - ownership transferred to other player")
     void testTransferToOther() {
         when(factionService.isOwner(ownerId)).thenReturn(true);
         final OfflinePlayer target = Mockito.mock(OfflinePlayer.class);
@@ -78,7 +78,7 @@ class CmdLeaderTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not owner — rejected")
+    @DisplayName("not owner - rejected")
     void testNotOwner() {
         when(factionService.isOwner(ownerId)).thenReturn(false);
 
@@ -92,7 +92,7 @@ class CmdLeaderTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("self transfer without confirm — rejected")
+    @DisplayName("self transfer without confirm - rejected")
     void testSelfTransferRequiresConfirm() {
         when(factionService.isOwner(ownerId)).thenReturn(true);
         final OfflinePlayer self = Mockito.mock(OfflinePlayer.class);
@@ -110,7 +110,7 @@ class CmdLeaderTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("service failure — error message sent")
+    @DisplayName("service failure - error message sent")
     void testServiceFailure() {
         when(factionService.isOwner(ownerId)).thenReturn(true);
         final OfflinePlayer target = Mockito.mock(OfflinePlayer.class);

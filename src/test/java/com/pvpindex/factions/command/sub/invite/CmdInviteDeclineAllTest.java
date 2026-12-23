@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInviteDeclineAll — /f invite declineall")
+@DisplayName("CmdInviteDeclineAll - /f invite declineall")
 class CmdInviteDeclineAllTest extends CommandTestBase {
 
 
@@ -40,7 +40,7 @@ class CmdInviteDeclineAllTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no pending invites — empty message shown")
+    @DisplayName("no pending invites - empty message shown")
     void testNoPendingInvites() {
         when(inviteService.declineAllInvites(uuid)).thenReturn(0);
 
@@ -53,7 +53,7 @@ class CmdInviteDeclineAllTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("invites declined — count shown")
+    @DisplayName("invites declined - count shown")
     void testInvitesDeclined() {
         when(inviteService.declineAllInvites(uuid)).thenReturn(3);
 

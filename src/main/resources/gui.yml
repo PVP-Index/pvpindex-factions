@@ -82,6 +82,14 @@
             - "<dark_gray>Click to run /f top"
           action: RUN_COMMAND
           command: "/f top"
+        permissions:
+          slot: 52
+          material: IRON_DOOR
+          name: "<gold>Role permissions"
+          lore:
+            - "<gray>Edit build and land permissions."
+          action: RUN_COMMAND
+          command: "/f permissions"
         language:
           slot: 46
           material: GLOBE_BANNER_PATTERN

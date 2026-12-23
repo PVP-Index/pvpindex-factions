@@ -52,6 +52,7 @@ public class FactionsGuiManager implements Listener {
     private final Map<UUID, String> openMenus = new ConcurrentHashMap<>();
     private final Map<UUID, PlaceholderContext> contexts = new ConcurrentHashMap<>();
     private final TaskScheduler scheduler;
+    private final RolePermissionsMenu permissionsMenu;
 
     public FactionsGuiManager(
             final Plugin plugin,
@@ -68,10 +69,16 @@ public class FactionsGuiManager implements Listener {
         this.factionService = factionService;
         this.cfg = cfg;
         this.logger = logger;
+        this.permissionsMenu = new RolePermissionsMenu(repos, scheduler, logger);
     }
 
     public void register() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getPluginManager().registerEvents(permissionsMenu, plugin);
+    }
+
+    public RolePermissionsMenu permissionsMenu() {
+        return permissionsMenu;
     }
 
     public boolean openDefault(final Player player) {
@@ -329,7 +336,7 @@ public class FactionsGuiManager implements Listener {
             final Optional<FactionModel> factionOpt = factionService.getFactionByPlayer(uuid);
             final PlayerModel self = repos.players().find(uuid.toString()).orElse(null);
             final String factionId = factionOpt.map(FactionModel::getId).orElse("");
-            final int members = factionId.isEmpty() ? 0 : repos.players().findByFactionId(factionId).size();
+            final int members = factionId.isEmpty() ? 0 : repos.players().countByFactionId(factionId);
             final int land = factionId.isEmpty() ? 0 : repos.board().countByFactionId(factionId);
             final String localeCurrent = self == null || self.getLocale() == null || self.getLocale().isBlank()
                 ? localeDefault

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f flag list} — List all faction flags with their current values. */
+/** {@code /f flag list} - List all faction flags with their current values. */
 public final class CmdFlagList extends FactionCommand {
 
     private final FactionService factionService;

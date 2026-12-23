@@ -8,7 +8,7 @@ import com.pvpindex.factions.service.FactionService;
 import com.pvpindex.factions.util.MsgUtil;
 import org.bukkit.entity.Player;
 
-/** {@code /f sethome} — set faction home at your current location. */
+/** {@code /f sethome} - set faction home at your current location. */
 public final class CmdSetHome extends FactionCommand {
 
     private final FactionService factionService;

@@ -67,8 +67,8 @@ public final class FactionMemberNotifier {
      * Offline members have the message persisted to their inbox for delivery
      * when they next join.
      *
-     * @param scheduler task scheduler (may be {@code null} in tests — runs inline)
-     * @param repos     repository container — must have a non-null {@code inbox()}
+     * @param scheduler task scheduler (may be {@code null} in tests - runs inline)
+     * @param repos     repository container - must have a non-null {@code inbox()}
      * @param logger    logger for error reporting
      * @param factionId faction UUID string
      * @param filter    optional predicate; members that do not pass are skipped entirely
@@ -109,7 +109,7 @@ public final class FactionMemberNotifier {
                     scheduler.runSyncForPlayer(online, () -> MsgUtil.send(online, message));
                 }
             } else {
-                // Queue for offline delivery — run async so we don't block the caller.
+                // Queue for offline delivery - run async so we don't block the caller.
                 final String playerId = member.getId();
                 final Runnable persist = () -> {
                     try {

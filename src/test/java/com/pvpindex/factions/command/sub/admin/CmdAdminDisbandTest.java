@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminDisband — /fa disband <faction>")
+@DisplayName("CmdAdminDisband - /fa disband <faction>")
 class CmdAdminDisbandTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -51,7 +51,7 @@ class CmdAdminDisbandTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("faction not found — error message")
+    @DisplayName("faction not found - error message")
     void testFactionNotFound() {
         when(factionService.getFactionByName("Unknown")).thenReturn(Optional.empty());
 
@@ -62,7 +62,7 @@ class CmdAdminDisbandTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("predefined faction — disband blocked")
+    @DisplayName("predefined faction - disband blocked")
     void testPredefinedBlocked() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -85,7 +85,7 @@ class CmdAdminDisbandTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — faction disbanded")
+    @DisplayName("success - faction disbanded")
     void testDisbandSuccess() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
         when(factionService.disbandFaction(factionId)).thenReturn(true);

@@ -6,12 +6,17 @@ import com.pvpindex.factions.command.FactionCommandExecutor;
 import com.pvpindex.factions.command.FactionTabCompleter;
 import com.pvpindex.factions.command.TeamsCommandBridge;
 import com.pvpindex.factions.command.sub.CmdAudit;
+import com.pvpindex.factions.command.sub.CmdRaids;
+import com.pvpindex.factions.command.sub.CmdActivity;
+import com.pvpindex.factions.command.sub.CmdUpgrades;
 import com.pvpindex.factions.command.sub.CmdClaim;
 import com.pvpindex.factions.command.sub.chest.CmdChest;
 import com.pvpindex.factions.command.sub.CmdCreate;
 import com.pvpindex.factions.command.sub.CmdDemote;
 import com.pvpindex.factions.command.sub.CmdDesc;
 import com.pvpindex.factions.command.sub.CmdMotd;
+import com.pvpindex.factions.command.sub.CmdAnnouncement;
+import com.pvpindex.factions.command.sub.CmdPermissions;
 import com.pvpindex.factions.command.sub.CmdDisband;
 import com.pvpindex.factions.command.sub.CmdFlag;
 import com.pvpindex.factions.command.sub.CmdFly;
@@ -39,6 +44,7 @@ import com.pvpindex.factions.command.sub.CmdTop;
 import com.pvpindex.factions.command.sub.CmdUnclaim;
 import com.pvpindex.factions.command.sub.CmdUnsetHome;
 import com.pvpindex.factions.command.sub.admin.CmdAdminAudit;
+import com.pvpindex.factions.command.sub.admin.CmdAdminDiagnostics;
 import com.pvpindex.factions.command.sub.admin.CmdAdminBypass;
 import com.pvpindex.factions.command.sub.admin.CmdAdminClaim;
 import com.pvpindex.factions.command.sub.admin.CmdAdminDisband;
@@ -71,6 +77,26 @@ import org.bukkit.command.PluginCommand;
  */
 public final class CommandsBootstrapComponent extends AbstractBootstrapComponent {
 
+    private com.pvpindex.factions.integration.voice.FactionVoice voice;
+    private com.pvpindex.factions.gui.UpgradeMenu upgradeMenu;
+    private com.pvpindex.factions.gui.MissionMenu missionMenu;
+
+    @Override
+    public void stop(final BootstrapContext context) {
+        if (voice != null) {
+            voice.stop();
+            voice = null;
+        }
+        if (missionMenu != null) {
+            org.bukkit.event.HandlerList.unregisterAll(missionMenu);
+            missionMenu = null;
+        }
+        if (upgradeMenu != null) {
+            org.bukkit.event.HandlerList.unregisterAll(upgradeMenu);
+            upgradeMenu = null;
+        }
+    }
+
     @Override
     public String name() {
         return "commands";
@@ -92,6 +118,35 @@ public final class CommandsBootstrapComponent extends AbstractBootstrapComponent
 
         final CommandRegistry commandRegistry = new CommandRegistry();
         commandRegistry.register(new CmdCreate(factionSvc));
+        final var upgradeService = new com.pvpindex.factions.service.UpgradeService(repos, cfg);
+        upgradeMenu = new com.pvpindex.factions.gui.UpgradeMenu(repos, cfg, upgradeService,
+            context.infra().getTaskScheduler(), logger(context));
+        context.plugin().getServer().getPluginManager().registerEvents(upgradeMenu, context.plugin());
+        commandRegistry.register(new CmdUpgrades(upgradeMenu, upgradeService));
+        final var competition = context.services().getCompetition();
+        if (competition != null) {
+            commandRegistry.register(new com.pvpindex.factions.command.sub.CmdCompetition(competition,
+                context.infra().getTaskScheduler()));
+        }
+        final var missions = context.services().getMissionService();
+        if (missions != null) {
+            missionMenu = new com.pvpindex.factions.gui.MissionMenu(
+                missions, context.infra().getTaskScheduler(), logger(context));
+            context.plugin().getServer().getPluginManager().registerEvents(missionMenu, context.plugin());
+            commandRegistry.register(new com.pvpindex.factions.command.sub.CmdMissions(missionMenu));
+        }
+        if (context.plugin().getServer().getPluginManager().isPluginEnabled("voicechat")) {
+            try {
+                voice = com.pvpindex.factions.integration.voice.FactionVoice.start(context.plugin());
+                if (voice != null) {
+                    commandRegistry.register(new com.pvpindex.factions.command.sub.CmdVoice(voice, factionSvc));
+                }
+            } catch (RuntimeException | LinkageError e) {
+                logger(context).warning("Could not initialize faction voice: " + e.getMessage());
+            }
+        }
+        commandRegistry.register(new CmdActivity(factionSvc, chunkChange));
+        commandRegistry.register(new CmdRaids(factionSvc, chunkChange));
         commandRegistry.register(new CmdDisband(factionSvc));
         commandRegistry.register(new CmdInfo(factionSvc));
         commandRegistry.register(new CmdInvite(factionSvc, inviteSvc, repos));
@@ -128,6 +183,8 @@ public final class CommandsBootstrapComponent extends AbstractBootstrapComponent
         commandRegistry.register(new CmdRename(factionSvc));
         commandRegistry.register(new CmdDesc(factionSvc));
         commandRegistry.register(new CmdMotd(factionSvc));
+        commandRegistry.register(new CmdAnnouncement(factionSvc, context.infra().getTaskScheduler()));
+        commandRegistry.register(new CmdPermissions(context.engines().getFactionsGuiManager().permissionsMenu()));
         commandRegistry.register(new CmdTop(factionSvc));
         commandRegistry.register(new CmdFlag(factionSvc, flagSvc));
         commandRegistry.register(new CmdAudit(factionSvc));
@@ -161,6 +218,7 @@ public final class CommandsBootstrapComponent extends AbstractBootstrapComponent
         adminRegistry.register(new CmdAdminShield());
         adminRegistry.register(new CmdAdminFlag(factionSvc, flagSvc));
         adminRegistry.register(new CmdAdminAudit(factionSvc));
+        adminRegistry.register(new CmdAdminDiagnostics(context.infra().getDatabaseManager()));
         adminRegistry.register(new CmdAdminPower(context.services().getPowerService()));
         adminRegistry.register(new CmdAdminHelp(adminRegistry));
 

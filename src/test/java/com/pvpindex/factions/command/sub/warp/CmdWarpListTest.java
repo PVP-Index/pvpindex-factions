@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarpList — /f warp list")
+@DisplayName("CmdWarpList - /f warp list")
 class CmdWarpListTest extends CommandTestBase {
 
 
@@ -51,7 +51,7 @@ class CmdWarpListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -64,7 +64,7 @@ class CmdWarpListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no warps — empty message shown")
+    @DisplayName("no warps - empty message shown")
     void testNoWarps() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(warpService.getWarps(factionId)).thenReturn(List.of());
@@ -78,7 +78,7 @@ class CmdWarpListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("has warps — warp name shown")
+    @DisplayName("has warps - warp name shown")
     void testWarpListed() {
         final WarpModel warp = Mockito.mock(WarpModel.class);
         when(warp.getName()).thenReturn("home");

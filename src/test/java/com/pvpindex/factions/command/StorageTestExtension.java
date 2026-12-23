@@ -18,13 +18,13 @@ import org.junit.jupiter.api.extension.TestTemplateInvocationContextProvider;
  * <p>For each test method annotated with {@code @StorageTest} this provider
  * yields one invocation context per available storage backend:
  * <ol>
- *   <li><b>[Mock]</b> — always present; {@code Repositories} is a plain
+ *   <li><b>[Mock]</b> - always present; {@code Repositories} is a plain
  *       Mockito mock (current unit-test baseline).</li>
- *   <li><b>[H2]</b> — always present; {@code Repositories} is a Mockito spy
+ *   <li><b>[H2]</b> - always present; {@code Repositories} is a Mockito spy
  *       wrapping a real embedded H2 database with the full schema. Un-stubbed
  *       repository calls reach the actual database and surface constraint
  *       violations.</li>
- *   <li><b>[MySQL]</b> — present only when {@code MYSQL_TEST_HOST} is set in
+ *   <li><b>[MySQL]</b> - present only when {@code MYSQL_TEST_HOST} is set in
  *       the environment; same spy pattern as H2.</li>
  * </ol>
  *
@@ -50,7 +50,7 @@ public final class StorageTestExtension implements TestTemplateInvocationContext
         // Always: plain Mockito mock (fast unit-test baseline).
         ctxs.add(invocationContext(StorageType.MOCK, TestDatabase::mock));
 
-        // Always: embedded H2 — fresh database per test invocation.
+        // Always: embedded H2 - fresh database per test invocation.
         ctxs.add(invocationContext(StorageType.H2, TestDatabase::h2));
 
         // Conditional: MySQL only when env var is configured.
@@ -81,7 +81,7 @@ public final class StorageTestExtension implements TestTemplateInvocationContext
     }
 
     // -------------------------------------------------------------------------
-    // ReposInjector — BeforeEach creates DB, AfterEach closes it
+    // ReposInjector - BeforeEach creates DB, AfterEach closes it
     // -------------------------------------------------------------------------
 
     /**

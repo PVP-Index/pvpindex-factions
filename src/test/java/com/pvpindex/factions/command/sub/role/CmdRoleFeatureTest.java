@@ -33,7 +33,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdRole — feature tests (DB)")
+@DisplayName("CmdRole - feature tests (DB)")
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 class CmdRoleFeatureTest extends CommandTestBase {
 
@@ -88,7 +88,7 @@ class CmdRoleFeatureTest extends CommandTestBase {
     @StorageTest
     @DisplayName("create role persists rank and sends success message")
     void createRoleCreatesPersistedRankAndSendsSuccessMessage() throws Exception {
-        // Only exercise real DB backends — skip the Mockito mock Repositories run.
+        // Only exercise real DB backends - skip the Mockito mock Repositories run.
         Assumptions.assumeFalse(org.mockito.Mockito.mockingDetails(repos).isMock(), "Skip mock storage");
 
         final FactionServiceImpl service = new FactionServiceImpl(plugin, repos, config, logger);

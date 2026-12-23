@@ -26,7 +26,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdMotd — /f motd [text | clear]")
+@DisplayName("CmdMotd - /f motd [text | clear]")
 class CmdMotdTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -44,7 +44,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("no args — shows current MOTD when set")
+    @DisplayName("no args - shows current MOTD when set")
     void testShowMotd() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.getMotd()).thenReturn("Welcome to Alpha!");
@@ -55,7 +55,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("no args — shows none message when MOTD is empty")
+    @DisplayName("no args - shows none message when MOTD is empty")
     void testShowMotdEmpty() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.getMotd()).thenReturn(null);
@@ -66,7 +66,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("set MOTD — success")
+    @DisplayName("set MOTD - success")
     void testSetMotd() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
@@ -79,7 +79,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("clear MOTD — success")
+    @DisplayName("clear MOTD - success")
     void testClearMotd() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
@@ -91,7 +91,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("MOTD too long — rejected")
+    @DisplayName("MOTD too long - rejected")
     void testMotdTooLong() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
@@ -104,7 +104,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(false);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
@@ -115,7 +115,7 @@ class CmdMotdTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("service failure — error message shown")
+    @DisplayName("service failure - error message shown")
     void testServiceFailure() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));

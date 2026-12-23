@@ -46,4 +46,4 @@ data is always available before they initialize:
 - [EzRTP](https://modrinth.com/plugin/ezplugins-ezrtp)
 - [EzClean](https://modrinth.com/plugin/ezclean)
 
-No extra configuration is needed — the server handles load order automatically.
+No extra configuration is needed - the server handles load order automatically.

@@ -15,6 +15,27 @@ authors:
   - Brettflan
 
 softdepend:
+  - Oraxen
+  - Nexo
+  - MythicMobs
+  - EcoItems
+  - EcoArmor
+  - EcoEnchants
+  - EcoPets
+  - AdvancedEnchantments
+  - AdvancedCrates
+  - ExecutableItems
+  - voicechat
+  - PlayerPoints
+  - mcMMO
+  - CrazyCrates
+  - ExcellentCrates
+  - EcoSkills
+  - LuckPerms
+  - Quests
+  - Jobs
+  - AuraSkills
+  - CoinsEngine
   - TeamsAPI
   - Vault
   - WorldGuard
@@ -25,6 +46,7 @@ softdepend:
   - dynmap
   - DiscordSRV
   - EzEconomy
+  - EzSeasons
   - EzCountdown
   - LWC
   - LWCX
@@ -61,6 +83,11 @@ permissions:
       factions.cmd.disband.other: true
       factions.cmd.shield: true
       factions.cmd.flag.set: true
+      factions.cmd.upgrades: true
+      factions.cmd.competition: true
+      factions.cmd.voice: true
+      factions.cmd.missions: true
+      factions.cmd.activity: true
       factions.cmd.audit: true
       factions.cmd.admin.power: true
       factions.cmd.admin.power.view: true
@@ -149,6 +176,14 @@ permissions:
     description: Set own faction description.
     default: true
 
+  factions.cmd.announce:
+    description: Send a one-time faction announcement.
+    default: true
+
+  factions.cmd.permissions:
+    description: Open the faction role permissions editor.
+    default: true
+
   factions.cmd.motd:
     description: View or set the faction message of the day.
     default: true
@@ -201,6 +236,29 @@ permissions:
 
   factions.cmd.flag.set:
     description: Toggle or set a faction flag (officer or above).
+    default: true
+
+  factions.cmd.activity:
+    description: View faction activity and capacity.
+    default: true
+
+  factions.cmd.competition:
+    description: View competition and manage faction wars.
+    default: true
+
+  factions.cmd.voice:
+    description: Join or leave the faction voice channel.
+    default: true
+
+  factions.cmd.missions:
+    description: View faction missions.
+    default: true
+  factions.cmd.upgrades:
+    description: View and purchase faction upgrades.
+    default: true
+
+  factions.cmd.raids:
+    description: View faction raid status and history.
     default: true
 
   factions.cmd.audit:

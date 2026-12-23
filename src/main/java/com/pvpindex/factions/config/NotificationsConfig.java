@@ -15,6 +15,14 @@ public class NotificationsConfig {
     }
 
     // -------------------------------------------------------------------------
+    public boolean isTerritoryAlertsEnabled() {
+        return cfg.getBoolean("territory-alerts.enabled", true);
+    }
+
+    public int getTerritoryAlertCooldownSeconds() {
+        return cfg.getInt("territory-alerts.cooldown-seconds", 60);
+    }
+
     // Inbox
     // -------------------------------------------------------------------------
 

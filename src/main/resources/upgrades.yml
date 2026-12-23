@@ -1,0 +1,28 @@
+# Permanent faction upgrades. Existing levels are retained when disabled.
+enabled: true
+
+# Prices are paid from the faction bank. Bonus values are totals at each level.
+# Power adds faction power in POWER mode or dtr-bonus in DTR mode.
+# Regeneration is a percentage bonus.
+# Claims adds slots within the global max-land limit. Members adds slots when capped.
+upgrades:
+  power:
+    levels:
+      - {price: 5000, bonus: 5, dtr-bonus: 0.5}
+      - {price: 15000, bonus: 10, dtr-bonus: 1.0}
+      - {price: 35000, bonus: 20, dtr-bonus: 2.0}
+  regeneration:
+    levels:
+      - {price: 5000, bonus: 10}
+      - {price: 15000, bonus: 20}
+      - {price: 35000, bonus: 35}
+  claims:
+    levels:
+      - {price: 5000, bonus: 2}
+      - {price: 15000, bonus: 5}
+      - {price: 35000, bonus: 10}
+  members:
+    levels:
+      - {price: 5000, bonus: 2}
+      - {price: 15000, bonus: 5}
+      - {price: 35000, bonus: 10}

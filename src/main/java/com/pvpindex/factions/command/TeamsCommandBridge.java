@@ -9,7 +9,7 @@ import org.bukkit.command.CommandSender;
  * <p>This interface is loaded unconditionally and carries no TeamsAPI references.
  * The implementation ({@code TeamsCommandBridgeImpl}) directly imports TeamsAPI
  * classes and must only be instantiated via reflection after TeamsAPI has been
- * confirmed present on the classpath — following the same pattern as
+ * confirmed present on the classpath - following the same pattern as
  * {@link com.pvpindex.factions.api.TeamsApiRegistrar}.
  */
 public interface TeamsCommandBridge {

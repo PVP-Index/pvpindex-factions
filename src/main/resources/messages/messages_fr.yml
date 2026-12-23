@@ -1,389 +1,519 @@
-# PvPIndex Factions — Messages
-# All values support MiniMessage formatting tags: <red>, <gold>, <bold>, etc.
+# PvPIndex Factions - Messages
+# All values support MiniMessage formatting tags: <#FF6473>, <#F5B942>, <bold>, etc.
 # See https://docs.advntr.dev/minimessage/format.html
 
-prefix: "<gray>[<gold>Factions</gold>]</gray>"
+prefix: "<#68788E>[</#68788E><#F5B942><bold>Factions</bold></#F5B942><#68788E>]</#68788E> <#48D9E8>›</#48D9E8> <reset>"
 
 general:
-  no-permission: "<red>Vous n'avez pas la permission de faire cela."
-  player-only: "<red>Cette commande ne peut être exécutée que par un joueur."
-  invalid-args: "<red>Utilisation : {usage}"
-  unknown-subcommand: "<red>Sous-commande inconnue. Essayez <yellow>/f help</yellow>."
-  faction-not-found: "<red>Faction <yellow>{name}</yellow> introuvable."
-  player-not-found: "<red>Lecteur <yellow>{name}</yellow> introuvable."
-  not-in-faction: "<red>Vous n'êtes pas dans une faction."
-  must-be-leader: "<red>Seul le chef de faction peut faire cela."
-  must-be-officer: "<red>Seuls les officiers ou supérieurs peuvent le faire."
-  economy-disabled: "<red>L'intégration économique n'est pas disponible."
-  cancelled: "<red>Action annulée."
-  unknown-subcommand-detailed: "<red>Commande inconnue '<yellow>{input}<red>'."
-  help-hover: "<gray>Cliquez pour voir toutes les commandes de faction"
+  no-permission: "<#FF6473>Vous n'avez pas la permission de faire cela."
+  player-only: "<#FF6473>Cette commande ne peut être exécutée que par un joueur."
+  invalid-args: "<#FF6473>Utilisation : {usage}"
+  unknown-subcommand: "<#FF6473>Sous-commande inconnue. Essayez <#FFD878>/f help</#FFD878>."
+  faction-not-found: "<#FF6473>Faction <#FFD878>{name}</#FFD878> introuvable."
+  player-not-found: "<#FF6473>Lecteur <#FFD878>{name}</#FFD878> introuvable."
+  not-in-faction: "<#FF6473>Vous n'êtes pas dans une faction."
+  must-be-leader: "<#FF6473>Seul le chef de faction peut faire cela."
+  must-be-officer: "<#FF6473>Seuls les officiers ou supérieurs peuvent le faire."
+  economy-disabled: "<#FF6473>L'intégration économique n'est pas disponible."
+  cancelled: "<#FF6473>Action annulée."
+  unknown-subcommand-detailed: "<#FF6473>Commande inconnue '<#FFD878>{input}<#FF6473>'."
+  help-hover: "<#A8B5C7>Cliquez pour voir toutes les commandes de faction"
 
 help:
   title: "<gradient:#f6d365:#fda085><bold>PvPIndex Aide aux factions</bold></gradient>"
-  start-here: "<gray>Commencez ici :"
-  start-step-1: "<gray>1) <white>/f créez <name></white> <dark_gray>- créez votre faction"
-  start-step-2: "<gray>2) <white>/f inviter <joueur></white> <dark_gray>- recruter votre équipe"
-  start-step-3: "<gray>3) <white>/f réclamation</white> <dark_gray>- réclamez votre premier morceau"
-  start-step-4: "<gray>4) <white>/f d�finihome</white> <dark_gray>- définir votre maison de base"
-  separator: "[FR] <dark_gray>----------------------------------------"
+  start-here: "<#A8B5C7>Commencez ici :"
+  start-step-1: "<#A8B5C7>1) <#F1F5F9>/f créez <name></#F1F5F9> <#68788E>- créez votre faction"
+  start-step-2: "<#A8B5C7>2) <#F1F5F9>/f inviter <joueur></#F1F5F9> <#68788E>- recruter votre équipe"
+  start-step-3: "<#A8B5C7>3) <#F1F5F9>/f réclamation</#F1F5F9> <#68788E>- réclamez votre premier morceau"
+  start-step-4: "<#A8B5C7>4) <#F1F5F9>/f d�finihome</#F1F5F9> <#68788E>- définir votre maison de base"
+  separator: "[FR] <#68788E>----------------------------------------"
   section:
-    core: "[FR] <gold>Core</gold>"
-    faction-setup: "<gold>Configuration des factions</gold>"
-    members-and-invites: "<gold>Membres et invitations</gold>"
-    land-and-navigation: "<gold>Terre et navigation</gold>"
-    economy-and-utility: "<gold>Économie et utilité</gold>"
-  officer-title: "<gold>Conseils aux officiers/modérateurs</gold>"
-  officer-line-1: "<gray>- Gérer les invitations : <white>/f liste d'invitations|révoquer|refusertout</white>"
+    core: "[FR] <#F5B942>Core</#F5B942>"
+    faction-setup: "<#F5B942>Configuration des factions</#F5B942>"
+    members-and-invites: "<#F5B942>Membres et invitations</#F5B942>"
+    land-and-navigation: "<#F5B942>Terre et navigation</#F5B942>"
+    economy-and-utility: "<#F5B942>Économie et utilité</#F5B942>"
+  officer-title: "<#F5B942>Conseils aux officiers/modérateurs</#F5B942>"
+  officer-line-1: "<#A8B5C7>- Gérer les invitations : <#F1F5F9>/f liste d'invitations|révoquer|refusertout</#F1F5F9>"
   officer-line-2: >-
-    <gray>- Gérer les rôles : <white>/f promouvoir</white>, <white>/f rétrograder</white>, <white>/f leader</white>
+    <#A8B5C7>- Gérer les rôles : <#F1F5F9>/f promouvoir</#F1F5F9>, <#F1F5F9>/f rétrograder</#F1F5F9>, <#F1F5F9>/f leader</#F1F5F9>
   officer-line-3: >-
-    <gray>- Protéger le territoire : <white>/f réclamer l'auto sur</white> ou <white>/f annuler la réclamation auto sur</white>
-  admin-title: "<red><bold>Commandes d'administration</bold></red>"
-  tip-notify: "<dark_gray>Conseil : <gray>Utilisez <white>/f notify status</white> pour gérer vos notifications."
-  entry-line: "[FR] <yellow>{usage}<gray> - {description}"
-  entry-hover: "<gray>{description}<newline><dark_gray>Cliquez pour suggérer une commande"
+    <#A8B5C7>- Protéger le territoire : <#F1F5F9>/f réclamer l'auto sur</#F1F5F9> ou <#F1F5F9>/f annuler la réclamation auto sur</#F1F5F9>
+  admin-title: "<#FF6473><bold>Commandes d'administration</bold></#FF6473>"
+  tip-notify: "<#68788E>Conseil : <#A8B5C7>Utilisez <#F1F5F9>/f notify status</#F1F5F9> pour gérer vos notifications."
+  entry-line: "[FR] <#FFD878>{usage}<#A8B5C7> - {description}"
+  entry-hover: "<#A8B5C7>{description}<newline><#68788E>Cliquez pour suggérer une commande"
 
 faction:
-  created: "<green>Faction <yellow>{name}</yellow> créée."
-  name-taken: "<red>Ce nom de faction est déjà pris."
-  name-too-short: "Le nom de la faction <red> doit comporter au moins 3 caractères."
-  name-too-long: "Le nom de la faction <red> peut contenir au maximum 32 caractères."
+  created: "<#55D69E>Faction <#FFD878>{name}</#FFD878> créée."
+  name-taken: "<#FF6473>Ce nom de faction est déjà pris."
+  name-too-short: "Le nom de la faction <#FF6473> doit comporter au moins 3 caractères."
+  name-too-long: "Le nom de la faction <#FF6473> peut contenir au maximum 32 caractères."
   name-invalid: >-
-    Le nom de la faction <red> ne peut contenir que des lettres, des chiffres, des traits de soulignement et des traits d'union.
-  disbanded: "La <red>Faction <yellow>{name}</yellow> a été dissoute."
+    Le nom de la faction <#FF6473> ne peut contenir que des lettres, des chiffres, des traits de soulignement et des traits d'union.
+  disbanded: "La <#FF6473>Faction <#FFD878>{name}</#FFD878> a été dissoute."
   disband-confirm: >-
-    <yellow>Êtes-vous sûr de vouloir dissoudre votre faction ? Exécutez à nouveau la commande dans les 30 secondes pour confirmer.
-  already-in-faction: "<red>Vous êtes déjà dans une faction."
-  cost-to-create: "<yellow>Créer une faction coûte <gold>{cost}</gold>. Vous avez <gold>{balance}</gold>."
-  not-enough-money-create: "<red>Vous ne pouvez pas vous permettre de créer une faction (coût {cost})."
+    <#FFD878>Êtes-vous sûr de vouloir dissoudre votre faction ? Exécutez à nouveau la commande dans les 30 secondes pour confirmer.
+  already-in-faction: "<#FF6473>Vous êtes déjà dans une faction."
+  cost-to-create: "<#FFD878>Créer une faction coûte <#F5B942>{cost}</#F5B942>. Vous avez <#F5B942>{balance}</#F5B942>."
+  not-enough-money-create: "<#FF6473>Vous ne pouvez pas vous permettre de créer une faction (coût {cost})."
 
 member:
-  joined: "<green>Vous avez rejoint la faction <yellow>{faction}</yellow>."
-  player-joined: "<green>{player} a rejoint votre faction."
-  left: "<yellow>Vous avez quitté la faction <yellow>{faction}</yellow>."
-  player-left: "<yellow>{player} a quitté votre faction."
-  kicked: "<red>Vous avez été expulsé de <yellow>{faction}</yellow> par <yellow>{kicker}</yellow>."
-  player-kicked: "<yellow>{player} a été expulsé par {kicker}."
-  not-member: "<red>{player} n'est pas membre de votre faction."
-  cannot-kick-self: "<red>Vous ne pouvez pas vous donner un coup de pied."
-  cannot-kick-leader: "<red>Vous ne pouvez pas expulser le chef de faction."
+  joined: "<#55D69E>Vous avez rejoint la faction <#FFD878>{faction}</#FFD878>."
+  player-joined: "<#55D69E>{player} a rejoint votre faction."
+  left: "<#FFD878>Vous avez quitté la faction <#FFD878>{faction}</#FFD878>."
+  player-left: "<#FFD878>{player} a quitté votre faction."
+  kicked: "<#FF6473>Vous avez été expulsé de <#FFD878>{faction}</#FFD878> par <#FFD878>{kicker}</#FFD878>."
+  player-kicked: "<#FFD878>{player} a été expulsé par {kicker}."
+  not-member: "<#FF6473>{player} n'est pas membre de votre faction."
+  cannot-kick-self: "<#FF6473>Vous ne pouvez pas vous donner un coup de pied."
+  cannot-kick-leader: "<#FF6473>Vous ne pouvez pas expulser le chef de faction."
 
 invite:
-  sent: "<green>Invitation envoyée à <yellow>{player}</yellow>."
+  sent: "<#55D69E>Invitation envoyée à <#FFD878>{player}</#FFD878>."
   received: >-
-    <yellow>{player} vous a invité à rejoindre <gold>{faction}</gold>. Tapez <green>/f rejoignez {faction}</green> pour accepter.
-  summary: "<gold>Vous avez <white>{count}</white> en attente d'invitation(s) de faction :"
-  summary-line: "<yellow>- <white>{faction}</white> <gray>(invité par <white>{inviter}</white>)"
-  accepted: "<green>Vous avez accepté l'invitation à <yellow>{faction}</yellow>."
-  declined: "<yellow>Vous avez refusé l'invitation à <yellow>{faction}</yellow>."
-  expired: "<red>Votre invitation à <yellow>{faction}</yellow> a expiré."
-  already-invited: "<red>{player} a déjà une invitation en attente."
-  not-invited: "<red>Vous n'avez pas d'invitation en attente de cette faction."
-  no-invite-pending: "<red>Vous n'avez aucune invitation en attente."
-  received-short: "<yellow>{faction}<gray> vous a invité dans sa faction !"
-  accept-hover: "<green>Cliquez pour rejoindre <white>{faction}"
-  decline-hover: "<red>Ignorer simplement pour refuser"
+    <#FFD878>{player} vous a invité à rejoindre <#F5B942>{faction}</#F5B942>. Tapez <#55D69E>/f rejoignez {faction}</#55D69E> pour accepter.
+  summary: "<#F5B942>Vous avez <#F1F5F9>{count}</#F1F5F9> en attente d'invitation(s) de faction :"
+  summary-line: "<#FFD878>- <#F1F5F9>{faction}</#F1F5F9> <#A8B5C7>(invité par <#F1F5F9>{inviter}</#F1F5F9>)"
+  accepted: "<#55D69E>Vous avez accepté l'invitation à <#FFD878>{faction}</#FFD878>."
+  declined: "<#FFD878>Vous avez refusé l'invitation à <#FFD878>{faction}</#FFD878>."
+  expired: "<#FF6473>Votre invitation à <#FFD878>{faction}</#FFD878> a expiré."
+  already-invited: "<#FF6473>{player} a déjà une invitation en attente."
+  not-invited: "<#FF6473>Vous n'avez pas d'invitation en attente de cette faction."
+  no-invite-pending: "<#FF6473>Vous n'avez aucune invitation en attente."
+  received-short: "<#FFD878>{faction}<#A8B5C7> vous a invité dans sa faction !"
+  accept-hover: "<#55D69E>Cliquez pour rejoindre <#F1F5F9>{faction}"
+  decline-hover: "<#FF6473>Ignorer simplement pour refuser"
 
 claim:
-  claimed: "<green>Vous avez réclamé ce morceau pour <yellow>{faction}</yellow>."
-  unclaimed: "<yellow>Vous avez retiré cette partie."
-  unclaimed-all: "<yellow>Toutes les terres non réclamées pour <yellow>{faction}</yellow>."
-  already-claimed: "<red>Ce morceau est déjà revendiqué par <yellow>{faction}</yellow>."
-  not-your-land: "<red>Vous ne pouvez pas revendiquer des terres qui n'appartiennent pas à votre faction."
-  not-enough-power: "<red>Votre faction n'a pas assez de pouvoir pour revendiquer plus de terres."
-  no-border: "<red>Vous devez revendiquer une terre qui borde votre territoire existant ou la nature sauvage."
-  cannot-claim-safezone: "<red>Vous ne pouvez pas revendiquer une zone de sécurité ou une zone de guerre."
-  cost-per-chunk: "<yellow>Réclamer ce morceau coûte <gold>{cost}</gold>. Vous avez <gold>{balance}</gold>."
-  not-enough-money-claim: "<red>Votre faction ne peut pas se permettre de réclamer ce morceau (coût {cost})."
-  overclaimed: "<green>Vous avez réclamé une partie de <yellow>{faction}<green> !"
+  preview-price: "<#A8B5C7>Configured price estimate: <#F1F5F9>{cost}<#A8B5C7> (wilderness only, currently not charged)"
+  preview-usage: "<#FF6473>Usage: /f claim preview <one|square|circle|fill|nearby> [radius]"
+  preview-summary: "<#F5B942>Claim preview <#A8B5C7>({count} chunks) \u00b7 wilderness {free}, own {own}, other {other}"
+  preview-capacity: "<#A8B5C7>Land capacity: <#F1F5F9>{land}/{max}<#A8B5C7>; free slots: <#F1F5F9>{free}"
+  preview-legend: "<#55D69E>+ wilderness <#48D9E8>O own <#FF6473>X other <#68788E>. outside selection (9x9 view)"
+  preview-warning: "<#A8B5C7>Preview only. Protection, power, relations and claim events are checked when claiming."
+  preview-failed: "<#FF6473>Could not preview claims."
+  claimed: "<#55D69E>Vous avez réclamé ce morceau pour <#FFD878>{faction}</#FFD878>."
+  unclaimed: "<#FFD878>Vous avez retiré cette partie."
+  unclaimed-all: "<#FFD878>Toutes les terres non réclamées pour <#FFD878>{faction}</#FFD878>."
+  already-claimed: "<#FF6473>Ce morceau est déjà revendiqué par <#FFD878>{faction}</#FFD878>."
+  not-your-land: "<#FF6473>Vous ne pouvez pas revendiquer des terres qui n'appartiennent pas à votre faction."
+  not-enough-power: "<#FF6473>Votre faction n'a pas assez de pouvoir pour revendiquer plus de terres."
+  no-border: "<#FF6473>Vous devez revendiquer une terre qui borde votre territoire existant ou la nature sauvage."
+  cannot-claim-safezone: "<#FF6473>Vous ne pouvez pas revendiquer une zone de sécurité ou une zone de guerre."
+  cost-per-chunk: "<#FFD878>Réclamer ce morceau coûte <#F5B942>{cost}</#F5B942>. Vous avez <#F5B942>{balance}</#F5B942>."
+  not-enough-money-claim: "<#FF6473>Votre faction ne peut pas se permettre de réclamer ce morceau (coût {cost})."
+  overclaimed: "<#55D69E>Vous avez réclamé une partie de <#FFD878>{faction}<#55D69E> !"
   overclaimed-victim: >-
-    <red><yellow>{attacker}<red> a récupéré une partie de votre territoire ! Il reste des morceaux <yellow>{remaining}<red>.
-  enemy-not-raidable: "<red>{faction} a encore assez de pouvoir – vous ne pouvez pas encore revendiquer leurs terres."
+    <#FF6473><#FFD878>{attacker}<#FF6473> a récupéré une partie de votre territoire ! Il reste des morceaux <#FFD878>{remaining}<#FF6473>.
+  enemy-not-raidable: "<#FF6473>{faction} a encore assez de pouvoir – vous ne pouvez pas encore revendiquer leurs terres."
   enemy-offline-protected: >-
-    <red>{faction} est hors ligne : vous ne pouvez pas revendiquer outre mesure ses terres tant que tous les membres sont hors
+    <#FF6473>{faction} est hors ligne : vous ne pouvez pas revendiquer outre mesure ses terres tant que tous les membres sont hors
     ligne.
-  shield-active: "<red>{faction} a un bouclier de guerre actif – son territoire est actuellement protégé."
-  enter-faction: "<gray>Entrer sur le territoire <yellow>{faction}</yellow>."
-  enter-wilderness: "<gray>Entrer dans <green>Nature sauvage</green>."
-  enter-safezone: "<gray>Entrée dans <aqua>Zone sécurisée</aqua>."
-  enter-warzone: "<gray>Entrer dans <red>Zone de guerre</red>."
+  shield-active: "<#FF6473>{faction} a un bouclier de guerre actif – son territoire est actuellement protégé."
+  enter-faction: "<#A8B5C7>Entrer sur le territoire <#FFD878>{faction}</#FFD878>."
+  enter-wilderness: "<#A8B5C7>Entrer dans <#55D69E>Nature sauvage</#55D69E>."
+  enter-safezone: "<#A8B5C7>Entrée dans <#48D9E8>Zone sécurisée</#48D9E8>."
+  enter-warzone: "<#A8B5C7>Entrer dans <#FF6473>Zone de guerre</#FF6473>."
 
 bank:
-  balance: "<gold>Solde bancaire de la faction : <yellow>{balance}</yellow>."
-  deposited: "<green>Déposé <yellow>{amount}</yellow>. Nouveau solde : <yellow>{balance}</yellow>."
-  withdrew: "<green>Retrait <yellow>{amount}</yellow>. Nouveau solde : <yellow>{balance}</yellow>."
-  transferred: "<green>Transféré <yellow>{amount}</yellow> de <yellow>{from}</yellow> à <yellow>{to}</yellow>."
-  insufficient-funds: "<red>Fonds insuffisants. Solde bancaire : <yellow>{balance}</yellow>."
-  invalid-amount: "<red>Amount doit être un nombre positif."
-  tax-charged: "<gold>Taxe bancaire de faction facturée : <yellow>{amount}<gold>. Nouvelle banque : <yellow>{balance}<gold>."
+  balance: "<#F5B942>Solde bancaire de la faction : <#FFD878>{balance}</#FFD878>."
+  deposited: "<#55D69E>Déposé <#FFD878>{amount}</#FFD878>. Nouveau solde : <#FFD878>{balance}</#FFD878>."
+  withdrew: "<#55D69E>Retrait <#FFD878>{amount}</#FFD878>. Nouveau solde : <#FFD878>{balance}</#FFD878>."
+  transferred: "<#55D69E>Transféré <#FFD878>{amount}</#FFD878> de <#FFD878>{from}</#FFD878> à <#FFD878>{to}</#FFD878>."
+  insufficient-funds: "<#FF6473>Fonds insuffisants. Solde bancaire : <#FFD878>{balance}</#FFD878>."
+  invalid-amount: "<#FF6473>Amount doit être un nombre positif."
+  tax-charged: "<#F5B942>Taxe bancaire de faction facturée : <#FFD878>{amount}<#F5B942>. Nouvelle banque : <#FFD878>{balance}<#F5B942>."
 
 home:
-  set: "<green>Faction home définie sur votre emplacement actuel."
-  teleporting: "<yellow>Téléportation au domicile de la faction…"
-  teleported: "<green>Téléporté au domicile de la faction."
-  teleport-failed: "La téléportation de la faction <red> a échoué."
-  no-home: "<red>Votre faction n'a pas établi de foyer."
-  set-in-own-territory: "La maison de la <red>Faction doit être située sur votre propre territoire."
-  jailed: "<red>Vous ne pouvez pas vous téléporter chez vous lorsque vous êtes en prison."
+  set: "<#55D69E>Faction home définie sur votre emplacement actuel."
+  teleporting: "<#FFD878>Téléportation au domicile de la faction…"
+  teleported: "<#55D69E>Téléporté au domicile de la faction."
+  teleport-failed: "La téléportation de la faction <#FF6473> a échoué."
+  no-home: "<#FF6473>Votre faction n'a pas établi de foyer."
+  set-in-own-territory: "La maison de la <#FF6473>Faction doit être située sur votre propre territoire."
+  jailed: "<#FF6473>Vous ne pouvez pas vous téléporter chez vous lorsque vous êtes en prison."
 
 warp:
-  set: "<green>Warp <yellow>{name}</yellow> ensemble."
-  deleted: "<yellow>Warp <yellow>{name}</yellow> supprimé."
-  not-found: "<red>Warp <yellow>{name}</yellow> introuvable."
-  teleporting: "<yellow>Téléportation vers la distorsion <yellow>{name}</yellow>…"
-  teleported: "<green>Téléporté vers la distorsion <yellow>{name}</yellow>."
-  teleport-failed: "La téléportation <red>Warp a échoué."
-  limit-reached: "<red>Votre faction a atteint le nombre maximum de distorsions ({max})."
-  set-in-own-territory: "<red>Warps doit être situé sur votre propre territoire."
-  jailed: "<red>Vous ne pouvez pas utiliser les distorsions lorsque vous êtes en prison."
+  set: "<#55D69E>Warp <#FFD878>{name}</#FFD878> ensemble."
+  deleted: "<#FFD878>Warp <#FFD878>{name}</#FFD878> supprimé."
+  not-found: "<#FF6473>Warp <#FFD878>{name}</#FFD878> introuvable."
+  teleporting: "<#FFD878>Téléportation vers la distorsion <#FFD878>{name}</#FFD878>…"
+  teleported: "<#55D69E>Téléporté vers la distorsion <#FFD878>{name}</#FFD878>."
+  teleport-failed: "La téléportation <#FF6473>Warp a échoué."
+  limit-reached: "<#FF6473>Votre faction a atteint le nombre maximum de distorsions ({max})."
+  set-in-own-territory: "<#FF6473>Warps doit être situé sur votre propre territoire."
+  jailed: "<#FF6473>Vous ne pouvez pas utiliser les distorsions lorsque vous êtes en prison."
 
 flag:
-  list-header: "<gold><bold>Drapeaux de faction — {faction}</bold></gold>"
-  entry-on: "<gray> {flag} : <green>ON</green>{edit_note}"
-  entry-off: "<gray> {flag} : <red>OFF</red>{edit_note}"
-  set-on: "<green>Flag '<white>{flag}</white>' est désormais <green>ON</green>."
-  set-off: "<red>Flag '<white>{flag}</white>' est désormais <red>OFF</red>."
-  invalid: "<red>Drapeau inconnu '<white>{flag}</white>'. Valide : pvp, tir ami, explosions, propagation du feu, ouvert"
-  not-editable: "<red>Flag '<white>{flag}</white>' est verrouillé par l'administrateur du serveur."
-  officer-required: "<red>Seuls les officiers ou supérieurs peuvent changer les drapeaux de faction."
-  admin-override: "<gray>[Admin] Définissez '<white>{flag}</white>' pour <white>{faction}</white>."
+  list-header: "<#F5B942><bold>Drapeaux de faction - {faction}</bold></#F5B942>"
+  entry-on: "<#A8B5C7> {flag} : <#55D69E>ON</#55D69E>{edit_note}"
+  entry-off: "<#A8B5C7> {flag} : <#FF6473>OFF</#FF6473>{edit_note}"
+  set-on: "<#55D69E>Flag '<#F1F5F9>{flag}</#F1F5F9>' est désormais <#55D69E>ON</#55D69E>."
+  set-off: "<#FF6473>Flag '<#F1F5F9>{flag}</#F1F5F9>' est désormais <#FF6473>OFF</#FF6473>."
+  invalid: "<#FF6473>Drapeau inconnu '<#F1F5F9>{flag}</#F1F5F9>'. Valide : pvp, tir ami, explosions, propagation du feu, ouvert"
+  not-editable: "<#FF6473>Flag '<#F1F5F9>{flag}</#F1F5F9>' est verrouillé par l'administrateur du serveur."
+  officer-required: "<#FF6473>Seuls les officiers ou supérieurs peuvent changer les drapeaux de faction."
+  admin-override: "<#A8B5C7>[Admin] Définissez '<#F1F5F9>{flag}</#F1F5F9>' pour <#F1F5F9>{faction}</#F1F5F9>."
 
 relation:
-  set: "<green>Vous définissez votre relation avec <yellow>{faction}</yellow> sur <yellow>{relation}</yellow>."
-  updated: "<yellow>Votre relation avec <yellow>{faction}</yellow> est maintenant <yellow>{relation}</yellow>."
-  cannot-set-self: "<red>Vous ne pouvez pas établir de relation avec votre propre faction."
-  set-failed: "<red>Échec de la définition de la relation."
+  set: "<#55D69E>Vous définissez votre relation avec <#FFD878>{faction}</#FFD878> sur <#FFD878>{relation}</#FFD878>."
+  updated: "<#FFD878>Votre relation avec <#FFD878>{faction}</#FFD878> est maintenant <#FFD878>{relation}</#FFD878>."
+  cannot-set-self: "<#FF6473>Vous ne pouvez pas établir de relation avec votre propre faction."
+  set-failed: "<#FF6473>Échec de la définition de la relation."
   pending-wish: >-
-    <yellow>Relation wish set to <white>{relation}<yellow> for
-    <white>{faction}<yellow>. They must set the same relation to confirm.
-  pending-received: "<yellow><white>{faction}<yellow> a demandé <white>{relation}<yellow> avec votre faction."
-  mutual-established: "<green>Mutuelle <white>{relation}<green> établie avec <white>{faction}<green>."
-  mutual-established-target: "<green><white>{faction}<green> et votre faction est désormais <white>{relation}<green>."
-  updated-by-other: "<yellow><white>{faction}<yellow> définit la relation avec <white>{relation}<yellow>."
+    <#FFD878>Relation wish set to <#F1F5F9>{relation}<#FFD878> for
+    <#F1F5F9>{faction}<#FFD878>. They must set the same relation to confirm.
+  pending-received: "<#FFD878><#F1F5F9>{faction}<#FFD878> a demandé <#F1F5F9>{relation}<#FFD878> avec votre faction."
+  mutual-established: "<#55D69E>Mutuelle <#F1F5F9>{relation}<#55D69E> établie avec <#F1F5F9>{faction}<#55D69E>."
+  mutual-established-target: "<#55D69E><#F1F5F9>{faction}<#55D69E> et votre faction est désormais <#F1F5F9>{relation}<#55D69E>."
+  updated-by-other: "<#FFD878><#F1F5F9>{faction}<#FFD878> définit la relation avec <#F1F5F9>{relation}<#FFD878>."
 
 predefined:
-  disabled: "<red>Les factions prédéfinies sont désactivées."
-  unknown: "<red>Faction prédéfinie inconnue : <white>{faction}"
-  create-not-allowed: "<red>Vous ne pouvez créer que des factions prédéfinies sur ce serveur."
-  disband-blocked: "<red>Les factions prédéfinies ne peuvent pas être dissoutes."
+  disabled: "<#FF6473>Les factions prédéfinies sont désactivées."
+  unknown: "<#FF6473>Faction prédéfinie inconnue : <#F1F5F9>{faction}"
+  create-not-allowed: "<#FF6473>Vous ne pouvez créer que des factions prédéfinies sur ce serveur."
+  disband-blocked: "<#FF6473>Les factions prédéfinies ne peuvent pas être dissoutes."
   claim-saved: >-
-    <green>Réclamation prédéfinie enregistrée pour <yellow>{faction}</yellow> à <white>{x}</white>,<white>{z}</white>.
-  home-saved: "<green>Maison prédéfinie enregistrée pour <yellow>{faction}</yellow>."
-  reload-success: "<green>Factions prédéfinies rechargées."
-  reload-failed: "<red>Échec du rechargement des factions prédéfinies."
-  none: "<yellow>Aucune faction prédéfinie configurée."
+    <#55D69E>Réclamation prédéfinie enregistrée pour <#FFD878>{faction}</#FFD878> à <#F1F5F9>{x}</#F1F5F9>,<#F1F5F9>{z}</#F1F5F9>.
+  home-saved: "<#55D69E>Maison prédéfinie enregistrée pour <#FFD878>{faction}</#FFD878>."
+  reload-success: "<#55D69E>Factions prédéfinies rechargées."
+  reload-failed: "<#FF6473>Échec du rechargement des factions prédéfinies."
+  none: "<#FFD878>Aucune faction prédéfinie configurée."
 
 power:
-  too-low-raid: "<red>Votre faction n'a pas assez de puissance — vos terres peuvent être pillées !"
-  lost-on-death: "<red>Vous avez perdu le pouvoir <yellow>{amount}<red> en mourant."
-  kill-gained: "<green>Vous avez gagné <yellow>{amount}<green> de puissance grâce à votre élimination."
-  buy-success: "<green>Vous avez acheté une alimentation <yellow>{amount}<green> pour <yellow>{cost}<green>."
-  buy-disabled: "<red>Le pouvoir d'achat n'est pas activé sur ce serveur."
-  buy-no-vault: "<red>Un plugin d'économie est nécessaire pour acheter de l'électricité."
-  buy-invalid-amount: "<red>Entrez un montant positif (max <yellow>{max}<red> par achat)."
-  buy-already-max: "<red>Vous disposez déjà de la puissance maximale."
-  buy-insufficient-funds: "<red>Vous avez besoin de <yellow>{cost}<red> pour acheter autant d'énergie."
-  death-streak-penalty: "<red>Série de décès x{streak} ! Vous avez perdu le pouvoir <yellow>{amount}<red>."
-  history-empty: "<yellow>Aucun historique d'alimentation trouvé pour <white>{name}<yellow>."
-  history-console-usage: "<red>Spécifiez un joueur : <yellow>/f powerhistory <joueur> [page]"
-  history-header: "<gold>== Historique de puissance : <yellow>{name}<gold> (Page {page}) =="
-  history-entry-gain: "<dark_aqua>{time} <white>{reason} <green>{delta} <gray>\u2192 <white>{power_after}"
-  history-entry-loss: "<dark_aqua>{time} <white>{reason} <red>{delta} <gray>\u2192 <white>{power_after}"
-  history-storage-error: "<red>Une erreur de stockage s'est produite. Veuillez réessayer."
-  blocked-frozen: "<yellow>Changement de puissance bloqué pendant le gel. Source : <white>{source}</white>."
-  staff-blocked-frozen: "<gray>[Puissance] <white>{player}</white> bloqué par le gel. Source : <white>{source}</white>."
-  change-actor: "<gray>Puissance <white>{before}</white> -> <white>{after}</white> (<yellow>{delta}</yellow>)"
-  change-faction: "<gray>[Faction] <white>{player}</white> : <yellow>{delta}</yellow> (<white>{after}</white>)"
+  too-low-raid: "<#FF6473>Votre faction n'a pas assez de puissance - vos terres peuvent être pillées !"
+  lost-on-death: "<#FF6473>Vous avez perdu le pouvoir <#FFD878>{amount}<#FF6473> en mourant."
+  kill-gained: "<#55D69E>Vous avez gagné <#FFD878>{amount}<#55D69E> de puissance grâce à votre élimination."
+  buy-success: "<#55D69E>Vous avez acheté une alimentation <#FFD878>{amount}<#55D69E> pour <#FFD878>{cost}<#55D69E>."
+  buy-disabled: "<#FF6473>Le pouvoir d'achat n'est pas activé sur ce serveur."
+  buy-no-vault: "<#FF6473>Un plugin d'économie est nécessaire pour acheter de l'électricité."
+  buy-invalid-amount: "<#FF6473>Entrez un montant positif (max <#FFD878>{max}<#FF6473> par achat)."
+  buy-already-max: "<#FF6473>Vous disposez déjà de la puissance maximale."
+  buy-insufficient-funds: "<#FF6473>Vous avez besoin de <#FFD878>{cost}<#FF6473> pour acheter autant d'énergie."
+  death-streak-penalty: "<#FF6473>Série de décès x{streak} ! Vous avez perdu le pouvoir <#FFD878>{amount}<#FF6473>."
+  history-empty: "<#FFD878>Aucun historique d'alimentation trouvé pour <#F1F5F9>{name}<#FFD878>."
+  history-console-usage: "<#FF6473>Spécifiez un joueur : <#FFD878>/f powerhistory <joueur> [page]"
+  history-header: "<#F5B942>== Historique de puissance : <#FFD878>{name}<#F5B942> (Page {page}) =="
+  history-entry-gain: "<dark_aqua>{time} <#F1F5F9>{reason} <#55D69E>{delta} <#A8B5C7>\u2192 <#F1F5F9>{power_after}"
+  history-entry-loss: "<dark_aqua>{time} <#F1F5F9>{reason} <#FF6473>{delta} <#A8B5C7>\u2192 <#F1F5F9>{power_after}"
+  history-storage-error: "<#FF6473>Une erreur de stockage s'est produite. Veuillez réessayer."
+  blocked-frozen: "<#FFD878>Changement de puissance bloqué pendant le gel. Source : <#F1F5F9>{source}</#F1F5F9>."
+  staff-blocked-frozen: "<#A8B5C7>[Puissance] <#F1F5F9>{player}</#F1F5F9> bloqué par le gel. Source : <#F1F5F9>{source}</#F1F5F9>."
+  change-actor: "<#A8B5C7>Puissance <#F1F5F9>{before}</#F1F5F9> -> <#F1F5F9>{after}</#F1F5F9> (<#FFD878>{delta}</#FFD878>)"
+  change-faction: "<#A8B5C7>[Faction] <#F1F5F9>{player}</#F1F5F9> : <#FFD878>{delta}</#FFD878> (<#F1F5F9>{after}</#F1F5F9>)"
   change-staff: >-
-    <gray>[Puissance] <white>{player}</white> {delta} ({before} -> {after}) <dark_gray>{source} {reason} {world} {zone}
-  admin-view: "<gray>[Puissance] <white>{player}</white> puissance=<yellow>{power}</yellow>, gelé=<yellow>{frozen}</yellow>"
+    <#A8B5C7>[Puissance] <#F1F5F9>{player}</#F1F5F9> {delta} ({before} -> {after}) <#68788E>{source} {reason} {world} {zone}
+  admin-view: "<#A8B5C7>[Puissance] <#F1F5F9>{player}</#F1F5F9> puissance=<#FFD878>{power}</#FFD878>, gelé=<#FFD878>{frozen}</#FFD878>"
   admin-set-success: >-
-    <green>Régler la puissance pour <white>{player}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
+    <#55D69E>Régler la puissance pour <#F1F5F9>{player}</#F1F5F9> : <#FFD878>{before}</#FFD878> -> <#FFD878>{after}</#FFD878>.
   admin-add-success: >-
-    <green>Ajout de la puissance <yellow>{delta}</yellow> à <white>{player}</white> (<yellow>{before}</yellow> ->
-    <yellow>{after}</yellow>).
+    <#55D69E>Ajout de la puissance <#FFD878>{delta}</#FFD878> à <#F1F5F9>{player}</#F1F5F9> (<#FFD878>{before}</#FFD878> ->
+    <#FFD878>{after}</#FFD878>).
   admin-remove-success: >-
-    <green>Suppression de l'alimentation <yellow>{delta}</yellow> de <white>{player}</white> (<yellow>{before}</yellow> ->
-    <yellow>{after}</yellow>).
+    <#55D69E>Suppression de l'alimentation <#FFD878>{delta}</#FFD878> de <#F1F5F9>{player}</#F1F5F9> (<#FFD878>{before}</#FFD878> ->
+    <#FFD878>{after}</#FFD878>).
   admin-reset-success: >-
-    <green>Réinitialiser l'alimentation pour <white>{player}</white> : <yellow>{before}</yellow> -> <yellow>{after}</yellow>.
-  admin-freeze-success: "<green>Le gel de puissance pour <white>{player}</white> est désormais <yellow>{state}</yellow>."
+    <#55D69E>Réinitialiser l'alimentation pour <#F1F5F9>{player}</#F1F5F9> : <#FFD878>{before}</#FFD878> -> <#FFD878>{after}</#FFD878>.
+  admin-freeze-success: "<#55D69E>Le gel de puissance pour <#F1F5F9>{player}</#F1F5F9> est désormais <#FFD878>{state}</#FFD878>."
 
 raidable:
-  became-raidable: "<red>\u26a0 Votre faction est désormais accessible en raid ! Les ennemis peuvent envahir vos terres."
-  no-longer-raidable: "<green>\u2714 Votre faction ne peut plus être attaquée."
-  server-announce: "<red>\u26a0 <yellow>{faction}</yellow> est désormais accessible en raid !"
-  server-announce-recovered: "<green>\u2714 <yellow>{faction}</yellow> ne peut plus être attaqué."
+  became-raidable: "<#FF6473>\u26a0 Votre faction est désormais accessible en raid ! Les ennemis peuvent envahir vos terres."
+  no-longer-raidable: "<#55D69E>\u2714 Votre faction ne peut plus être attaquée."
+  server-announce: "<#FF6473>\u26a0 <#FFD878>{faction}</#FFD878> est désormais accessible en raid !"
+  server-announce-recovered: "<#55D69E>\u2714 <#FFD878>{faction}</#FFD878> ne peut plus être attaqué."
 
 fly:
-  enabled: "<green>Faction fly activée."
-  disabled: "<yellow>Mouche de faction désactivée."
-  left-territory: "<red>Faction fly désactivée – vous avez quitté votre territoire."
-  enemy-nearby: "<red>Faction fly désactivée – ennemi à proximité."
+  enabled: "<#55D69E>Faction fly activée."
+  disabled: "<#FFD878>Mouche de faction désactivée."
+  left-territory: "<#FF6473>Faction fly désactivée – vous avez quitté votre territoire."
+  enemy-nearby: "<#FF6473>Faction fly désactivée – ennemi à proximité."
 
 lwc:
   stale-protection-removed: >-
-    <yellow>Suppression de la protection LWC obsolète car le propriétaire n'a plus de droits de construction.
+    <#FFD878>Suppression de la protection LWC obsolète car le propriétaire n'a plus de droits de construction.
 
 info:
-  header: "[FR] <gold>===== <yellow>{name}</yellow> ====="
-  leader: "<gray>Chef : <white>{leader}"
-  members: "<gray>Membres : <white>{count}/{max}"
-  power: "<gray>Puissance : <white>{power}/{max_power}"
-  land: "<gray>Terrain : <white>{land}"
-  balance: "<gray>Banque : <white>{balance}"
-  home: "<gray>Maison : <white>{home}"
-  relation: "<gray>Votre relation : <white>{relation}"
-  allies: "<gray>Alliés : <white>{allies}"
-  description: "<gray>Description : <white>{description}"
+  header: "[FR] <#F5B942>===== <#FFD878>{name}</#FFD878> ====="
+  leader: "<#A8B5C7>Chef : <#F1F5F9>{leader}"
+  members: "<#A8B5C7>Membres : <#F1F5F9>{count}/{max}"
+  power: "<#A8B5C7>Puissance : <#F1F5F9>{power}/{max_power}"
+  land: "<#A8B5C7>Terrain : <#F1F5F9>{land}"
+  balance: "<#A8B5C7>Banque : <#F1F5F9>{balance}"
+  home: "<#A8B5C7>Maison : <#F1F5F9>{home}"
+  relation: "<#A8B5C7>Votre relation : <#F1F5F9>{relation}"
+  allies: "<#A8B5C7>Alliés : <#F1F5F9>{allies}"
+  description: "<#A8B5C7>Description : <#F1F5F9>{description}"
 
 admin:
-  bypass-enabled: "<gold>[Admin] Contournement activé."
-  bypass-disabled: "<gold>[Admin] Contournement désactivé."
-  reload: "<green>Configuration rechargée."
+  diagnostics-cache: "<#A8B5C7>Index des territoires: <#F1F5F9>{claims}<#A8B5C7> | Résumés: <#F1F5F9>{summaries}"
+  diagnostics-unavailable: "<#FFD878>Pool de connexions indisponible."
+  diagnostics-disabled: "<#A8B5C7>La mesure SQL est désactivée dans database.yml."
+  diagnostics-pool: "<#A8B5C7>Connexions à la base: <#F1F5F9>{active}<#A8B5C7> actives, <#F1F5F9>{idle}<#A8B5C7> inactives, <#F1F5F9>{waiting}<#A8B5C7> en attente"
+  diagnostics-sql: "<#A8B5C7>SQL: <#F1F5F9>{queries}<#A8B5C7> exécutions, moyenne <#F1F5F9>{queryMs} ms<#A8B5C7>, attente moyenne de connexion <#F1F5F9>{waitMs} ms<#A8B5C7>."
+  bypass-enabled: "<#F5B942>[Admin] Contournement activé."
+  bypass-disabled: "<#F5B942>[Admin] Contournement désactivé."
+  reload: "<#55D69E>Configuration rechargée."
 
 shield:
+  invalid-days: "<#FF6473>Utilisez all ou des jours comme mon,tue,fri."
+  cooldown: "<#FF6473>Bouclier modifiable dans {seconds}s"
+  raid-active: "<#FF6473>Les changements de bouclier sont bloqués pendant un raid."
+  days: "<#A8B5C7>Jours UTC <#F1F5F9>{days}"
+  spacing: "<#FF6473>L’intervalle entre les boucliers est trop court."
   set: >-
-    <green>Ensemble de boucliers de guerre pour <yellow>{faction}</yellow> : <white>{start}:00 UTC</white> pour
-    <white>{duration}h</white>.
-  cleared: "<yellow>Bouclier de guerre autorisé pour <white>{faction}</white>."
-  feature-disabled: "Les boucliers <red>War ne sont pas activés sur ce serveur."
-  invalid-hour: "<red>L'heure de début doit être 0\u201323."
-  invalid-duration: "<red>La durée doit être de 1 \u2013{max} heures."
+    <#55D69E>Ensemble de boucliers de guerre pour <#FFD878>{faction}</#FFD878> : <#F1F5F9>{start}:00 UTC</#F1F5F9> pour
+    <#F1F5F9>{duration}h</#F1F5F9>.
+  cleared: "<#FFD878>Bouclier de guerre autorisé pour <#F1F5F9>{faction}</#F1F5F9>."
+  feature-disabled: "Les boucliers <#FF6473>War ne sont pas activés sur ce serveur."
+  invalid-hour: "<#FF6473>L'heure de début doit être 0\u201323."
+  invalid-duration: "<#FF6473>La durée doit être de 1 \u2013{max} heures."
 
 notifications:
-  inbox-header: "<gold>Notifications de faction manquées (<white>{count}</white>) :"
+  inbox-header: "<#F5B942>Notifications de faction manquées (<#F1F5F9>{count}</#F1F5F9>) :"
 
 update:
   available: >-
-    <yellow>Mise à jour disponible pour les factions : <white>{current}</white> -> <green>{latest}</green> <gray>({source})
-  url: "<gray>Télécharger : <aqua><click:open_url:'__PH0__'>{url}</click>"
+    <#FFD878>Mise à jour disponible pour les factions : <#F1F5F9>{current}</#F1F5F9> -> <#55D69E>{latest}</#55D69E> <#A8B5C7>({source})
+  url: "<#A8B5C7>Télécharger : <#48D9E8><click:open_url:'__PH0__'>{url}</click>"
 
 ezcountdown:
-  relation-enemy: "<red>\u2694 {source} a déclaré la guerre à {target} !"
-  relation-ally: "<green>\ud83e\udd1d {source} et {target} sont désormais alliés !"
-  relation-truce: "<yellow>\ud83e\udd1d {source} et {target} ont appelé à une trêve !"
+  relation-enemy: "<#FF6473>\u2694 {source} a déclaré la guerre à {target} !"
+  relation-ally: "<#55D69E>\ud83e\udd1d {source} et {target} sont désormais alliés !"
+  relation-truce: "<#FFD878>\ud83e\udd1d {source} et {target} ont appelé à une trêve !"
 
 merge:
-  disabled: "La fusion de <red>Faction n'est pas activée sur ce serveur."
-  request-sent: "<green>Demande de fusion envoyée à <yellow>{faction}<green>."
+  disabled: "La fusion de <#FF6473>Faction n'est pas activée sur ce serveur."
+  request-sent: "<#55D69E>Demande de fusion envoyée à <#FFD878>{faction}<#55D69E>."
   request-received: >-
-    <yellow>{faction}<green> a envoyé une demande de fusion à votre faction. Utilisez <white>/f merge accept {faction}<green> pour
+    <#FFD878>{faction}<#55D69E> a envoyé une demande de fusion à votre faction. Utilisez <#F1F5F9>/f merge accept {faction}<#55D69E> pour
     les absorber.
-  accepted: "<yellow>{faction}<green> a fusionné avec votre faction !"
-  merged-into: "<green>A fusionné avec succès <yellow>{faction}<green> dans votre faction."
-  already-requested: "<red>Une demande de fusion vers <yellow>{faction}<red> est déjà en attente."
-  no-request-found: "<red>Aucune demande de fusion en attente de <yellow>{faction}<red> n'a été trouvée."
-  self-merge: "<red>Vous ne pouvez pas fusionner votre faction avec elle-même."
-  target-not-found: "<red>Faction <yellow>{faction}<red> introuvable."
+  accepted: "<#FFD878>{faction}<#55D69E> a fusionné avec votre faction !"
+  merged-into: "<#55D69E>A fusionné avec succès <#FFD878>{faction}<#55D69E> dans votre faction."
+  already-requested: "<#FF6473>Une demande de fusion vers <#FFD878>{faction}<#FF6473> est déjà en attente."
+  no-request-found: "<#FF6473>Aucune demande de fusion en attente de <#FFD878>{faction}<#FF6473> n'a été trouvée."
+  self-merge: "<#FF6473>Vous ne pouvez pas fusionner votre faction avec elle-même."
+  target-not-found: "<#FF6473>Faction <#FFD878>{faction}<#FF6473> introuvable."
 language:
-  system-unavailable: "<red>Le système linguistique n'est pas disponible."
-  profile-load-failed: "<red>Impossible de charger votre profil pour le moment."
-  reset-success: "<green>Votre langue a été réinitialisée sur la langue par défaut du serveur."
-  invalid-code: "<red>Code de langue non pris en charge : <white>{code}</white>."
-  set-success: "<green>Langue mise à jour vers <white>{code}</white>."
-  save-failed: "<red>Impossible d'enregistrer vos préférences linguistiques."
-  current: "<gold>Langue actuelle : <white>{code}</white>"
-  default: "<gray>Serveur par défaut : <white>{code}</white>"
-  available: "<gray>Disponible : <white>{list}</white>"
-  usage: "<gray>Utilisation : <white>/f langue <code></white> ou <white>/f réinitialisation de la langue</white>"
-  override-disabled: "<red>Les remplacements de langue par joueur sont d?sactiv?s sur ce serveur."
+  system-unavailable: "<#FF6473>Le système linguistique n'est pas disponible."
+  profile-load-failed: "<#FF6473>Impossible de charger votre profil pour le moment."
+  reset-success: "<#55D69E>Votre langue a été réinitialisée sur la langue par défaut du serveur."
+  invalid-code: "<#FF6473>Code de langue non pris en charge : <#F1F5F9>{code}</#F1F5F9>."
+  set-success: "<#55D69E>Langue mise à jour vers <#F1F5F9>{code}</#F1F5F9>."
+  save-failed: "<#FF6473>Impossible d'enregistrer vos préférences linguistiques."
+  current: "<#F5B942>Langue actuelle : <#F1F5F9>{code}</#F1F5F9>"
+  default: "<#A8B5C7>Serveur par défaut : <#F1F5F9>{code}</#F1F5F9>"
+  available: "<#A8B5C7>Disponible : <#F1F5F9>{list}</#F1F5F9>"
+  usage: "<#A8B5C7>Utilisation : <#F1F5F9>/f langue <code></#F1F5F9> ou <#F1F5F9>/f réinitialisation de la langue</#F1F5F9>"
+  override-disabled: "<#FF6473>Les remplacements de langue par joueur sont d?sactiv?s sur ce serveur."
 custom:
   protection:
-    no-break: "<red>Vous ne pouvez pas casser de blocs sur ce territoire."
-    no-place: "<red>Vous ne pouvez pas placer de blocs sur ce territoire."
-    friendly-fire-disabled: "<red>Le tir ami est désactivé dans votre faction."
-    pvp-safezone: "<red>PvP est désactivé dans la Safezone."
-    pvp-territory: "<red>PvP est désactivé sur ce territoire."
+    no-break: "<#FF6473>Vous ne pouvez pas casser de blocs sur ce territoire."
+    no-place: "<#FF6473>Vous ne pouvez pas placer de blocs sur ce territoire."
+    friendly-fire-disabled: "<#FF6473>Le tir ami est désactivé dans votre faction."
+    pvp-safezone: "<#FF6473>PvP est désactivé dans la Safezone."
+    pvp-territory: "<#FF6473>PvP est désactivé sur ce territoire."
   move:
-    enter-claimed: "<gold>Vous êtes entré sur le territoire revendiqué de la faction : <white>{faction}"
-    enter: "<gray>Vous avez saisi : <white>{territory}"
-    info-leader: "<gray>Chef : <white>{value}"
-    info-members: "<gray>Membres : <white>{value}"
-    info-land: "<gray>Terrain : <white>{value}"
-    info-power: "<gray>Puissance : <white>{value}"
+    enter-claimed: "<#F5B942>Vous êtes entré sur le territoire revendiqué de la faction : <#F1F5F9>{faction}"
+    enter: "<#A8B5C7>Vous avez saisi : <#F1F5F9>{territory}"
+    info-leader: "<#A8B5C7>Chef : <#F1F5F9>{value}"
+    info-members: "<#A8B5C7>Membres : <#F1F5F9>{value}"
+    info-land: "<#A8B5C7>Terrain : <#F1F5F9>{value}"
+    info-power: "<#A8B5C7>Puissance : <#F1F5F9>{value}"
   warp:
-    none: "<yellow>Votre faction n'a pas de distorsion."
-    header: "<gold>== Chaînes de faction =="
-    header-page: "<gold>== Chaînes de faction (Page {page}) =="
-    world-not-loaded: "<red>Le monde Warp n'est pas chargé."
-    set-protected: "<red>Vous ne pouvez pas définir de distorsion dans cette région protégée."
-    set-failed: "<red>Impossible de définir la déformation (limite atteinte ?)."
+    none: "<#FFD878>Votre faction n'a pas de distorsion."
+    header: "<#F5B942>== Chaînes de faction =="
+    header-page: "<#F5B942>== Chaînes de faction (Page {page}) =="
+    world-not-loaded: "<#FF6473>Le monde Warp n'est pas chargé."
+    set-protected: "<#FF6473>Vous ne pouvez pas définir de distorsion dans cette région protégée."
+    set-failed: "<#FF6473>Impossible de définir la déformation (limite atteinte ?)."
   home:
-    set-protected: "<red>Vous ne pouvez pas établir votre faction dans cette région protégée."
-    set: "<green>Ensemble maison de faction."
-    set-failed: "<red>Échec de la création de la faction."
+    set-protected: "<#FF6473>Vous ne pouvez pas établir votre faction dans cette région protégée."
+    set: "<#55D69E>Ensemble maison de faction."
+    set-failed: "<#FF6473>Échec de la création de la faction."
   fly:
-    disabled-global: "<red>Faction fly est désactivée."
-    own-territory-required: "<red>Vous ne pouvez utiliser le vol de faction que sur votre propre territoire."
+    disabled-global: "<#FF6473>Faction fly est désactivée."
+    own-territory-required: "<#FF6473>Vous ne pouvez utiliser le vol de faction que sur votre propre territoire."
   power:
-    usage-buy: "<gray>Utilisation : <yellow>/f achat d'électricité <amount>"
+    usage-buy: "<#A8B5C7>Utilisation : <#FFD878>/f achat d'électricité <amount>"
   notify:
-    usage: "<red>Utilisation : /f notifier [statut|invites|territoire|taxe|tout] [on|off]"
-    unknown-type: "<red>Type de notification inconnu. Utilisation : invitations, territoire, taxe, tout, statut."
-    updated: "<green>Paramètre de notification mis à jour : <white>{type}<green> -> <white>{value}"
-    update-failed: "<red>Échec de la mise à jour des paramètres de notification."
-    status-header: "<gold>Paramètres de notification :"
-    status-line: "<gray>- {type} : <white>{value}"
+    usage: "<#FF6473>Utilisation : /f notifier [statut|invites|territoire|taxe|tout] [on|off]"
+    unknown-type: "<#FF6473>Type de notification inconnu. Utilisation : invitations, territoire, taxe, tout, statut."
+    updated: "<#55D69E>Paramètre de notification mis à jour : <#F1F5F9>{type}<#55D69E> -> <#F1F5F9>{value}"
+    update-failed: "<#FF6473>Échec de la mise à jour des paramètres de notification."
+    status-header: "<#F5B942>Paramètres de notification :"
+    status-line: "<#A8B5C7>- {type} : <#F1F5F9>{value}"
   member:
-    owner-cannot-leave: "<red>Vous êtes le propriétaire. Transférez la propriété ou dissolvez avec /f disband."
-    leave-failed: "<red>Échec de la sortie de faction."
-    leader-confirm-self: "<red>Utilisez /f leader {name} confirm pour réaffirmer son propre leadership."
-    leader-transferred: "La propriété de la faction <green> a été transférée à <white>{name}<green>."
-    leader-transfer-failed: "<red>Impossible de transférer la propriété."
-    promoted: "<green>Promu <white>{name}<green>."
-    promote-failed: "<red>Impossible de promouvoir ce joueur."
-    kick-actor: "<yellow> Coup de pied <white>{player}<yellow>."
+    owner-cannot-leave: "<#FF6473>Vous êtes le propriétaire. Transférez la propriété ou dissolvez avec /f disband."
+    leave-failed: "<#FF6473>Échec de la sortie de faction."
+    leader-confirm-self: "<#FF6473>Utilisez /f leader {name} confirm pour réaffirmer son propre leadership."
+    leader-transferred: "La propriété de la faction <#55D69E> a été transférée à <#F1F5F9>{name}<#55D69E>."
+    leader-transfer-failed: "<#FF6473>Impossible de transférer la propriété."
+    promoted: "<#55D69E>Promu <#F1F5F9>{name}<#55D69E>."
+    promote-failed: "<#FF6473>Impossible de promouvoir ce joueur."
+    kick-actor: "<#FFD878> Coup de pied <#F1F5F9>{player}<#FFD878>."
   faction:
-    disbanded: "<yellow>Votre faction a été dissoute."
-    disband-failed: "<red>Échec de la dissolution de la faction."
-    desc-too-long: "<red>La description est trop longue (max 250 caractères)."
-    desc-updated: "<green>Description de la faction mise à jour."
-    desc-update-failed: "<red>Impossible de mettre à jour la description de la faction."
+    disbanded: "<#FFD878>Votre faction a été dissoute."
+    disband-failed: "<#FF6473>Échec de la dissolution de la faction."
+    desc-too-long: "<#FF6473>La description est trop longue (max 250 caractères)."
+    desc-updated: "<#55D69E>Description de la faction mise à jour."
+    desc-update-failed: "<#FF6473>Impossible de mettre à jour la description de la faction."
   list:
-    separator: "[FR] <dark_gray>----------------------------------------"
-    none: "<yellow>Aucune faction trouvée."
-    header: "<gold> Factions <gray>(page <white>{page}<gray>, trier <white>{sort}<gray>)"
+    separator: "[FR] <#68788E>----------------------------------------"
+    none: "<#FFD878>Aucune faction trouvée."
+    header: "<#F5B942> Factions <#A8B5C7>(page <#F1F5F9>{page}<#A8B5C7>, trier <#F1F5F9>{sort}<#A8B5C7>)"
     row: >-
-      <yellow>#{rank} <white>{name}<gray> | membres <white>{members}<gray> | terrain <white>{land}<gray> | banque <white>{bank}
+      <#FFD878>#{rank} <#F1F5F9>{name}<#A8B5C7> | membres <#F1F5F9>{members}<#A8B5C7> | terrain <#F1F5F9>{land}<#A8B5C7> | banque <#F1F5F9>{bank}
   top:
-    header: "<gold> Haut de faction <gray>(page <white>{page}<gray>, tri <white>{sort}<gray>)"
+    header: "<#F5B942> Haut de faction <#A8B5C7>(page <#F1F5F9>{page}<#A8B5C7>, tri <#F1F5F9>{sort}<#A8B5C7>)"
     row: >-
-      <yellow>#{rank} <white>{name}<gray> | puissance <white>{power}<gray> | terrain <white>{land}<gray> | banque <white>{bank}
+      <#FFD878>#{rank} <#F1F5F9>{name}<#A8B5C7> | puissance <#F1F5F9>{power}<#A8B5C7> | terrain <#F1F5F9>{land}<#A8B5C7> | banque <#F1F5F9>{bank}
   invite:
-    target-already-in-faction: "<red>Ce joueur fait déjà partie d'une faction."
-    sent: "<green>Invité <white>{player}<green>."
-    already-pending: "<red>Impossible d'inviter ce joueur (déjà en attente ?)."
+    target-already-in-faction: "<#FF6473>Ce joueur fait déjà partie d'une faction."
+    sent: "<#55D69E>Invité <#F1F5F9>{player}<#55D69E>."
+    already-pending: "<#FF6473>Impossible d'inviter ce joueur (déjà en attente ?)."
   gui:
-    menu-not-found: "<red>Menu GUI inconnu : <yellow>{menu}"
-    suggested-command: "<gray>Suggéré : <yellow>{command}"
-    menu-not-configured: "<red>Menu '{menu}' n'est pas configuré."
+    menu-not-found: "<#FF6473>Menu GUI inconnu : <#FFD878>{menu}"
+    suggested-command: "<#A8B5C7>Suggéré : <#FFD878>{command}"
+    menu-not-configured: "<#FF6473>Menu '{menu}' n'est pas configuré."
   merge:
-    help-title: "<gold>== Fusion de factions =="
-    help-send: "<yellow>/f envoi de fusion <faction> <gray>- Envoyer une demande de fusion"
-    help-accept: "<yellow>/f fusion accepter <faction> <gray>- Accepter une demande de fusion"
+    help-title: "<#F5B942>== Fusion de factions =="
+    help-send: "<#FFD878>/f envoi de fusion <faction> <#A8B5C7>- Envoyer une demande de fusion"
+    help-accept: "<#FFD878>/f fusion accepter <faction> <#A8B5C7>- Accepter une demande de fusion"
 
   role:
-    list-header: "<gold>== Rôles de Faction =="
-    list-entry: "<gray>- <white>{name}<gray> | priorité <white>{priority}<gray> | préfixe <white>{prefix}"
-    invalid-priority: "<red>La priorité doit être un nombre."
-    create-success: "<green>Rôle <white>{name}<green> créé avec la priorité <white>{priority}<green>."
-    create-failed: "<red>Impossible de créer ce rôle. Réessayez ou contactez un opérateur si le problème persiste."
-    create-disabled: "<red>La création de rôles est désactivée. Activez roles.custom.enabled et roles.overrides.enabled."
-    priority-out-of-range: "<red>La priorité doit être comprise entre <yellow>{min}</yellow> et <yellow>{max}</yellow>."
-    actor-rank-insufficient: "<red>Vous ne pouvez pas créer un rôle avec une priorité égale ou supérieure à votre rang."
-    name-taken: "<red>Un rôle nommé <yellow>{name}</yellow> existe déjà dans votre faction."
-    limit-reached: "<red>Votre faction a atteint le nombre maximum de rôles personnalisés."
-    rename-success: "<green>Rôle <white>{old}<green> renommé en <white>{new}<green>."
-    rename-failed: "<red>Impossible de renommer ce rôle."
-    priority-success: "<green>Priorité du rôle <white>{name}<green> définie à <white>{priority}<green>."
-    priority-failed: "<red>Impossible de mettre à jour la priorité de ce rôle."
-    prefix-success: "<green>Préfixe du rôle <white>{name}<green> mis à jour."
-    prefix-failed: "<red>Impossible de mettre à jour le préfixe de ce rôle. Réessayez ou contactez un opérateur."
-    prefix-disabled: "<red>Les préfixes de rôle sont désactivés. Activez roles.prefix.enabled et roles.overrides.enabled."
-    delete-success: "<yellow>Rôle <white>{name}<yellow> supprimé."
-    delete-failed: "<red>Impossible de supprimer ce rôle."
-    assign-success: "<green>Rôle <white>{role}<green> attribué à <white>{player}<green>."
-    assign-failed: "<red>Impossible d'attribuer ce rôle."
+    list-header: "<#F5B942>== Rôles de Faction =="
+    list-entry: "<#A8B5C7>- <#F1F5F9>{name}<#A8B5C7> | priorité <#F1F5F9>{priority}<#A8B5C7> | préfixe <#F1F5F9>{prefix}"
+    invalid-priority: "<#FF6473>La priorité doit être un nombre."
+    create-success: "<#55D69E>Rôle <#F1F5F9>{name}<#55D69E> créé avec la priorité <#F1F5F9>{priority}<#55D69E>."
+    create-failed: "<#FF6473>Impossible de créer ce rôle. Réessayez ou contactez un opérateur si le problème persiste."
+    create-disabled: "<#FF6473>La création de rôles est désactivée. Activez roles.custom.enabled et roles.overrides.enabled."
+    priority-out-of-range: "<#FF6473>La priorité doit être comprise entre <#FFD878>{min}</#FFD878> et <#FFD878>{max}</#FFD878>."
+    actor-rank-insufficient: "<#FF6473>Vous ne pouvez pas créer un rôle avec une priorité égale ou supérieure à votre rang."
+    name-taken: "<#FF6473>Un rôle nommé <#FFD878>{name}</#FFD878> existe déjà dans votre faction."
+    limit-reached: "<#FF6473>Votre faction a atteint le nombre maximum de rôles personnalisés."
+    rename-success: "<#55D69E>Rôle <#F1F5F9>{old}<#55D69E> renommé en <#F1F5F9>{new}<#55D69E>."
+    rename-failed: "<#FF6473>Impossible de renommer ce rôle."
+    priority-success: "<#55D69E>Priorité du rôle <#F1F5F9>{name}<#55D69E> définie à <#F1F5F9>{priority}<#55D69E>."
+    priority-failed: "<#FF6473>Impossible de mettre à jour la priorité de ce rôle."
+    prefix-success: "<#55D69E>Préfixe du rôle <#F1F5F9>{name}<#55D69E> mis à jour."
+    prefix-failed: "<#FF6473>Impossible de mettre à jour le préfixe de ce rôle. Réessayez ou contactez un opérateur."
+    prefix-disabled: "<#FF6473>Les préfixes de rôle sont désactivés. Activez roles.prefix.enabled et roles.overrides.enabled."
+    delete-success: "<#FFD878>Rôle <#F1F5F9>{name}<#FFD878> supprimé."
+    delete-failed: "<#FF6473>Impossible de supprimer ce rôle."
+    assign-success: "<#55D69E>Rôle <#F1F5F9>{role}<#55D69E> attribué à <#F1F5F9>{player}<#55D69E>."
+    assign-failed: "<#FF6473>Impossible d'attribuer ce rôle."
 map:
+  error:
+    size-large: "<#FF6473>Map radius must be at most {max}."
+
+permissions:
+  upgrade: "Acheter des améliorations"
+  access: "Access"
+  access-denied: "<#FF6473>Your role cannot access containers."
+  land-denied: "<#FF6473>Your role cannot manage land."
+  save-failed: "<#FF6473>Could not update role permissions."
+  title: "Faction roles"
+  editor-title: "Role permissions"
+  previous: "Previous"
+  next: "Next"
+  back: "Back"
+  owner: "Owner permissions are always enabled"
+  build: "Build"
+  land: "Land"
+  enabled: "enabled"
+  disabled: "disabled"
+
+announcement:
+  usage: "<#FF6473>Usage: /f announce <message> (max 250 characters)"
+  message: "<#F5B942>Faction announcement: <#F1F5F9>{text}"
+  sent: "<#55D69E>Announcement sent to faction members."
+  partial: "<#FF6473>Some deliveries failed. Check the server log."
+
+territory:
+  alert: "<#FF6473>Enemy {player} entered your territory at {x}, {z} in {world}."
+
+activity:
+  summary: "<#F5B942>Activité de faction <#A8B5C7>· En ligne <#F1F5F9>{online}/{members}<#A8B5C7> · Territoire <#F1F5F9>{land}/{capacity}<#A8B5C7> · Puissance <#F1F5F9>{power}"
+  failed: "<#FF6473>Impossible de charger l’activité de faction."
+
+power-explain:
+  capacity: "<#F5B942>Capacité de terrain <#F1F5F9>{capacity}"
+  dtr: "<#F5B942>DTR de faction <#F1F5F9>{value}"
+  freeze: "<#F5B942>Régénération gelée jusqu’à <#F1F5F9>{time}"
+  recovery: "<#F5B942>Récupération jusqu’à <#F1F5F9>{time}"
+  personal: "<#F5B942>Puissance <#F1F5F9>{power}/{max}"
+  regen: "<#A8B5C7>Par cycle <#F1F5F9>{online} en ligne / {offline} hors ligne <#A8B5C7>({seconds}s)"
+  dtr-regen: "<#A8B5C7>Récupération DTR <#F1F5F9>{rate} <#A8B5C7>par heure après la pause"
+  reason: "<#A8B5C7>Dernier changement <#F1F5F9>{delta} ({reason})"
+  raid-reason: "<#A8B5C7>Dernier changement de raid <#F1F5F9>{reason}"
+  personal-frozen: "<#FF6473>Votre puissance est gelée."
+  missing: "<#A8B5C7>Aucune donnée de puissance."
+  failed: "<#FF6473>Impossible de charger la puissance."
+
+raids:
+  recovering: "<#55D69E>Cette faction est protégée pendant la récupération."
+  recovering-label: "Récupération"
+  recovery-remaining: "<#55D69E>Récupération restante {seconds}s"
+  recovery-started: "<#55D69E>Votre faction est en récupération."
+  recovery-ended: "<#55D69E>La récupération de votre faction est terminée."
+  event: "<#A8B5C7>{type} · Faction {related} · {location}"
+  history: "<#F5B942>Historique des raids (page {page})"
+  empty: "<#A8B5C7>Aucun événement sur cette page."
+  usage: "<#FF6473>Utilisation : /f raids [history] [page]"
+  status: "<#F5B942>État du raid <#F1F5F9>{status} <#A8B5C7>| Mode <#F1F5F9>{mode} <#A8B5C7>| Pause <#F1F5F9>{seconds}s"
+  dtr: "<#A8B5C7>DTR <#F1F5F9>{value}/{max}"
+  failed: "<#FF6473>Impossible de charger les informations."
+  raidable: "Vulnérable"
+  protected: "Protégée"
+
+upgrades:
+  title: "Améliorations de faction"
+  power: "Capacité de puissance"
+  regeneration: "Régénération"
+  claims: "Capacité de territoire"
+  members: "Limite de membres"
+  level: "<#A8B5C7>Niveau <#F1F5F9>{level}/{max}"
+  next: "<#A8B5C7>Prochain bonus <#F1F5F9>{bonus}"
+  price: "<#A8B5C7>Prix <#F1F5F9>{price}"
+  click: "<#FFD878>Cliquez pour acheter"
+  max: "<#55D69E>Niveau maximal"
+  failed: "<#FF6473>Impossible de traiter l’amélioration."
+  usage: "<#FFD878>Usage: /f upgrades buy <power|regeneration|claims|members>"
+  result:
+    success: "<#55D69E>Amélioration achetée."
+    disabled: "<#FF6473>Améliorations de faction are disabled."
+    bank_disabled: "<#FF6473>Les banques sont désactivées."
+    no_faction: "<#FF6473>Vous devez appartenir à une faction."
+    forbidden: "<#FF6473>Votre rôle ne peut pas acheter d’améliorations."
+    max_level: "<#FFD878>Le niveau maximal est atteint."
+    stale: "<#FFD878>Améliorations de faction changed. Please try again."
+    insufficient_funds: "<#FF6473>La banque manque de fonds."
+
+# Faction missions
+missions:
+  title: "Missions de faction"
+  disabled: "<#FF6473>Les missions sont désactivées."
+  no-faction: "<#FF6473>Vous devez rejoindre une faction."
+  failed: "<#FF6473>Impossible de charger les missions."
+  daily: "Quotidienne"
+  weekly: "Hebdomadaire"
+  progress: "Progression: {progress}/{target}"
+  members: "Participants: {count}/{required}"
+  reward: "Récompense bancaire: {reward}"
+  paid: "Terminée"
+  previous: "Page précédente"
+  next: "Page suivante"
+  tier: "Niveau : {tier}"
+  next-tier: "Niveau suivant : {name}"
+  leaderboard-click: "Cliquez pour voir les contributions"
+  leaderboard: "Classement des contributions"
+  contributions: "Contributions : {count}"
+  back: "Retour aux missions"
+  system: "Faction-wide objective"
+
+voice:
+  joined: "<gold>Factions <gray>· <green>Faction voice joined."
+  left: "<gold>Factions <gray>· <yellow>Faction voice left."
+  unavailable: "<gold>Factions <gray>· <red>Connect to Simple Voice Chat first."
+  other-group: "<gold>Factions <gray>· <yellow>Leave your current voice group first."

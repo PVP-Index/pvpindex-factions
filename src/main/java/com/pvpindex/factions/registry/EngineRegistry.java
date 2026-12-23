@@ -10,7 +10,7 @@ import com.pvpindex.factions.gui.FactionsGuiManager;
  * Holds engine instances that are needed across multiple subsystems.
  *
  * <p>Engines that are only used internally (EngineProtection, EnginePlayerMove,
- * EngineChat, EnginePower) are not stored here — they are registered as
+ * EngineChat, EnginePower) are not stored here - they are registered as
  * Bukkit Listeners by {@link com.pvpindex.factions.Bootstrap} and
  * require no further reference.
  */

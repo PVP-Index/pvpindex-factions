@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   dynmap-startup:
-    name: dynmap smoke — Paper ${{ matrix.mc }}
+    name: dynmap smoke - Paper ${{ matrix.mc }}
     runs-on: ubuntu-latest
     # Allow enough time for Paper to initialise and both plugins to start.
     timeout-minutes: 15
@@ -107,7 +107,7 @@ jobs:
           java -Xmx768M -Xms256M -jar server.jar nogui > server.log 2>&1 &
           SERVER_PID=$!
 
-          echo "Server started (PID $SERVER_PID) — waiting for PvPIndex Factions + dynmap hook…"
+          echo "Server started (PID $SERVER_PID) - waiting for PvPIndex Factions + dynmap hook…"
           TIMEOUT=180
           ELAPSED=0
           RESULT=timeout

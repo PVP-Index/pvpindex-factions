@@ -67,7 +67,7 @@ class CmdFlagTest extends CommandTestBase {
     // =========================================================================
 
     @StorageTest
-    @DisplayName("flag set — not in faction")
+    @DisplayName("flag set - not in faction")
     void testSetNotInFaction() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.empty());
 
@@ -78,7 +78,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — not officer")
+    @DisplayName("flag set - not officer")
     void testSetNotOfficer() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(false);
@@ -90,7 +90,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — unknown flag")
+    @DisplayName("flag set - unknown flag")
     void testSetUnknownFlag() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -102,7 +102,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — locked flag blocked")
+    @DisplayName("flag set - locked flag blocked")
     void testSetLockedFlag() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -115,7 +115,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — sets to true with 'on'")
+    @DisplayName("flag set - sets to true with 'on'")
     void testSetFlagOn() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -127,7 +127,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — sets to false with 'off'")
+    @DisplayName("flag set - sets to false with 'off'")
     void testSetFlagOff() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -139,7 +139,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag set — no value arg toggles flag")
+    @DisplayName("flag set - no value arg toggles flag")
     void testSetFlagToggle() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -156,7 +156,7 @@ class CmdFlagTest extends CommandTestBase {
     // =========================================================================
 
     @StorageTest
-    @DisplayName("flag list — not in faction")
+    @DisplayName("flag list - not in faction")
     void testListNotInFaction() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.empty());
 
@@ -166,7 +166,7 @@ class CmdFlagTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("flag list — shows all flags")
+    @DisplayName("flag list - shows all flags")
     void testListShowsFlags() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
 

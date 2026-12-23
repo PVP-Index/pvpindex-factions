@@ -21,10 +21,10 @@ public final class TerritoryGuardFactory {
             return new NoopTerritoryGuard();
         }
         if (plugin.getServer().getPluginManager().getPlugin("WorldGuard") == null) {
-            logger.info("WorldGuard not found — territory guard disabled.");
+            logger.info("WorldGuard not found - territory guard disabled.");
             return new NoopTerritoryGuard();
         }
-        logger.info("WorldGuard detected — territory guard enabled.");
+        logger.info("WorldGuard detected - territory guard enabled.");
         return new WorldGuardTerritoryGuard(config.isWorldGuardSyncRegions());
     }
 }

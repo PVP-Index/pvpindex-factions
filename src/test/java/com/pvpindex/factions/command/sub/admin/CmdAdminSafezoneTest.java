@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminSafezone — /fa safezone")
+@DisplayName("CmdAdminSafezone - /fa safezone")
 class CmdAdminSafezoneTest extends CommandTestBase {
 
     @Mock private BoardRepository boardRepository;
@@ -51,7 +51,7 @@ class CmdAdminSafezoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("default mode — assigns current chunk as safe zone")
+    @DisplayName("default mode - assigns current chunk as safe zone")
     void testAssignSingleChunk() throws Exception {
         cmd.execute(ctx());
 
@@ -60,7 +60,7 @@ class CmdAdminSafezoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("remove mode — chunk is safezone — removed")
+    @DisplayName("remove mode - chunk is safezone - removed")
     void testRemoveSafezoneChunk() throws Exception {
         when(boardRepository.findByChunk("world", 1, 2)).thenReturn(Optional.of(boardEntry));
         when(boardEntry.getFactionId()).thenReturn(FactionModel.SAFEZONE_ID);
@@ -72,7 +72,7 @@ class CmdAdminSafezoneTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("remove mode — chunk is not a safezone — error message")
+    @DisplayName("remove mode - chunk is not a safezone - error message")
     void testRemoveNonSafezone() throws Exception {
         when(boardRepository.findByChunk("world", 1, 2)).thenReturn(Optional.empty());
 

@@ -29,7 +29,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("RoleChangeNotifier — integration")
+@DisplayName("RoleChangeNotifier - integration")
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 class RoleChangeNotifierIntegrationTest extends com.pvpindex.factions.command.CommandTestBase {
 

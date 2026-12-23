@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminClaim — /fa claim <faction>")
+@DisplayName("CmdAdminClaim - /fa claim <faction>")
 class CmdAdminClaimTest extends CommandTestBase {
 
 
@@ -63,7 +63,7 @@ class CmdAdminClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction not found — error message shown")
+    @DisplayName("faction not found - error message shown")
     void testFactionNotFound() throws Exception {
         when(factionRepository.findByName("Unknown")).thenReturn(Optional.empty());
 
@@ -76,7 +76,7 @@ class CmdAdminClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("claim single chunk — success message shown")
+    @DisplayName("claim single chunk - success message shown")
     void testClaimSingleChunk() throws Exception {
         when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
         when(boardRepository.findByChunk("world", 0, 0)).thenReturn(Optional.empty());

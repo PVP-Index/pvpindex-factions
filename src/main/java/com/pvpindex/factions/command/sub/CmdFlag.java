@@ -12,13 +12,13 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f flag [list|set]} — Faction flags parent command.
+ * {@code /f flag [list|set]} - Faction flags parent command.
  *
  * <p>No-argument invocation delegates to {@link CmdFlagList} to show the
  * current flag values. Sub-commands:
  * <ul>
- *   <li>{@code /f flag list} — show flags</li>
- *   <li>{@code /f flag set <flag> [on|off]} — toggle or set a flag</li>
+ *   <li>{@code /f flag list} - show flags</li>
+ *   <li>{@code /f flag set <flag> [on|off]} - toggle or set a flag</li>
  * </ul>
  */
 public final class CmdFlag extends FactionCommand {

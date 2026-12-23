@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminUnclaim — /fa unclaim <faction>")
+@DisplayName("CmdAdminUnclaim - /fa unclaim <faction>")
 class CmdAdminUnclaimTest extends CommandTestBase {
 
     @Mock private FactionRepository factionRepository;
@@ -59,7 +59,7 @@ class CmdAdminUnclaimTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("faction not found — error message")
+    @DisplayName("faction not found - error message")
     void testFactionNotFound() throws Exception {
         when(factionRepository.findByName("Unknown")).thenReturn(Optional.empty());
 
@@ -69,7 +69,7 @@ class CmdAdminUnclaimTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("all mode — unclaims all chunks")
+    @DisplayName("all mode - unclaims all chunks")
     void testUnclaimAll() throws Exception {
         when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
         when(boardEntry.getWorldName()).thenReturn("world");

@@ -95,7 +95,7 @@ public final class FactionTeam implements Team {
 
     @Override
     public int getMaxSize() {
-        return config.getMaxMembers();
+        return config.upgrades().members(model.getId(), config.getMaxMembers());
     }
 
     @Override

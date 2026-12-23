@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * {@code /fa flag <faction> <flag> [on|off]} — Admin override for faction flags.
+ * {@code /fa flag <faction> <flag> [on|off]} - Admin override for faction flags.
  *
  * <p>Admins may set any flag regardless of the {@code player-editable} config.
  */

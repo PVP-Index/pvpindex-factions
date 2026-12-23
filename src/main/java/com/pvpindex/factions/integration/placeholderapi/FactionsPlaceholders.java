@@ -104,15 +104,13 @@ public final class FactionsPlaceholders extends PlaceholderExpansion {
             }
             case "faction_power" -> {
                 if (pmOpt.isEmpty() || !pmOpt.get().isInFaction()) yield "0";
-                final double power = repos.players()
-                    .findByFactionId(pmOpt.get().getFactionId())
-                    .stream().mapToDouble(PlayerModel::getPower).sum();
+                final double power = repos.players().displayMetrics(pmOpt.get().getFactionId()).power();
                 yield String.valueOf((int) power);
             }
             case "faction_members" -> {
                 if (pmOpt.isEmpty() || !pmOpt.get().isInFaction()) yield "0";
                 yield String.valueOf(
-                    repos.players().findByFactionId(pmOpt.get().getFactionId()).size());
+                    repos.players().displayMetrics(pmOpt.get().getFactionId()).members());
             }
             case "faction_land" -> {
                 if (pmOpt.isEmpty() || !pmOpt.get().isInFaction()) yield "0";

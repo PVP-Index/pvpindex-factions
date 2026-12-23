@@ -25,10 +25,12 @@ nav_order: 1
 
 | Command | Permission | Description |
 |---|---|---|
-| `/f help` | — | List all available faction commands. |
+| `/f help` | - | List all available faction commands. |
 | `/f create <name>` | `factions.cmd.create` | Create a new faction. |
 | `/f disband` | `factions.cmd.disband` | Disband your faction (owner only). |
-| `/f info [name]` | — | Show information about a faction. |
+| `/f missions` | `factions.cmd.missions` | View daily and weekly faction missions. |
+| `/f upgrades [buy <type>]` | `factions.cmd.upgrades` | View or purchase faction upgrades. |
+| `/f info [name]` | - | Show information about a faction. |
 | `/f list [page]` | `factions.cmd.list` | List factions. |
 | `/f top [page] [sort]` | `factions.cmd.top` | Show top factions by power, land, or bank. |
 | `/f join [factionName]` | `factions.cmd.join` | Accept an invite and join a faction. |

@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import org.bukkit.entity.Player;
 
-/** {@code /f power buy <amount>} — Purchase personal power using money (opt-in). */
+/** {@code /f power buy <amount>} - Purchase personal power using money (opt-in). */
 public final class CmdPowerBuy extends FactionCommand {
 
     private final VaultEconomy vaultEconomy;
@@ -89,7 +89,7 @@ public final class CmdPowerBuy extends FactionCommand {
             }
 
             if (!vaultEconomy.withdraw(player, cost)) {
-                MsgUtil.send(player, "<red>Transaction failed — please try again.");
+                MsgUtil.send(player, "<red>Transaction failed - please try again.");
                 return;
             }
 

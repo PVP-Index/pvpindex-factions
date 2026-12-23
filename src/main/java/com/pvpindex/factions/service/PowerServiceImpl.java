@@ -6,6 +6,7 @@ import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
+import com.pvpindex.factions.scheduler.TaskScheduler;
 import com.pvpindex.factions.service.PowerService.Request;
 import com.pvpindex.factions.service.PowerService.Result;
 import com.pvpindex.factions.service.PowerService.Source;
@@ -26,9 +27,28 @@ public final class PowerServiceImpl implements PowerService {
     private final Repositories repos;
     private final FactionsConfig config;
 
+    private final TaskScheduler scheduler;
+
     public PowerServiceImpl(final Repositories repos, final FactionsConfig config) {
+        this(repos, config, null);
+    }
+
+    public PowerServiceImpl(final Repositories repos, final FactionsConfig config, final TaskScheduler scheduler) {
         this.repos = repos;
         this.config = config;
+        this.scheduler = scheduler;
+    }
+
+    private void forPlayer(final Player player, final Runnable action) {
+        if (scheduler == null) {
+            action.run();
+        } else {
+            scheduler.runSyncForPlayer(player, () -> {
+                if (player.isOnline()) {
+                    action.run();
+                }
+            });
+        }
     }
 
     @Override
@@ -55,12 +75,21 @@ public final class PowerServiceImpl implements PowerService {
         final double before = model.getPower();
         final double requestedDelta = request.baseDelta();
 
+        if ((config.getFactionFreezeSeconds() > 0 || config.isDtrMode())
+                && (request.source() == Source.REGEN_ONLINE || request.source() == Source.REGEN_OFFLINE)
+                && RaidRules.frozen(repos, model.getFactionId(), System.currentTimeMillis())) {
+            return new Result(false, true, before, requestedDelta, 0.0, before, "FACTION_FROZEN");
+        }
+
         if (!request.bypassFreeze() && model.isPowerFrozen() && sourceAffectedByFreeze(request.source())) {
             notifyBlockedByFreeze(model.getId(), request.source(), request.actorName());
             return new Result(false, true, before, requestedDelta, 0.0, before, "FROZEN");
         }
 
-        final double sourceAmount = sourceAmount(request.source(), request.baseDelta());
+        double sourceAmount = sourceAmount(request.source(), request.baseDelta());
+        if (request.source() == Source.REGEN_ONLINE || request.source() == Source.REGEN_OFFLINE) {
+            sourceAmount *= config.upgrades().regenerationMultiplier(model.getFactionId());
+        }
         if (!sourceEnabled(request.source())) {
             return new Result(false, false, before, requestedDelta, 0.0, before, "SOURCE_DISABLED");
         }
@@ -82,7 +111,10 @@ public final class PowerServiceImpl implements PowerService {
 
         model.setPower(after);
         repos.players().save(model);
-        repos.powerHistory().record(model.getId(), effectiveDelta, reasonCode(request), after);
+        final boolean regeneration = request.source() == Source.REGEN_ONLINE || request.source() == Source.REGEN_OFFLINE;
+        if (config.isPowerHistoryRecordRegen() || !regeneration) {
+            repos.powerHistory().record(model.getId(), effectiveDelta, reasonCode(request), after);
+        }
         notifyPowerChange(model.getId(), request, before, effectiveDelta, after);
         return new Result(true, false, before, requestedDelta, effectiveDelta, after, reasonCode(request));
     }
@@ -90,14 +122,10 @@ public final class PowerServiceImpl implements PowerService {
     @Override
     public double getFactionPower(final String factionId) throws StorageException {
         final Optional<FactionModel> faction = repos.factions().find(factionId);
-        double total = faction.map(FactionModel::getPowerBoost).orElse(0.0);
-        for (final PlayerModel pm : repos.players().findByFactionId(factionId)) {
-            if (isExcludedByInactivity(pm)) {
-                continue;
-            }
-            total += pm.getPower();
-        }
-        return total;
+        final long cutoff = config.isPowerInactiveExclusionEnabled()
+            ? System.currentTimeMillis() - config.getPowerInactiveDays() * 24L * 3600L * 1000L : 0L;
+        return faction.map(FactionModel::getPowerBoost).orElse(0.0) + config.factionPowerBonus(factionId)
+            + repos.players().liveMetrics(factionId, cutoff).activePower();
     }
 
     private boolean sourceEnabled(final Source source) {
@@ -115,8 +143,8 @@ public final class PowerServiceImpl implements PowerService {
         return switch (source) {
             case REGEN_ONLINE -> config.getPowerSourceRegenOnlineAmount();
             case REGEN_OFFLINE -> config.getPowerSourceRegenOfflineAmount();
-            case DEATH -> -Math.abs(config.getPowerSourceDeathLossAmount());
-            case KILL -> Math.abs(config.getPowerSourceKillGainAmount());
+            case DEATH -> -Math.abs(requested);
+            case KILL -> Math.abs(requested);
             case BUY -> requested;
             case ADMIN_SET, ADMIN_ADD, ADMIN_REMOVE, ADMIN_RESET -> requested;
         };
@@ -164,9 +192,9 @@ public final class PowerServiceImpl implements PowerService {
     private void notifyBlockedByFreeze(final String playerId, final Source source, final String actorName) {
         final Player player = Bukkit.getPlayer(UUID.fromString(playerId));
         if (player != null && config.isPowerNotifyActor()) {
-            MsgUtil.sendKey(player, "power.blocked-frozen",
+            forPlayer(player, () -> MsgUtil.sendKey(player, "power.blocked-frozen",
                 "<yellow>Power change blocked while frozen. Source: <white>{source}</white>.",
-                "source", source.name());
+                "source", source.name()));
         }
         if (config.isPowerNotifyStaff()) {
             final String msg = MsgUtil.replace(MsgUtil.message("power.staff-blocked-frozen",
@@ -185,6 +213,11 @@ public final class PowerServiceImpl implements PowerService {
         final double delta,
         final double after
     ) throws StorageException {
+        final Player onlinePlayer = config.isPowerNotifyActor()
+            ? Bukkit.getPlayer(UUID.fromString(playerId)) : null;
+        if (onlinePlayer == null && !config.isPowerNotifyFaction() && !config.isPowerNotifyStaff()) {
+            return;
+        }
         final String deltaText = String.format(Locale.ROOT, "%.2f", delta);
         final String beforeText = String.format(Locale.ROOT, "%.2f", before);
         final String afterText = String.format(Locale.ROOT, "%.2f", after);
@@ -196,11 +229,10 @@ public final class PowerServiceImpl implements PowerService {
         final String world = request.world() == null ? "unknown" : request.world();
 
         if (config.isPowerNotifyActor()) {
-            final Player targetPlayer = Bukkit.getPlayer(UUID.fromString(playerId));
-            if (targetPlayer != null) {
-                MsgUtil.sendKey(targetPlayer, "power.change-actor",
+            if (onlinePlayer != null) {
+                forPlayer(onlinePlayer, () -> MsgUtil.sendKey(onlinePlayer, "power.change-actor",
                     "<gray>Power <white>{before}</white> -> <white>{after}</white> (<yellow>{delta}</yellow>)",
-                    "before", beforeText, "after", afterText, "delta", deltaText);
+                    "before", beforeText, "after", afterText, "delta", deltaText));
             }
         }
 
@@ -214,7 +246,7 @@ public final class PowerServiceImpl implements PowerService {
                 for (final PlayerModel member : members) {
                     final Player online = Bukkit.getPlayer(UUID.fromString(member.getId()));
                     if (online != null) {
-                        MsgUtil.send(online, msg);
+                        forPlayer(online, () -> MsgUtil.send(online, msg));
                     }
                 }
             }
@@ -239,11 +271,15 @@ public final class PowerServiceImpl implements PowerService {
     private void broadcastStaff(final String msg) {
         for (final Player online : Bukkit.getOnlinePlayers()) {
             if (online.hasPermission("factions.admin")) {
-                MsgUtil.send(online, msg);
+                forPlayer(online, () -> MsgUtil.send(online, msg));
             }
         }
         final CommandSender console = Bukkit.getConsoleSender();
-        MsgUtil.send(console, MsgUtil.stripTags(msg));
+        if (scheduler == null) {
+            MsgUtil.send(console, MsgUtil.stripTags(msg));
+        } else {
+            scheduler.runSync(() -> MsgUtil.send(console, MsgUtil.stripTags(msg)));
+        }
     }
 
     public static ZoneContext zoneFromClaim(final Optional<BoardEntry> claim, final String factionId) {

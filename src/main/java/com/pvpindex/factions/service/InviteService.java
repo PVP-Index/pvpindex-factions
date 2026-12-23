@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Internal invite service interface — no TeamsAPI dependency.
+ * Internal invite service interface - no TeamsAPI dependency.
  */
 public interface InviteService {
 

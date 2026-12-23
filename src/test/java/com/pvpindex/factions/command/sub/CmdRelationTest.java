@@ -101,7 +101,7 @@ class CmdRelationTest extends CommandTestBase {
     @StorageTest
     @SuppressWarnings("unchecked")
     void enemyAnnouncementBroadcastsChatWhenNoEzCountdown() {
-        // cmd uses no EzCountdownNotifier (single-arg constructor) — must fall back to chat
+        // cmd uses no EzCountdownNotifier (single-arg constructor) - must fall back to chat
         final Player onlinePlayer = mock(Player.class);
         when(org.bukkit.Bukkit.getServer().getOnlinePlayers())
             .thenReturn((Collection) List.of(onlinePlayer));

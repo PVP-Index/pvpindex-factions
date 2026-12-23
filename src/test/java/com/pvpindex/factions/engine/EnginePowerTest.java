@@ -16,9 +16,13 @@ import static org.mockito.Mockito.when;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
+import com.pvpindex.factions.data.DirtyFactions;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
+import com.pvpindex.factions.data.model.RaidState;
 import com.pvpindex.factions.data.repository.BoardRepository;
+import com.pvpindex.factions.data.repository.AuditLogRepository;
+import com.pvpindex.factions.data.repository.RaidStateRepository;
 import com.pvpindex.factions.data.repository.FactionRepository;
 import com.pvpindex.factions.data.repository.PlayerRepository;
 import com.pvpindex.factions.scheduler.CancelableTask;
@@ -72,6 +76,8 @@ class EnginePowerTest {
     @Mock private PlayerRepository players;
     @Mock private FactionRepository factions;
     @Mock private BoardRepository board;
+    @Mock private AuditLogRepository auditLogs;
+    @Mock(mockMaker = org.mockito.MockMakers.INLINE) private RaidStateRepository raidStates;
     @Mock private TaskScheduler scheduler;
     @Mock private PowerService powerService;
     @Mock private CancelableTask timer;
@@ -92,11 +98,14 @@ class EnginePowerTest {
 
     @BeforeEach
     void setUp() throws StorageException {
+        com.pvpindex.factions.UpgradeTestSupport.disable(config);
         bukkit = mockStatic(Bukkit.class, inline());
 
         when(repos.players()).thenReturn(players);
         when(repos.factions()).thenReturn(factions);
         when(repos.board()).thenReturn(board);
+        when(repos.auditLogs()).thenReturn(auditLogs);
+        when(repos.raidStates()).thenReturn(raidStates);
         when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
         // Run scheduled work inline.
@@ -109,13 +118,22 @@ class EnginePowerTest {
             return null;
         }).when(scheduler).runSync(any(Runnable.class));
 
+        doAnswer(inv -> {
+            inv.<Runnable>getArgument(1).run();
+            return null;
+        }).when(scheduler).runSyncForPlayer(any(Player.class), any(Runnable.class));
         when(config.getPowerGracePeriodSeconds()).thenReturn(0L);
         when(config.getPowerLossOnDeath()).thenReturn(4.0);
+        when(config.getPowerSourceDeathLossAmount()).thenReturn(4.0);
         when(config.getMaxPower()).thenReturn(10.0);
+        when(config.isPowerSourceRegenOfflineEnabled()).thenReturn(true);
+        when(config.isPowerSourceRegenOnlineEnabled()).thenReturn(true);
         when(config.isSafeZoneEnabled()).thenReturn(true);
         when(config.getPowerTickIntervalSeconds()).thenReturn(30);
 
         when(dead.getUniqueId()).thenReturn(deadUuid);
+        when(dead.isOnline()).thenReturn(true);
+        when(killer.isOnline()).thenReturn(true);
         when(dead.getWorld()).thenReturn(world);
         when(dead.getLocation()).thenReturn(deathLocation);
         when(deathLocation.getChunk()).thenReturn(deathChunk);
@@ -341,6 +359,7 @@ class EnginePowerTest {
         when(dead.getKiller()).thenReturn(killer);
         when(config.isPowerGainOnKillEnabled()).thenReturn(true);
         when(config.getPowerGainOnKill()).thenReturn(2.0);
+        when(config.getPowerSourceKillGainAmount()).thenReturn(2.0);
         when(powerService.apply(argThatSource(Source.KILL)))
             .thenReturn(new Result(true, false, 8.0, 2.0, 2.0, 10.0, "KILL"));
     }
@@ -433,8 +452,11 @@ class EnginePowerTest {
     @DisplayName("tick regenerates online players below max with REGEN_ONLINE")
     void tickRegenOnline() throws StorageException {
         deadModel.setPower(5.0);
-        when(players.findAll()).thenReturn(List.of(deadModel));
-        bukkit.when(() -> Bukkit.getPlayer(deadUuid)).thenReturn(dead);
+        when(players.findBelowPowerPage(10.0, null, 500)).thenReturn(List.of(deadModel));
+        final org.bukkit.event.player.PlayerJoinEvent join = org.mockito.Mockito.mock(
+            org.bukkit.event.player.PlayerJoinEvent.class, inline());
+        when(join.getPlayer()).thenReturn(dead);
+        engine.onJoin(join);
 
         engine.run();
 
@@ -446,7 +468,7 @@ class EnginePowerTest {
     @DisplayName("tick regenerates offline players below max with REGEN_OFFLINE")
     void tickRegenOffline() throws StorageException {
         deadModel.setPower(5.0);
-        when(players.findAll()).thenReturn(List.of(deadModel));
+        when(players.findBelowPowerPage(10.0, null, 500)).thenReturn(List.of(deadModel));
 
         engine.run();
 
@@ -457,7 +479,7 @@ class EnginePowerTest {
     @DisplayName("players already at max power are skipped")
     void tickSkipsFull() throws StorageException {
         deadModel.setPower(10.0);
-        when(players.findAll()).thenReturn(List.of(deadModel));
+        when(players.findBelowPowerPage(10.0, null, 500)).thenReturn(List.of(deadModel));
 
         engine.run();
 
@@ -467,7 +489,7 @@ class EnginePowerTest {
     @Test
     @DisplayName("a storage failure during the tick is logged and not rethrown")
     void tickStorageFailure() throws StorageException {
-        when(players.findAll()).thenThrow(new StorageException("boom"));
+        when(players.findBelowPowerPage(10.0, null, 500)).thenThrow(new StorageException("boom"));
 
         engine.run();
 
@@ -483,11 +505,12 @@ class EnginePowerTest {
         faction.setName("Gyvex");
         when(players.findAll()).thenReturn(List.of());
         when(factions.findAll()).thenReturn(List.of(faction));
-        when(players.findByFactionId(FACTION_ID)).thenReturn(List.of());
+        when(players.findIdsByFactionId(FACTION_ID)).thenReturn(List.of());
         when(config.isRaidableBroadcastEnabled()).thenReturn(true);
         when(config.getLandPerPower()).thenReturn(1.0);
         when(config.getMaxLand()).thenReturn(100);
-        when(powerService.getFactionPower(FACTION_ID)).thenReturn(power);
+        when(players.factionMetrics(0)).thenReturn(java.util.Map.of(FACTION_ID,
+            new PlayerRepository.FactionMetrics(1, power, power)));
         when(board.countByFactionId(FACTION_ID)).thenReturn(land);
         return faction;
     }
@@ -538,14 +561,67 @@ class EnginePowerTest {
     }
 
     @Test
-    @DisplayName("raidable checks are skipped entirely when the broadcast feature is off")
+    @DisplayName("raidable state is updated even when broadcasts are disabled")
     void raidableDisabled() throws StorageException {
         final FactionModel faction = raidableSetup(10, 5.0);
         when(config.isRaidableBroadcastEnabled()).thenReturn(false);
 
         engine.run();
 
+        verify(factions).save(faction);
+        verify(auditLogs).save(any());
+    }
+
+    @Test
+    @DisplayName("a resolved raid starts the configured recovery period")
+    void resolvedRaidStartsRecovery() throws StorageException {
+        final FactionModel faction = raidableSetup(5, 10.0);
+        faction.setRaidable(true);
+        when(config.getRaidRecoverySeconds()).thenReturn(60);
+        when(repos.dirtyFactions()).thenReturn(new DirtyFactions());
+
+        engine.run();
+
+        assertTrue(!faction.isRaidable());
+        final ArgumentCaptor<RaidState> state = ArgumentCaptor.forClass(RaidState.class);
+        verify(raidStates).save(state.capture());
+        assertTrue(state.getValue().getRecoveryUntil() > System.currentTimeMillis());
+        verify(auditLogs).save(any());
+    }
+
+    @Test
+    @DisplayName("a persisted recovery protects an underpowered faction after restart")
+    void recoverySurvivesRestart() throws StorageException {
+        final FactionModel faction = raidableSetup(10, 5.0);
+        final RaidState state = new RaidState(FACTION_ID);
+        state.setRecoveryUntil(System.currentTimeMillis() + 60_000);
+        when(config.getRaidRecoverySeconds()).thenReturn(60);
+        when(raidStates.allStates()).thenReturn(List.of(state));
+        when(repos.dirtyFactions()).thenReturn(new DirtyFactions());
+
+        engine.run();
+
+        assertTrue(!faction.isRaidable());
         verify(factions, never()).save(faction);
+    }
+
+    @Test
+    @DisplayName("expired recovery ends and an underpowered faction can be raided again")
+    void recoveryExpires() throws StorageException {
+        final FactionModel faction = raidableSetup(10, 5.0);
+        final RaidState state = new RaidState(FACTION_ID);
+        state.setRecoveryUntil(System.currentTimeMillis() - 1);
+        when(config.getRaidRecoverySeconds()).thenReturn(60);
+        when(raidStates.allStates()).thenReturn(List.of(state));
+        when(raidStates.state(FACTION_ID)).thenReturn(Optional.of(state));
+        when(repos.dirtyFactions()).thenReturn(new DirtyFactions());
+
+        engine.run();
+
+        assertTrue(faction.isRaidable());
+        assertEquals(0, state.getRecoveryUntil());
+        verify(factions).save(faction);
+        verify(auditLogs, org.mockito.Mockito.times(2)).save(any());
     }
 
     // -------------------------------------------------------------------------

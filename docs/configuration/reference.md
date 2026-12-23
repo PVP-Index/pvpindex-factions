@@ -180,7 +180,7 @@ Each built-in flag has two keys: `default` (boolean) and `player-editable` (bool
 
 | Key | Description | Example |
 |---|---|---|
-| `factions.merge.enabled` | Enable the `/f merge send` and `/f merge accept` commands. Off by default — turn on to allow factions to absorb one another. | `enabled: false` |
+| `factions.merge.enabled` | Enable the `/f merge send` and `/f merge accept` commands. Off by default - turn on to allow factions to absorb one another. | `enabled: false` |
 
 ### `placeholders.*`
 

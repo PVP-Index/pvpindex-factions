@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarpPassword — /f warp password <name> [password | clear]")
+@DisplayName("CmdWarpPassword - /f warp password <name> [password | clear]")
 class CmdWarpPasswordTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -51,7 +51,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("set password — success")
+    @DisplayName("set password - success")
     void testSetPassword() {
         cmd.execute(ctx("spawn", "secret123"));
 
@@ -60,7 +60,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("clear password — success")
+    @DisplayName("clear password - success")
     void testClearPassword() {
         cmd.execute(ctx("spawn", "clear"));
 
@@ -69,7 +69,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("show status — warp has password")
+    @DisplayName("show status - warp has password")
     void testShowStatusWithPassword() {
         when(warp.hasPassword()).thenReturn(true);
 
@@ -80,7 +80,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("show status — warp has no password")
+    @DisplayName("show status - warp has no password")
     void testShowStatusNoPassword() {
         when(warp.hasPassword()).thenReturn(false);
 
@@ -91,7 +91,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("warp not found — rejected")
+    @DisplayName("warp not found - rejected")
     void testWarpNotFound() {
         when(warpService.getWarp(factionId, "nowhere")).thenReturn(Optional.empty());
 
@@ -102,7 +102,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(false);
 
@@ -112,7 +112,7 @@ class CmdWarpPasswordTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 

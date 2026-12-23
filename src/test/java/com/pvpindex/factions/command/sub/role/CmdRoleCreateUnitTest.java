@@ -17,7 +17,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdRoleCreate — unit")
+@DisplayName("CmdRoleCreate - unit")
 class CmdRoleCreateUnitTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -32,7 +32,7 @@ class CmdRoleCreateUnitTest extends CommandTestBase {
     }
 
     @org.junit.jupiter.api.Test
-    @DisplayName("create disabled — shows disabled message")
+    @DisplayName("create disabled - shows disabled message")
     void createDisabledShowsMessage() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(true);
         when(factionService.isCustomRolesEnabled()).thenReturn(false);

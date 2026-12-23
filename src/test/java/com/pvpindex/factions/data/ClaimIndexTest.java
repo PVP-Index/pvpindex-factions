@@ -56,6 +56,30 @@ class ClaimIndexTest {
     }
 
     @Test
+    void factionRemovalPreservesReassignedChunks() {
+        final ClaimIndex index = new ClaimIndex();
+        index.replaceAll(Map.of("world:0:0", A, "world:1:0", A, "world:2:0", B));
+        index.put("world:0:0", B);
+        index.remove("world:1:0");
+        index.put("world:3:0", A);
+        index.removeFaction(A);
+        assertEquals(Map.of("world:0:0", B, "world:2:0", B), index.snapshot());
+        assertEquals(2, index.count(B));
+        assertEquals(0, index.count(A));
+        index.removeFaction(B);
+        assertEquals(0, index.size());
+    }
+
+    @Test
+    void repeatedOwnerDoesNotChangeCount() {
+        final ClaimIndex index = new ClaimIndex();
+        index.put("world:0:0", A);
+        index.put("world:0:0", A);
+        assertEquals(1, index.count(A));
+        assertEquals(Optional.of(A), index.factionAt("world:0:0"));
+    }
+
+    @Test
     @DisplayName("claim, overclaim and unclaim write through")
     void claimOverclaimUnclaim() throws Exception {
         board.claimChunk("world", 0, 0, A);

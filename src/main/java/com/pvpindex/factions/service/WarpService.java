@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.bukkit.Location;
 
 /**
- * Internal warp service interface — no TeamsAPI dependency.
+ * Internal warp service interface - no TeamsAPI dependency.
  */
 public interface WarpService {
 

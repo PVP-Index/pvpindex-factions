@@ -11,10 +11,10 @@ public enum Relation {
     /** The player/faction is a full member of the faction. */
     MEMBER,
 
-    /** The two factions are formal allies — mutual benefits. */
+    /** The two factions are formal allies - mutual benefits. */
     ALLY,
 
-    /** The two factions have agreed to a temporary truce — no hostility. */
+    /** The two factions have agreed to a temporary truce - no hostility. */
     TRUCE,
 
     /** No formal relation; neither friendly nor hostile. */

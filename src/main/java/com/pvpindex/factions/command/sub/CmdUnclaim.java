@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.bukkit.entity.Player;
 
-/** {@code /f unclaim} — Unclaim the chunk you are standing in. */
+/** {@code /f unclaim} - Unclaim the chunk you are standing in. */
 public final class CmdUnclaim extends FactionCommand {
 
     private final EngineChunkChange engineChunkChange;
@@ -85,7 +85,7 @@ public final class CmdUnclaim extends FactionCommand {
             int removed = 0;
             for (final BoardEntry claim : claims) {
                 final org.bukkit.Chunk chunk = player.getWorld().getChunkAt(claim.getChunkX(), claim.getChunkZ());
-                if (engineChunkChange.unclaim(player, chunk)) {
+                if (engineChunkChange.unclaim(player, chunk, true)) {
                     removed++;
                 }
             }
@@ -102,7 +102,7 @@ public final class CmdUnclaim extends FactionCommand {
         };
         int success = 0;
         for (final org.bukkit.Chunk chunk : chunks) {
-            if (engineChunkChange.unclaim(player, chunk)) {
+            if (engineChunkChange.unclaim(player, chunk, true)) {
                 success++;
             }
         }

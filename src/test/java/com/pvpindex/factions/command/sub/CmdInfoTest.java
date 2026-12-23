@@ -90,7 +90,8 @@ class CmdInfoTest extends CommandTestBase {
         verify(player).sendMessage(argThat(componentContains("Members")));
         verify(player).sendMessage(argThat(componentContains("Leader")));
         verify(player).sendMessage(argThat(componentContains("Power")));
-        verify(player).sendMessage(argThat(componentContains("Land")));
+        verify(player).sendMessage(argThat(componentContains("Land:")));
+        verify(player).sendMessage(argThat(componentContains("Land capacity")));
         verify(player).sendMessage(argThat(componentContains("Bank")));
         verify(player).sendMessage(argThat(componentContains("Home")));
         verify(player).sendMessage(argThat(componentContains("Allies")));

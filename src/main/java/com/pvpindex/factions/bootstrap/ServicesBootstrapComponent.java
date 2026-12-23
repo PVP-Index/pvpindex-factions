@@ -34,6 +34,43 @@ public final class ServicesBootstrapComponent extends AbstractBootstrapComponent
     public boolean start(final BootstrapContext context) {
         final Repositories repos = context.infra().getRepositories();
         final FactionsConfig cfg = context.infra().getConfig();
+        try {
+            if (cfg.upgrades().enabled()) {
+                for (final var entry : repos.upgrades().findAll()) {
+                    cfg.upgrades().update(entry);
+                }
+            }
+        } catch (com.github.ezframework.jaloquent.exception.StorageException e) {
+            logger(context).log(java.util.logging.Level.SEVERE, "Could not load faction upgrades", e);
+            return false;
+        }
+        final var competitionConfig = com.pvpindex.factions.competition.CompetitionConfig.load(context.plugin());
+        if (competitionConfig.enabled()) {
+            final var competition = new com.pvpindex.factions.competition.CompetitionService(
+                competitionConfig, repos, logger(context), cfg.isBankEnabled());
+            try {
+                competition.load(System.currentTimeMillis());
+            } catch (com.github.ezframework.jaloquent.exception.StorageException e) {
+                logger(context).log(java.util.logging.Level.SEVERE, "Could not load competition state", e);
+                return false;
+            }
+            context.services().setCompetition(competition);
+        }
+        final var catalog = context.infra().getMissionCatalog();
+        if (catalog != null) {
+            final var missions = new com.pvpindex.factions.mission.MissionService(catalog, repos,
+                cfg.isBankEnabled(), logger(context));
+            final var bridge = new com.pvpindex.factions.integration.rewards.MissionRewardBridge(
+                context.plugin(), context.infra().getTaskScheduler());
+            missions.setRewardListener(bridge::completed);
+            try {
+                missions.load(java.time.Instant.now());
+            } catch (com.github.ezframework.jaloquent.exception.StorageException e) {
+                logger(context).log(java.util.logging.Level.SEVERE, "Could not load faction missions", e);
+                return false;
+            }
+            context.services().setMissionService(missions);
+        }
         final NotificationsConfig notifCfg = context.infra().getNotificationsConfig();
 
         final FactionServiceImpl factionImpl =
@@ -49,7 +86,7 @@ public final class ServicesBootstrapComponent extends AbstractBootstrapComponent
         context.services().setInviteService(inviteImpl);
         context.services().setWarpService(warpImpl);
         context.services().setTeamChestService(teamChestImpl);
-        context.services().setPowerService(new PowerServiceImpl(repos, cfg));
+        context.services().setPowerService(new PowerServiceImpl(repos, cfg, context.infra().getTaskScheduler()));
 
         final FlagServiceImpl flagImpl =
             new FlagServiceImpl(repos, cfg, logger(context));
@@ -62,7 +99,7 @@ public final class ServicesBootstrapComponent extends AbstractBootstrapComponent
         context.services().setMergeService(new MergeServiceImpl(factionImpl, repos, logger(context)));
 
         if (!isTeamsApiAvailable(context)) {
-            logger(context).info("TeamsAPI not found — running standalone.");
+            logger(context).info("TeamsAPI not found - running standalone.");
             context.setTeamsApiEnabled(false);
             return true;
         }
@@ -77,7 +114,7 @@ public final class ServicesBootstrapComponent extends AbstractBootstrapComponent
                 context.setTeamsApiEnabled(true);
                 logger(context).info("TeamsAPI integration enabled.");
             } else {
-                logger(context).warning("TeamsAPI provider registration failed — running standalone.");
+                logger(context).warning("TeamsAPI provider registration failed - running standalone.");
                 context.setTeamsApiEnabled(false);
             }
         } catch (ReflectiveOperationException | LinkageError e) {

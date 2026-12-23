@@ -1,0 +1,145 @@
+# Optional external rewards for completed faction missions. Disabled by default.
+# Rewards go to the highest contributing online player at the time of payout.
+# Empty missions lists match all mission IDs. Commands run as console without a slash.
+# Check command syntax against your installed plugin version before enabling.
+mission-rewards:
+  PlayerPoints:
+    enabled: false
+    plugin: PlayerPoints
+    command: "points give {player} {amount}"
+    value: "default"
+    amount: 1
+    missions: []
+  mcMMO:
+    enabled: false
+    plugin: mcMMO
+    command: "addlevels {player} {value} {amount} -s"
+    value: "mining"
+    amount: 1
+    missions: []
+  CrazyCrates:
+    enabled: false
+    plugin: CrazyCrates
+    command: "crazycrates give virtual {value} {amount} {player}"
+    value: "faction"
+    amount: 1
+    missions: []
+  ExcellentCrates:
+    enabled: false
+    plugin: ExcellentCrates
+    command: "cratekey give {player} {value} {amount}"
+    value: "faction"
+    amount: 1
+    missions: []
+  EcoSkills:
+    enabled: false
+    plugin: EcoSkills
+    command: "ecoskills give {player} {value} {amount} true"
+    value: "mining"
+    amount: 1
+    missions: []
+  LuckPerms:
+    enabled: false
+    plugin: LuckPerms
+    command: "lp user {player} permission set {value} true"
+    value: "factions.reward.mission"
+    amount: 1
+    missions: []
+  Quests:
+    enabled: false
+    plugin: Quests
+    command: "quests admin moddata start {player} {value}"
+    value: "faction_reward"
+    amount: 1
+    missions: []
+  Jobs:
+    enabled: false
+    plugin: Jobs
+    command: "jobs grantxp {player} {value} {amount}"
+    value: "Miner"
+    amount: 1
+    missions: []
+  AuraSkills:
+    enabled: false
+    plugin: AuraSkills
+    command: "sk xp add {player} {value} {amount}"
+    value: "mining"
+    amount: 1
+    missions: []
+  CoinsEngine:
+    enabled: false
+    plugin: CoinsEngine
+    command: "{value} give {player} {amount}"
+    value: "tokens"
+    amount: 1
+    missions: []
+  Oraxen:
+    enabled: false
+    plugin: Oraxen
+    command: "oraxen give {player} {value} {amount}"
+    value: "faction_blade"
+    amount: 1
+    missions: []
+  Nexo:
+    enabled: false
+    plugin: Nexo
+    command: "nexo give {value} {amount} {player}"
+    value: "faction_blade"
+    amount: 1
+    missions: []
+  MythicMobs:
+    enabled: false
+    plugin: MythicMobs
+    command: "mm items give {player} {value} {amount}"
+    value: "FactionBlade"
+    amount: 1
+    missions: []
+  EcoItems:
+    enabled: false
+    plugin: EcoItems
+    command: "ecoitems give {player} {value} {amount}"
+    value: "faction_blade"
+    amount: 1
+    missions: []
+  EcoArmor:
+    enabled: false
+    plugin: EcoArmor
+    command: "ecoarmor give {player} {value}"
+    value: "set:faction"
+    amount: 1
+    missions: []
+  EcoEnchants:
+    enabled: false
+    plugin: EcoEnchants
+    command: "ecoenchants givebook {player} {value} {amount}"
+    value: "sharpness:1"
+    amount: 1
+    missions: []
+  EcoPets:
+    enabled: false
+    plugin: EcoPets
+    command: "ecopets givexp {player} {value} {amount}"
+    value: "faction_pet"
+    amount: 1
+    missions: []
+  AdvancedEnchantments:
+    enabled: false
+    plugin: AdvancedEnchantments
+    command: "aegive {player} {value} {amount}"
+    value: "BOOK"
+    amount: 1
+    missions: []
+  AdvancedCrates:
+    enabled: false
+    plugin: AdvancedCrates
+    command: "advancedcrates:crates give key {player} {value} {amount}"
+    value: "faction"
+    amount: 1
+    missions: []
+  ExecutableItems:
+    enabled: false
+    plugin: ExecutableItems
+    command: "ei give {player} {value} {amount}"
+    value: "faction_blade"
+    amount: 1
+    missions: []

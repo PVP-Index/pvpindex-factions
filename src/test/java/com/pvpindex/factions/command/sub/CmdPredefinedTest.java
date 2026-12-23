@@ -23,7 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("CmdPredefined — /f predefined")
+@DisplayName("CmdPredefined - /f predefined")
 class CmdPredefinedTest extends CommandTestBase {
 
 

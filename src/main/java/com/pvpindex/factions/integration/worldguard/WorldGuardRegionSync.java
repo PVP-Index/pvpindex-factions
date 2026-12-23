@@ -2,6 +2,8 @@ package com.pvpindex.factions.integration.worldguard;
 
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.data.Repositories;
+import com.pvpindex.factions.integration.ClaimScan;
+import com.pvpindex.factions.scheduler.TaskScheduler;
 import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
@@ -34,7 +36,7 @@ import org.bukkit.plugin.Plugin;
  * Keeps WorldGuard {@code ProtectedCuboidRegion}s in sync with PvPIndex faction claims,
  * so that WG handles build protection natively without per-event database queries.
  *
- * <p>Region naming: {@code f_<world>_<chunkX>_<chunkZ>} — see
+ * <p>Region naming: {@code f_<world>_<chunkX>_<chunkZ>} - see
  * {@link WorldGuardTerritoryGuard#regionName(String, int, int)}.
  *
  * <p>Registration and startup sync are performed by {@code EnginesBootstrapComponent}
@@ -45,14 +47,33 @@ public final class WorldGuardRegionSync implements Listener {
     private final Repositories repos;
     private final Plugin plugin;
     private final Logger logger;
+    private record SaveTarget(RegionManager manager, String worldName) {
+    }
+    private final CoalescingSaveQueue<SaveTarget> saves;
+    private final java.util.concurrent.atomic.AtomicLong membershipVersion = new java.util.concurrent.atomic.AtomicLong();
 
     public WorldGuardRegionSync(
             final Repositories repos,
             final Plugin plugin,
+            final TaskScheduler scheduler,
             final Logger logger) {
         this.repos = repos;
         this.plugin = plugin;
         this.logger = logger;
+        this.saves = new CoalescingSaveQueue<>(scheduler::runAsync, target -> {
+            try {
+                target.manager().save();
+                return true;
+            } catch (Exception e) {
+                logger.log(Level.WARNING, "WG sync: save failed for world " + target.worldName(), e);
+                return false;
+            }
+        });
+    }
+
+    /** Flush pending region saves during plugin shutdown. */
+    public void stop() {
+        saves.close();
     }
 
     public void register() {
@@ -63,6 +84,70 @@ public final class WorldGuardRegionSync implements Listener {
     // Startup sync
     // -------------------------------------------------------------------------
 
+    /** Apply startup regions in bounded batches while continuing to process live events. */
+    private record RegionPage(List<BoardEntry> claims, java.util.Map<String, List<UUID>> members, long version) {
+    }
+
+    public void syncBatched(final TaskScheduler scheduler) {
+        new ClaimScan<>(plugin, scheduler, repos, logger, claims -> {
+            final long version = membershipVersion.get();
+            final var members = new java.util.HashMap<String, List<UUID>>();
+            for (final BoardEntry claim : claims) {
+                final String factionId = claim.getFactionId();
+                if (!members.containsKey(factionId) && repos.factions().find(factionId).isPresent()) {
+                    members.put(factionId, memberUuidsForFaction(factionId));
+                }
+            }
+            return new RegionPage(claims, members, version);
+        }, page -> {
+            final var members = new java.util.HashMap<>(page.members());
+            if (page.version() != membershipVersion.get()) {
+                members.clear();
+            }
+            for (final BoardEntry claim : page.claims()) {
+                if (repos.board().index().factionAt(claim.getId()).filter(claim.getFactionId()::equals).isEmpty()) {
+                    continue;
+                }
+                final World world = Bukkit.getWorld(claim.getWorldName());
+                if (world == null) {
+                    continue;
+                }
+                final RegionManager manager = getRegionManager(world);
+                if (manager == null) {
+                    continue;
+                }
+                try {
+                    List<UUID> uuids = members.get(claim.getFactionId());
+                    if (uuids == null && page.version() != membershipVersion.get()
+                            && repos.factions().find(claim.getFactionId()).isPresent()) {
+                        uuids = memberUuidsForFaction(claim.getFactionId());
+                        members.put(claim.getFactionId(), uuids);
+                    }
+                    if (uuids != null) {
+                        addOrUpdateRegion(manager, world, claim.getWorldName(),
+                            claim.getChunkX(), claim.getChunkZ(), uuids);
+                    }
+                } catch (StorageException e) {
+                    logger.log(Level.WARNING, "WorldGuard member lookup failed", e);
+                }
+            }
+        }, () -> {
+            for (final World world : Bukkit.getWorlds()) {
+                final RegionManager manager = getRegionManager(world);
+                if (manager != null) {
+                    final String name = world.getName();
+                    scheduler.runAsync(() -> {
+                        try {
+                            manager.save();
+                        } catch (Exception e) {
+                            logger.log(Level.WARNING, "WorldGuard save failed for " + name, e);
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
     /**
      * Creates or updates WG regions for every currently-claimed chunk.
      * Saves each world's region manager once after processing all claims in that world.
@@ -72,14 +157,21 @@ public final class WorldGuardRegionSync implements Listener {
         int created = 0;
         int failed = 0;
         try {
-            final List<FactionModel> factions = repos.factions().findAll();
-            for (final FactionModel faction : factions) {
-                final List<BoardEntry> claims = repos.board().findByFactionId(faction.getId());
-                if (claims.isEmpty()) {
-                    continue;
-                }
-                final List<UUID> memberUuids = memberUuidsForFaction(faction.getId());
+            final var factionIds = new java.util.HashSet<String>();
+            repos.factions().findAll().forEach(faction -> factionIds.add(faction.getId()));
+            final var members = new java.util.HashMap<String, List<UUID>>();
+            String afterId = null;
+            while (true) {
+                final List<BoardEntry> claims = repos.board().findPageAfter(afterId, 500);
                 for (final BoardEntry claim : claims) {
+                    if (!factionIds.contains(claim.getFactionId())) {
+                        continue;
+                    }
+                    List<UUID> memberUuids = members.get(claim.getFactionId());
+                    if (memberUuids == null) {
+                        memberUuids = memberUuidsForFaction(claim.getFactionId());
+                        members.put(claim.getFactionId(), memberUuids);
+                    }
                     final World world = Bukkit.getWorld(claim.getWorldName());
                     if (world == null) {
                         continue;
@@ -92,6 +184,10 @@ public final class WorldGuardRegionSync implements Listener {
                         claim.getChunkX(), claim.getChunkZ(), memberUuids);
                     created++;
                 }
+                if (claims.size() < 500) {
+                    break;
+                }
+                afterId = claims.get(claims.size() - 1).getId();
             }
             // Save each affected world's region manager once
             saveAllWorlds();
@@ -153,11 +249,13 @@ public final class WorldGuardRegionSync implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFactionJoin(final FactionJoinEvent event) {
+        membershipVersion.incrementAndGet();
         updateMemberInFactionRegions(event.getFaction().getId(), event.getPlayerUUID(), true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onFactionLeave(final FactionLeaveEvent event) {
+        membershipVersion.incrementAndGet();
         updateMemberInFactionRegions(event.getFaction().getId(), event.getPlayerUUID(), false);
     }
 
@@ -273,7 +371,7 @@ public final class WorldGuardRegionSync implements Listener {
     private List<UUID> memberUuidsForFaction(final String factionId) throws StorageException {
         if (FactionModel.SAFEZONE_ID.equals(factionId)
                 || FactionModel.WARZONE_ID.equals(factionId)) {
-            return List.of(); // no members — everyone denied from building
+            return List.of(); // no members - everyone denied from building
         }
         return repos.players().findByFactionId(factionId).stream()
             .map(PlayerModel::getId)
@@ -303,14 +401,7 @@ public final class WorldGuardRegionSync implements Listener {
     }
 
     private void saveAsync(final RegionManager rm, final String worldName) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                rm.save();
-            } catch (Exception e) {
-                logger.log(Level.WARNING,
-                    "WG sync: async save failed for world " + worldName, e);
-            }
-        });
+        saves.request(new SaveTarget(rm, worldName));
     }
 
     private RegionManager getRegionManager(final World world) {

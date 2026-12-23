@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdRename — /f rename <name>")
+@DisplayName("CmdRename - /f rename <name>")
 class CmdRenameTest extends CommandTestBase {
 
 
@@ -42,7 +42,7 @@ class CmdRenameTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — faction renamed")
+    @DisplayName("success - faction renamed")
     void testRenameSuccess() {
         when(factionService.isOwner(uuid)).thenReturn(true);
         when(factionService.renameFaction(uuid, "NewName")).thenReturn(true);
@@ -56,7 +56,7 @@ class CmdRenameTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not owner — rejected")
+    @DisplayName("not owner - rejected")
     void testNotOwner() {
         when(factionService.isOwner(uuid)).thenReturn(false);
 
@@ -70,7 +70,7 @@ class CmdRenameTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name too short — rejected")
+    @DisplayName("name too short - rejected")
     void testNameTooShort() {
         when(factionService.isOwner(uuid)).thenReturn(true);
 
@@ -84,7 +84,7 @@ class CmdRenameTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name too long — rejected")
+    @DisplayName("name too long - rejected")
     void testNameTooLong() {
         when(factionService.isOwner(uuid)).thenReturn(true);
 
@@ -98,7 +98,7 @@ class CmdRenameTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name already taken — error message sent")
+    @DisplayName("name already taken - error message sent")
     void testNameAlreadyTaken() {
         when(factionService.isOwner(uuid)).thenReturn(true);
         when(factionService.renameFaction(uuid, "TakenName")).thenReturn(false);

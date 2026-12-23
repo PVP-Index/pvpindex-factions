@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import org.bukkit.entity.Player;
 
-/** {@code /f bank withdraw <amount>} — Withdraw money from the faction bank. */
+/** {@code /f bank withdraw <amount>} - Withdraw money from the faction bank. */
 public final class CmdBankWithdraw extends FactionCommand {
 
     private final FactionService factionService;

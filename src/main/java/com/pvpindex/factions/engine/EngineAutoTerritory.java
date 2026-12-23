@@ -49,13 +49,21 @@ public final class EngineAutoTerritory implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(final PlayerMoveEvent event) {
-        if (event.getTo() == null || event.getFrom().getChunk().equals(event.getTo().getChunk())) {
+        if (event.getTo() == null) {
             return;
         }
         final Player player = event.getPlayer();
+        final AutoTerritoryMode mode = modeCache.getMode(player.getUniqueId());
+        if (mode == null || mode == AutoTerritoryMode.OFF) {
+            return;
+        }
+        if (event.getFrom().getWorld().equals(event.getTo().getWorld())
+                && (event.getFrom().getBlockX() >> 4) == (event.getTo().getBlockX() >> 4)
+                && (event.getFrom().getBlockZ() >> 4) == (event.getTo().getBlockZ() >> 4)) {
+            return;
+        }
         final Chunk to = event.getTo().getChunk();
 
-        final AutoTerritoryMode mode = modeCache.getMode(player.getUniqueId());
         if (mode == AutoTerritoryMode.CLAIM) {
             if (territoryGuard.canModifyTerritory(player, event.getTo())) {
                 engineChunkChange.claim(player, to);

@@ -1,0 +1,41 @@
+# Competition systems can be disabled together. Changes apply on /f admin reload.
+enabled: true
+seasons:
+  days: 30
+  # Only control point ownership and open wars are reset. Factions and claims are preserved.
+  reset-point-owners: true
+  end-wars: true
+  # Optional faction bank payouts by rank, for example [1000, 500, 250].
+  bank-rewards: []
+  scoring:
+    # Default point values for points without explicit values.
+    capture: 10
+    hold: 1
+    war-win: 50
+    kill: 1
+ezseasons:
+  # If EzSeasons is installed, its reset event starts a new competition season.
+  sync-resets: true
+wars:
+  duration-days: 7
+  accept-hours: 24
+  pair-cooldown-hours: 24
+  kill-cooldown-hours: 1
+  kill-score: 1
+  capture-score: 5
+  max-kill-pairs: 2048
+  # Captures within this period still change ownership but award no capture score.
+  capture-score-cooldown-hours: 1
+# Define points by world and chunk coordinates. Overlapping points are supported.
+# points:
+#   citadel:
+#     world: world
+#     chunk-x: 0
+#     chunk-z: 0
+#     radius-chunks: 1
+#     capture-seconds: 60
+#     minimum-players: 1
+#     capture-points: 10
+#     hold-points: 1
+#     hold-interval-seconds: 60
+points: {}

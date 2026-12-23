@@ -32,7 +32,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarpDelete — /f warp delete <name>")
+@DisplayName("CmdWarpDelete - /f warp delete <name>")
 class CmdWarpDeleteTest extends CommandTestBase {
 
 
@@ -56,7 +56,7 @@ class CmdWarpDeleteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — warp deleted")
+    @DisplayName("success - warp deleted")
     void testDeleteSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(warpService.deleteWarp(factionId, "spawn")).thenReturn(true);
@@ -70,7 +70,7 @@ class CmdWarpDeleteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("warp not found — error message")
+    @DisplayName("warp not found - error message")
     void testWarpNotFound() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(warpService.deleteWarp(factionId, "ghost")).thenReturn(false);
@@ -84,7 +84,7 @@ class CmdWarpDeleteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -98,7 +98,7 @@ class CmdWarpDeleteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("missing arg — usage shown")
+    @DisplayName("missing arg - usage shown")
     void testMissingArg() {
         cmd.execute(ctx());
 
@@ -109,7 +109,7 @@ class CmdWarpDeleteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("tab complete — returns faction warp names")
+    @DisplayName("tab complete - returns faction warp names")
     void testTabComplete() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final WarpModel warp = mock(WarpModel.class);

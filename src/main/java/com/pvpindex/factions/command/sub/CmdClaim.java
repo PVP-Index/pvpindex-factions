@@ -5,16 +5,15 @@ import com.pvpindex.factions.command.FactionCommand;
 import com.pvpindex.factions.data.model.AutoTerritoryMode;
 import com.pvpindex.factions.engine.AutoTerritoryModeCache;
 import com.pvpindex.factions.engine.EngineChunkChange;
+import com.pvpindex.factions.engine.ClaimSelection;
 import com.pvpindex.factions.integration.worldguard.TerritoryGuard;
 import com.pvpindex.factions.util.MsgUtil;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-/** {@code /f claim} — Claim the chunk you are standing in. */
+/** {@code /f claim} - Claim the chunk you are standing in. */
 public final class CmdClaim extends FactionCommand {
 
     private final EngineChunkChange engineChunkChange;
@@ -28,7 +27,7 @@ public final class CmdClaim extends FactionCommand {
         super("claim");
         setPermission("factions.cmd.claim");
         setDescription("Claim the chunk you are standing in.");
-        setOptionalArgs("[one|auto|square|circle|fill|nearby|at]");
+        setOptionalArgs("[one|auto|square|circle|fill|nearby|at|preview]");
         setRequiresPlayer(true);
         this.engineChunkChange = engineChunkChange;
         this.territoryGuard = territoryGuard;
@@ -49,6 +48,11 @@ public final class CmdClaim extends FactionCommand {
             return;
         }
         final String mode = ctx.arg(0).toLowerCase();
+        if ("preview".equals(mode)) {
+            final String shape = ctx.arg(1).isBlank() ? "one" : ctx.arg(1).toLowerCase(java.util.Locale.ROOT);
+            ClaimPreview.show(ctx, player, shape, parseRadius(ctx.arg(2)), engineChunkChange);
+            return;
+        }
         if ("auto".equals(mode)) {
             final String desired = ctx.arg(1).toLowerCase();
             final boolean enabled = desired.isBlank()
@@ -83,7 +87,7 @@ public final class CmdClaim extends FactionCommand {
                     player, chunk.getBlock(8, player.getLocation().getBlockY(), 8).getLocation())) {
                 continue;
             }
-            if (engineChunkChange.claim(player, chunk)) {
+            if (engineChunkChange.claim(player, chunk, true)) {
                 success++;
             }
         }
@@ -93,7 +97,10 @@ public final class CmdClaim extends FactionCommand {
     @Override
     protected List<String> complete(final CommandContext ctx, final int argIndex) {
         if (argIndex == 0) {
-            return List.of("one", "auto", "square", "circle", "fill", "nearby", "at");
+            return List.of("one", "auto", "square", "circle", "fill", "nearby", "at", "preview");
+        }
+        if (argIndex == 1 && "preview".equalsIgnoreCase(ctx.arg(0))) {
+            return List.of("one", "square", "circle", "fill", "nearby");
         }
         if (argIndex == 1 && "auto".equalsIgnoreCase(ctx.arg(0))) {
             return List.of("on", "off");
@@ -128,7 +135,7 @@ public final class CmdClaim extends FactionCommand {
 
     private int parseRadius(final String arg) {
         try {
-            return Math.max(1, Integer.parseInt(arg));
+            return Math.min(ClaimSelection.MAX_RADIUS, Math.max(1, Integer.parseInt(arg)));
         } catch (NumberFormatException ignored) {
             return 1;
         }
@@ -143,37 +150,16 @@ public final class CmdClaim extends FactionCommand {
     }
 
     private List<Chunk> collectSquare(final Chunk center, final int radius, final int max) {
-        final Set<String> seen = new HashSet<>();
-        final java.util.ArrayList<Chunk> out = new java.util.ArrayList<>();
-        for (int dx = -radius; dx <= radius && out.size() < max; dx++) {
-            for (int dz = -radius; dz <= radius && out.size() < max; dz++) {
-                final Chunk chunk = center.getWorld().getChunkAt(center.getX() + dx, center.getZ() + dz);
-                final String key = chunk.getX() + ":" + chunk.getZ();
-                if (seen.add(key)) {
-                    out.add(chunk);
-                }
-            }
-        }
-        return out;
+        return collect(center, "square", radius, max);
     }
 
     private List<Chunk> collectCircle(final Chunk center, final int radius, final int max) {
-        final Set<String> seen = new HashSet<>();
-        final java.util.ArrayList<Chunk> out = new java.util.ArrayList<>();
-        final int r2 = radius * radius;
-        for (int dx = -radius; dx <= radius && out.size() < max; dx++) {
-            for (int dz = -radius; dz <= radius && out.size() < max; dz++) {
-                if ((dx * dx) + (dz * dz) > r2) {
-                    continue;
-                }
-                final Chunk chunk = center.getWorld().getChunkAt(center.getX() + dx, center.getZ() + dz);
-                final String key = chunk.getX() + ":" + chunk.getZ();
-                if (seen.add(key)) {
-                    out.add(chunk);
-                }
-            }
-        }
-        return out;
+        return collect(center, "circle", radius, max);
     }
 
+    private List<Chunk> collect(final Chunk center, final String mode, final int radius, final int max) {
+        return ClaimSelection.select(mode, radius, max).stream()
+            .map(offset -> center.getWorld().getChunkAt(center.getX() + offset.x(), center.getZ() + offset.z()))
+            .toList();
+    }
 }

@@ -88,7 +88,7 @@ public class Bootstrap {
     }
 
     /**
-     * Execute shutdown sequence — always safe to call even if {@link #start()}
+     * Execute shutdown sequence - always safe to call even if {@link #start()}
      * was never called or returned {@code false}.
      */
     public void stop() {

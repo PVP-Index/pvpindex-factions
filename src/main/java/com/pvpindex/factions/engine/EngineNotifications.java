@@ -1,5 +1,6 @@
 package com.pvpindex.factions.engine;
 
+import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.config.NotificationsConfig;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.InvitationModel;
@@ -7,6 +8,7 @@ import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.scheduler.TaskScheduler;
 import com.pvpindex.factions.service.FactionService;
+import com.pvpindex.factions.service.AnnouncementService;
 import com.pvpindex.factions.service.InviteService;
 import com.pvpindex.factions.util.MsgUtil;
 import java.util.List;
@@ -75,15 +77,26 @@ public final class EngineNotifications implements Listener {
 
                 final List<com.pvpindex.factions.data.model.FactionInboxEntry> inboxEntries =
                     repos.inbox().findByPlayerId(player.getUniqueId().toString());
-                if (!inboxEntries.isEmpty()
+                final var announcements = inboxEntries.stream()
+                    .filter(com.pvpindex.factions.data.model.FactionInboxEntry::isAnnouncement).toList();
+                if (!announcements.isEmpty()) {
+                    announcements.forEach(entry -> AnnouncementService.deliver(
+                        taskScheduler, player, entry, repos, logger));
+                }
+                final var regular = inboxEntries.stream().filter(entry -> !entry.isAnnouncement()).toList();
+                if (!regular.isEmpty()
                         && (notificationsConfig == null || notificationsConfig.isInboxEnabled())) {
-                    repos.inbox().deleteByPlayerId(player.getUniqueId().toString());
                     final int maxEntries = notificationsConfig == null
                         ? 20 : notificationsConfig.getInboxMaxPerLogin();
                     final List<com.pvpindex.factions.data.model.FactionInboxEntry> toDeliver =
-                        inboxEntries.size() > maxEntries
-                            ? inboxEntries.subList(0, maxEntries) : inboxEntries;
-                    taskScheduler.runSyncForPlayer(player, () -> deliverInbox(player, toDeliver));
+                        regular.size() > maxEntries
+                            ? regular.subList(0, maxEntries) : regular;
+                    taskScheduler.runSyncForPlayer(player, () -> {
+                        if (player.isOnline()) {
+                            deliverInbox(player, toDeliver);
+                            taskScheduler.runAsync(() -> removeDelivered(toDeliver));
+                        }
+                    });
                 }
 
                 // Show faction MOTD if one is set and the player has not disabled it
@@ -139,6 +152,15 @@ public final class EngineNotifications implements Listener {
             "count", Integer.toString(entries.size()));
         for (final com.pvpindex.factions.data.model.FactionInboxEntry entry : entries) {
             MsgUtil.send(player, entry.getMessage());
+        }
+
+    }
+    private void removeDelivered(final List<com.pvpindex.factions.data.model.FactionInboxEntry> entries) {
+        try {
+            repos.inbox().deleteEntries(entries.stream()
+                .map(com.pvpindex.factions.data.model.FactionInboxEntry::getId).toList());
+        } catch (StorageException e) {
+            logger.log(java.util.logging.Level.WARNING, "Failed to remove delivered inbox entries", e);
         }
     }
 }

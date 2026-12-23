@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdRelationList — /f relation list")
+@DisplayName("CmdRelationList - /f relation list")
 class CmdRelationListTest extends CommandTestBase {
 
 
@@ -45,7 +45,7 @@ class CmdRelationListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -58,7 +58,7 @@ class CmdRelationListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("empty relations — no entries message shown")
+    @DisplayName("empty relations - no entries message shown")
     void testEmptyRelations() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.getRelationsJson()).thenReturn("{}");

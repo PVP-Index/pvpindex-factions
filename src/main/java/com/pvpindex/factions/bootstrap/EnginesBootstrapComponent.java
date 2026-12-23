@@ -30,7 +30,14 @@ import java.util.List;
  */
 public final class EnginesBootstrapComponent extends AbstractBootstrapComponent {
 
+    private com.pvpindex.factions.mission.MissionListener missionListener;
+    private com.pvpindex.factions.scheduler.CancelableTask missionTask;
+    private com.pvpindex.factions.scheduler.CancelableTask claimSampleTask;
+    private com.pvpindex.factions.competition.CompetitionListener competitionListener;
+    private com.pvpindex.factions.competition.EzSeasonsHook seasonsHook;
+    private com.pvpindex.factions.scheduler.CancelableTask competitionTask;
     private EnginePower powerEngine;
+    private WorldGuardRegionSync worldGuardSync;
 
     @Override
     public String name() {
@@ -49,6 +56,37 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
         final EngineEconomy economy = new EngineEconomy(
             context.plugin(), repos, cfg, notifCfg, vault, scheduler, logger(context));
         final AutoTerritoryModeCache autoTerritoryModeCache = new AutoTerritoryModeCache(repos, logger(context));
+        final var competition = context.services().getCompetition();
+        if (competition != null) {
+            competitionListener = new com.pvpindex.factions.competition.CompetitionListener(
+                competition, repos, scheduler, context.plugin());
+            context.plugin().getServer().getPluginManager().registerEvents(competitionListener, context.plugin());
+            competitionListener.start();
+            seasonsHook = new com.pvpindex.factions.competition.EzSeasonsHook();
+            seasonsHook.start(context.plugin(), competition, scheduler);
+            competitionTask = scheduler.scheduleAsyncTimer(new Runnable() {
+                private int ticks;
+                @Override
+                public void run() {
+                    competition.tick(System.currentTimeMillis());
+                    if (++ticks % 30 == 0) {
+                        competition.flush();
+                    }
+                }
+            }, 20, 20);
+        }
+        final var missions = context.services().getMissionService();
+        if (missions != null && missions.catalog().enabled()) {
+            missionListener = new com.pvpindex.factions.mission.MissionListener(missions, repos, logger(context));
+            context.plugin().getServer().getPluginManager().registerEvents(missionListener, context.plugin());
+            chunkChange.setMissionListener(missionListener);
+            final long interval = missions.catalog().flushSeconds() * 20L;
+            missionTask = scheduler.scheduleAsyncTimer(missions::flush, interval, interval);
+            if (missions.catalog().uses(com.pvpindex.factions.mission.MissionType.HOLD_CLAIMS)) {
+                claimSampleTask = scheduler.scheduleAsyncTimer(
+                    () -> missions.sampleClaims(java.time.Instant.now()), 1200, 1200);
+            }
+        }
         context.engines().setChunkChange(chunkChange);
         context.engines().setEconomy(economy);
         context.engines().setAutoTerritoryModeCache(autoTerritoryModeCache);
@@ -65,10 +103,9 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
         if (cfg.isWorldGuardSyncRegions()
                 && context.plugin().getServer().getPluginManager().getPlugin("WorldGuard") != null) {
             try {
-                final WorldGuardRegionSync wgSync =
-                    new WorldGuardRegionSync(repos, context.plugin(), logger(context));
-                wgSync.register();
-                wgSync.syncAll();
+                worldGuardSync = new WorldGuardRegionSync(repos, context.plugin(), scheduler, logger(context));
+                worldGuardSync.register();
+                worldGuardSync.syncBatched(scheduler);
             } catch (LinkageError e) {
                 logger(context).warning("WorldGuard region sync disabled (classes not loadable): " + e.getMessage());
             }
@@ -76,11 +113,15 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
 
         final EnginePlayerMove playerMove = new EnginePlayerMove(repos, cfg, logger(context));
         playerMove.register(context.plugin());
+        org.bukkit.Bukkit.getPluginManager().registerEvents(
+            new com.pvpindex.factions.engine.EngineTerritoryAlerts(repos, notifCfg, scheduler, logger(context)),
+            context.plugin());
 
         final EngineChat chat = new EngineChat(repos, cfg, logger(context));
         chat.register(context.plugin());
 
         powerEngine = new EnginePower(repos, cfg, logger(context), scheduler, context.services().getPowerService());
+        powerEngine.setMissionListener(missionListener);
         powerEngine.start(context.plugin());
 
         final EngineNotifications notifications = new EngineNotifications(
@@ -130,6 +171,41 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
 
     @Override
     public void stop(final BootstrapContext context) {
+        if (competitionTask != null) {
+            competitionTask.cancel();
+            competitionTask = null;
+        }
+        if (seasonsHook != null) {
+            seasonsHook.stop(context.plugin());
+            seasonsHook = null;
+        }
+        if (competitionListener != null) {
+            org.bukkit.event.HandlerList.unregisterAll(competitionListener);
+            competitionListener = null;
+        }
+        final var competition = context.services().getCompetition();
+        if (competition != null) {
+            competition.flush();
+        }
+        if (claimSampleTask != null) {
+            claimSampleTask.cancel();
+            claimSampleTask = null;
+        }
+        if (missionTask != null) {
+            missionTask.cancel();
+            missionTask = null;
+        }
+        if (missionListener != null) {
+            org.bukkit.event.HandlerList.unregisterAll(missionListener);
+            missionListener = null;
+        }
+        final var missions = context.services().getMissionService();
+        if (missions != null && missions.catalog().enabled()) {
+            missions.flush();
+        }
+        if (worldGuardSync != null) {
+            worldGuardSync.stop();
+        }
         if (powerEngine != null) {
             powerEngine.stop();
         }

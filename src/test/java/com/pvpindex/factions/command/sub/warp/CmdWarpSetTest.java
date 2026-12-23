@@ -32,7 +32,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarpSet — /f warp set <name>")
+@DisplayName("CmdWarpSet - /f warp set <name>")
 class CmdWarpSetTest extends CommandTestBase {
 
 
@@ -58,7 +58,7 @@ class CmdWarpSetTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — warp created at player location")
+    @DisplayName("success - warp created at player location")
     void testSetWarpSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final World world = mock(World.class);
@@ -75,7 +75,7 @@ class CmdWarpSetTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("setWarp fails (limit reached) — error message")
+    @DisplayName("setWarp fails (limit reached) - error message")
     void testSetWarpFails() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         final World world = mock(World.class);
@@ -91,7 +91,7 @@ class CmdWarpSetTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -105,7 +105,7 @@ class CmdWarpSetTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("missing arg — usage shown")
+    @DisplayName("missing arg - usage shown")
     void testMissingArg() {
         cmd.execute(ctx());
 

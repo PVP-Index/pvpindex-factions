@@ -1,29 +1,30 @@
 package com.pvpindex.factions.integration.placeholderapi;
 
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.LongSupplier;
 
-/**
- * Small thread-safe TTL cache for resolved placeholder values.
- *
- * <p>Keys are {@code <player uuid>|<placeholder>}. A non-positive TTL disables caching entirely.
- * Expired entries are replaced lazily on access and swept when the map grows past a threshold.
- */
+/** Bounded, thread-safe cache of resolved placeholder values. */
 final class PlaceholderCache {
 
-    /** Loader that may throw a checked exception. */
     @FunctionalInterface
     interface Loader<E extends Exception> {
         String load() throws E;
     }
 
-    private static final int SWEEP_THRESHOLD = 4096;
+    private static final int CAPACITY = 4096;
 
+    private record Key(String playerId, String params) { }
     private record Entry(String value, long expiresAtMillis) { }
 
-    private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
+    private final Map<Key, Entry> entries = new LinkedHashMap<>(16, 0.75f, true);
+    private final Map<String, Set<Key>> keysByPlayer = new HashMap<>();
     private final long ttlMillis;
     private final LongSupplier clockMillis;
+    private long generation;
 
     PlaceholderCache(final int ttlSeconds) {
         this(ttlSeconds, System::currentTimeMillis);
@@ -38,45 +39,62 @@ final class PlaceholderCache {
         return ttlMillis > 0;
     }
 
-    /**
-     * Returns the cached value for the key or loads and caches it. A {@code null} loader result
-     * (unknown placeholder) is returned as-is and never cached.
-     */
-    <E extends Exception> String get(final String playerId, final String params, final Loader<E> loader)
-        throws E {
+    <E extends Exception> String get(final String playerId, final String params, final Loader<E> loader) throws E {
         if (!isEnabled()) {
             return loader.load();
         }
-        final String key = playerId + "|" + params;
-        final long now = clockMillis.getAsLong();
-        final Entry cached = entries.get(key);
-        if (cached != null && cached.expiresAtMillis() > now) {
-            return cached.value();
+        final Key key = new Key(playerId, params);
+        final long version;
+        synchronized (this) {
+            final Entry entry = entries.get(key);
+            if (entry != null && entry.expiresAtMillis() > clockMillis.getAsLong()) {
+                return entry.value();
+            }
+            remove(key);
+            version = generation;
         }
         final String value = loader.load();
         if (value == null) {
-            entries.remove(key);
             return null;
         }
-        if (entries.size() >= SWEEP_THRESHOLD) {
-            entries.entrySet().removeIf(e -> e.getValue().expiresAtMillis() <= now);
+        synchronized (this) {
+            if (version == generation) {
+                entries.put(key, new Entry(value, clockMillis.getAsLong() + ttlMillis));
+                keysByPlayer.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(key);
+                if (entries.size() > CAPACITY) {
+                    remove(entries.keySet().iterator().next());
+                }
+            }
         }
-        entries.put(key, new Entry(value, now + ttlMillis));
         return value;
     }
 
-    /** Drops every cached value for one player. */
-    void invalidatePlayer(final String playerId) {
-        final String prefix = playerId + "|";
-        entries.keySet().removeIf(k -> k.startsWith(prefix));
+    private void remove(final Key key) {
+        entries.remove(key);
+        final Set<Key> keys = keysByPlayer.get(key.playerId());
+        if (keys != null) {
+            keys.remove(key);
+            if (keys.isEmpty()) {
+                keysByPlayer.remove(key.playerId());
+            }
+        }
     }
 
-    /** Drops everything (faction-level changes can affect any member). */
-    void invalidateAll() {
+    synchronized void invalidatePlayer(final String playerId) {
+        generation++;
+        final Set<Key> keys = keysByPlayer.remove(playerId);
+        if (keys != null) {
+            keys.forEach(entries::remove);
+        }
+    }
+
+    synchronized void invalidateAll() {
+        generation++;
         entries.clear();
+        keysByPlayer.clear();
     }
 
-    int size() {
+    synchronized int size() {
         return entries.size();
     }
 }

@@ -19,7 +19,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
-/** {@code /f bank history [page]} — show faction bank transaction history. */
+/** {@code /f bank history [page]} - show faction bank transaction history. */
 public final class CmdBankHistory extends FactionCommand {
 
     private final FactionService factionService;

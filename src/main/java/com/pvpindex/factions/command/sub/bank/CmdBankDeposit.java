@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import org.bukkit.entity.Player;
 
-/** {@code /f bank deposit <amount>} — Deposit money into the faction bank. */
+/** {@code /f bank deposit <amount>} - Deposit money into the faction bank. */
 public final class CmdBankDeposit extends FactionCommand {
 
     private final FactionService factionService;

@@ -19,7 +19,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdRole — /f role ...")
+@DisplayName("CmdRole - /f role ...")
 class CmdRoleTest extends CommandTestBase {
 
     @Mock private FactionService factionService;

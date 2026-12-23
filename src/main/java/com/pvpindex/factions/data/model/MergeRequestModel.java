@@ -8,7 +8,7 @@ import java.util.Map;
  *
  * <p>{@code sender_faction_id} is the faction that wants to dissolve and have its
  * members absorbed into {@code target_faction_id}. The request must be explicitly
- * accepted or cancelled — there is no automatic TTL expiry.</p>
+ * accepted or cancelled - there is no automatic TTL expiry.</p>
  */
 public class MergeRequestModel extends Model {
 

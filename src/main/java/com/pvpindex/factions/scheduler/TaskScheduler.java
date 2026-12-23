@@ -35,6 +35,11 @@ public interface TaskScheduler {
      */
     void runSyncForPlayer(Player player, Runnable task);
 
+    /** Run on the player's thread, invoking retired if the player can no longer be scheduled. */
+    default void runSyncForPlayer(final Player player, final Runnable task, final Runnable retired) {
+        runSyncForPlayer(player, task);
+    }
+
     /**
      * Run a task on the primary / global-region thread after a delay.
      *

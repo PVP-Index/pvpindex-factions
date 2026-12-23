@@ -8,7 +8,7 @@ import org.bukkit.plugin.PluginManager;
 /**
  * Reflection-based notifier for DiscordSRV v1.
  *
- * <p>Safe to load unconditionally — no direct DiscordSRV or JDA imports.
+ * <p>Safe to load unconditionally - no direct DiscordSRV or JDA imports.
  * All DiscordSRV classes are resolved at runtime via reflection so startup
  * succeeds when DiscordSRV is absent.
  *
@@ -102,7 +102,7 @@ public final class DiscordSrvNotifier {
                 if (channel != null) {
                     return channel;
                 }
-                logger.warning("DiscordSRV: channel '" + channelId + "' not found — using main channel.");
+                logger.warning("DiscordSRV: channel '" + channelId + "' not found - using main channel.");
             }
         }
         return dsrv.getClass().getMethod("getMainTextChannel").invoke(dsrv);

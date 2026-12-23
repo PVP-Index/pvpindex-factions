@@ -2,8 +2,6 @@
   <img src="https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/pvpindex-factions-icon-animated-250-short.gif" alt="PvPIndex Factions" />
 </p>
 
-# PvPIndex Factions – Factions Minecraft Plugin for Paper, Folia & Spigot (1.21 – 26.x)
-
 **PvPIndex Factions is a modern, free and open-source Factions Minecraft plugin** for Paper, Folia and Spigot servers on 1.21.x through 26.x. Create factions, claim land, manage power, set relations, run a faction bank and raid your enemies, all with the classic `/f` commands you know and a clean, production-ready backend.
 
 Looking for a **Minecraft Factions plugin** that is actively maintained, runs on current Minecraft versions and integrates with Vault, PlaceholderAPI, WorldGuard, dynmap and more? PvPIndex Factions is a modern successor to the classic MassiveCraft Factions, built for **Factions, Raiding and PvP servers** that want familiar gameplay without legacy technical debt.
@@ -65,6 +63,14 @@ You keep the Factions gameplay loop, but gain a modern operational foundation.
 
 ## Feature overview
 
+### Progression and competition in 1.2.0
+
+- Daily and weekly cooperative missions with configurable rewards, anti-abuse controls and contribution leaderboards.
+- Permanent faction upgrades purchased with bank funds for power, regeneration, claims and member limits.
+- Competition seasons, faction wars and rankings, with optional EzSeasons integration.
+- Raid history, configurable shields and recovery, and power explanations.
+- Optional faction voice groups through Simple Voice Chat.
+
 ### Faction lifecycle
 
 - Create, rename, describe, and disband factions
@@ -115,8 +121,8 @@ You keep the Factions gameplay loop, but gain a modern operational foundation.
 
 ### Faction merges
 
-- `/f merge send <faction>` — officers can propose dissolving their faction into another
-- `/f merge accept <faction>` — officers of the target faction accept the request
+- `/f merge send <faction>` - officers can propose dissolving their faction into another
+- `/f merge accept <faction>` - officers of the target faction accept the request
 - All claims, warps, bank balance, and members are transferred atomically; the sender faction is then disbanded
 - Online target members are notified immediately when a request arrives
 
@@ -127,18 +133,18 @@ You keep the Factions gameplay loop, but gain a modern operational foundation.
 - Server default locale configurable via `factions.language.default` in `config.yml`
 - All command output, GUI item text, and map display respect the resolved locale
 - Message lookup order: player locale → server default → English → inline fallback
-- Community locale contributions welcomed — see the [i18n guide](https://pvp-index.github.io/pvpindex-factions/i18n)
+- Community locale contributions welcomed - see the [i18n guide](https://pvp-index.github.io/pvpindex-factions/i18n)
 
 ### Power and war mechanics
 
 - Configurable power model with per-player max, regen rate, loss on death, and grace period
 - Optional kill power rewards, with configurable flat or scaled amounts (scale rewards by victim/killer power ratio)
-- Optional death streak multiplier — consecutive deaths in a short window incur escalating loss
-- Optional inactive member exclusion — long-offline members do not count toward max-land
+- Optional death streak multiplier - consecutive deaths in a short window incur escalating loss
+- Optional inactive member exclusion - long-offline members do not count toward max-land
 - Overclaiming with enemy-relation guard and optional offline protection (block raids when all defenders are offline)
-- Raidable state broadcast — members (and optionally the server) are notified when a faction crosses the raidable threshold
-- War shield system — admins assign a daily UTC protection window; during the window territory cannot be overclaimed
-- `/f powerhistory` — paginated per-player power change log (alias: `/f phist`); shows death, kill, and passive-regen events
+- Raidable state broadcast - members (and optionally the server) are notified when a faction crosses the raidable threshold
+- War shield system - admins assign a daily UTC protection window; during the window territory cannot be overclaimed
+- `/f powerhistory` - paginated per-player power change log (alias: `/f phist`); shows death, kill, and passive-regen events
 
 ### Relations and fly
 

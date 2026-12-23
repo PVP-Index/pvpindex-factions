@@ -83,7 +83,7 @@ class EngineNotificationsInboxDeliveryTest {
         method.setAccessible(true);
         method.invoke(engine, player, List.of());
 
-        // Only the header (count = 0) is sent — player.sendMessage called once
+        // Only the header (count = 0) is sent - player.sendMessage called once
         verify(player).sendMessage(argThat((Component c) ->
             PlainTextComponentSerializer.plainText().serialize(c).contains("0")));
     }

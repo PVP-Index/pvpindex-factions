@@ -18,8 +18,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class ClaimIndex {
 
-    private final ConcurrentHashMap<String, String> chunkToFaction = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, AtomicInteger> factionCounts = new ConcurrentHashMap<>();
+    private static final class State {
+        private final ConcurrentHashMap<String, String> chunkToFaction = new ConcurrentHashMap<>();
+        private final ConcurrentHashMap<String, AtomicInteger> factionCounts = new ConcurrentHashMap<>();
+        private final ConcurrentHashMap<String, java.util.Set<String>> factionChunks = new ConcurrentHashMap<>();
+    }
+
+    private volatile State state = new State();
     private volatile boolean loaded;
 
     /** @return true once the index has been populated from the database */
@@ -33,11 +38,14 @@ public final class ClaimIndex {
      * @param entries chunk id ({@code world:x:z}) to faction id
      */
     public synchronized void replaceAll(final Map<String, String> entries) {
-        chunkToFaction.clear();
-        factionCounts.clear();
-        for (final Map.Entry<String, String> e : entries.entrySet()) {
-            put(e.getKey(), e.getValue());
+        final State replacement = new State();
+        for (final Map.Entry<String, String> entry : entries.entrySet()) {
+            replacement.chunkToFaction.put(entry.getKey(), entry.getValue());
+            replacement.factionChunks.computeIfAbsent(entry.getValue(), key -> ConcurrentHashMap.newKeySet())
+                .add(entry.getKey());
+            replacement.factionCounts.computeIfAbsent(entry.getValue(), key -> new AtomicInteger()).incrementAndGet();
         }
+        state = replacement;
         loaded = true;
     }
 
@@ -48,11 +56,16 @@ public final class ClaimIndex {
      * @param factionId owning faction id
      */
     public synchronized void put(final String chunkId, final String factionId) {
-        final String previous = chunkToFaction.put(chunkId, factionId);
+        final String previous = state.chunkToFaction.put(chunkId, factionId);
+        if (factionId.equals(previous)) {
+            return;
+        }
         if (previous != null) {
+            removeFromFaction(previous, chunkId);
             decrement(previous);
         }
-        factionCounts.computeIfAbsent(factionId, k -> new AtomicInteger()).incrementAndGet();
+        state.factionChunks.computeIfAbsent(factionId, key -> ConcurrentHashMap.newKeySet()).add(chunkId);
+        state.factionCounts.computeIfAbsent(factionId, k -> new AtomicInteger()).incrementAndGet();
     }
 
     /**
@@ -61,8 +74,9 @@ public final class ClaimIndex {
      * @param chunkId chunk id ({@code world:x:z})
      */
     public synchronized void remove(final String chunkId) {
-        final String previous = chunkToFaction.remove(chunkId);
+        final String previous = state.chunkToFaction.remove(chunkId);
         if (previous != null) {
+            removeFromFaction(previous, chunkId);
             decrement(previous);
         }
     }
@@ -73,8 +87,11 @@ public final class ClaimIndex {
      * @param factionId faction id
      */
     public synchronized void removeFaction(final String factionId) {
-        chunkToFaction.values().removeIf(factionId::equals);
-        factionCounts.remove(factionId);
+        final var chunks = state.factionChunks.remove(factionId);
+        if (chunks != null) {
+            chunks.forEach(state.chunkToFaction::remove);
+        }
+        state.factionCounts.remove(factionId);
     }
 
     /**
@@ -84,7 +101,7 @@ public final class ClaimIndex {
      * @return the faction id, or empty if unclaimed
      */
     public Optional<String> factionAt(final String chunkId) {
-        return Optional.ofNullable(chunkToFaction.get(chunkId));
+        return Optional.ofNullable(state.chunkToFaction.get(chunkId));
     }
 
     /**
@@ -94,24 +111,41 @@ public final class ClaimIndex {
      * @return claim count
      */
     public int count(final String factionId) {
-        final AtomicInteger n = factionCounts.get(factionId);
+        final AtomicInteger n = state.factionCounts.get(factionId);
         return n == null ? 0 : Math.max(0, n.get());
+    }
+
+    /** Snapshot ownership counts without copying the chunk index. */
+    public Map<String, Integer> counts() {
+        final Map<String, Integer> result = new java.util.HashMap<>();
+        state.factionCounts.forEach((id, count) -> result.put(id, Math.max(0, count.get())));
+        return result;
     }
 
     /** @return total number of indexed chunks */
     public int size() {
-        return chunkToFaction.size();
+        return state.chunkToFaction.size();
     }
 
     /** @return snapshot of all chunk ids to faction ids (for tests and diagnostics) */
     public Map<String, String> snapshot() {
-        return Map.copyOf(chunkToFaction);
+        return Map.copyOf(state.chunkToFaction);
+    }
+
+    private void removeFromFaction(final String factionId, final String chunkId) {
+        final var chunks = state.factionChunks.get(factionId);
+        if (chunks != null) {
+            chunks.remove(chunkId);
+            if (chunks.isEmpty()) {
+                state.factionChunks.remove(factionId);
+            }
+        }
     }
 
     private void decrement(final String factionId) {
-        final AtomicInteger n = factionCounts.get(factionId);
+        final AtomicInteger n = state.factionCounts.get(factionId);
         if (n != null && n.decrementAndGet() <= 0) {
-            factionCounts.remove(factionId, n);
+            state.factionCounts.remove(factionId, n);
         }
     }
 }
