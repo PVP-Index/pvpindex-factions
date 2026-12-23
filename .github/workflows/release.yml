@@ -19,6 +19,11 @@ name: Release
         required: true
         default: true
         type: boolean
+      publish_hangar:
+        description: "Publish to Hangar (requires project and token setup)"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -41,8 +46,9 @@ jobs:
 
       - name: Resolve release version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          INPUT_VERSION="${{ github.event.inputs.version }}"
           if [ -n "$INPUT_VERSION" ]; then
             RELEASE_VERSION="$INPUT_VERSION"
           else
@@ -50,9 +56,23 @@ jobs:
               -Dexpression=project.version -DforceStdout)"
             RELEASE_VERSION="${POM_VERSION%-SNAPSHOT}"
           fi
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+            echo "Invalid release version: $RELEASE_VERSION" >&2
+            exit 1
+          fi
           TAG="v${RELEASE_VERSION}"
           echo "release_version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Validate Hangar configuration
+        if: ${{ inputs.publish_hangar }}
+        env:
+          HANGAR_TOKEN: ${{ secrets.HANGAR_TOKEN }}
+        run: |
+          if [ -z "$HANGAR_TOKEN" ]; then
+            echo "Set HANGAR_TOKEN before publishing to Hangar." >&2
+            exit 1
+          fi
 
       - name: Build and test
         run: mvn --batch-mode --no-transfer-progress clean verify
@@ -71,15 +91,16 @@ jobs:
       - name: Extract changelog entry
         id: changelog
         shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.release_version }}
         run: |
-          VERSION="${{ steps.version.outputs.release_version }}"
           if [ ! -f CHANGELOG.md ]; then
             echo "CHANGELOG.md not found." >&2
             exit 1
           fi
 
           awk -v ver="$VERSION" '
-            BEGIN { in_section=0; found=0 }
+            BEGIN { in_section=0; found=0; gsub(/\./, "[.]", ver) }
             /^## \[/ {
               if (in_section==1) exit
               if ($0 ~ "^## \\[" ver "\\]") { in_section=1; found=1; next }
@@ -145,7 +166,8 @@ jobs:
           version-type: >-
             ${{ github.event.inputs.prerelease == 'true' && 'beta' || 'release' }}
           changelog: ${{ steps.changelog.outputs.notes }}
-          dependencies: |
+          # Verified Modrinth projects. Providers without a matching project remain optional at runtime.
+          modrinth-dependencies: |
             teams-api(optional)
             placeholderapi(optional)
             worldguard(optional)
@@ -156,10 +178,17 @@ jobs:
             lwc(optional)
             ezeconomy(optional)
             ezcountdown(optional)
-            ezauction(optional)
-            ezshops(optional)
-            ezclean(optional)
-            ezplugins-rtp(optional)
+            ezseasons(optional)
+            simple-voice-chat(optional)
+            playerpoints(optional)
+            luckperms(optional)
+            quests(optional)
+            auraskills(optional)
+            crazycrates(optional)
+            excellentcrates(optional)
+            mythicmobs(optional)
+            advancedcrates(optional)
+            executableitems(optional)
           loaders: |
             paper
             folia
@@ -169,3 +198,24 @@ jobs:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-unfeature-mode: none
+
+      - name: Publish to Hangar
+        if: ${{ inputs.publish_hangar }}
+        uses: milkdrinkers/Hangar-Publish@v2
+        with:
+          api_token: ${{ secrets.HANGAR_TOKEN }}
+          slug: PvPIndex-Factions
+          version: ${{ steps.version.outputs.release_version }}
+          channel: ${{ inputs.prerelease && 'Beta' || 'Release' }}
+          description: ${{ steps.changelog.outputs.notes }}
+          files: |
+            [
+              {
+                "path": "${{ steps.artifact.outputs.path }}",
+                "platforms": ["PAPER"]
+              }
+            ]
+          platform_dependencies: |
+            {
+              "PAPER": [">=1.21"]
+            }

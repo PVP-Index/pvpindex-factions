@@ -13,6 +13,8 @@ A modern factions plugin for **Paper, Folia, and Spigot 1.21.x – 26.4**, backe
 
 ## Documentation
 
+[Modrinth listing](listings/modrinth.md) · [Hangar listing](listings/hangar.md)
+
 Project documentation for server owners is available in [`/docs`](docs) and is
 published through the GitHub Pages docs workflow.
 
@@ -60,7 +62,7 @@ mvn package
 mvn verify
 ```
 
-The project targets Java 21 bytecode (`-release 21`) and can be compiled with any JDK 21+ (Paper 26.x servers need Java 25 at runtime).
+The project targets Java 21 bytecode (`-release 21`) and requires JDK 25 to compile against the Paper 26.x API (Paper 26.x servers need Java 25 at runtime).
 Checkstyle enforces UTF-8 encoding, no star imports, no trailing whitespace, and lines ≤ 130 characters.
 
 ---
@@ -137,6 +139,24 @@ Role-specific settings live in `roles.yml`:
 
 ---
 
+## Progression and competition in 1.2.0
+
+| Command | Purpose |
+|---|---|
+| `/f missions` | View daily and weekly missions and the contribution leaderboard |
+| `/f upgrades` | View and purchase permanent faction upgrades with bank funds |
+| `/f competition` | View competition rankings and manage faction wars |
+| `/f raids` | View raid status and history |
+| `/f power` | Inspect power and regeneration details |
+| `/f activity` | View faction activity and capacity |
+| `/f voice` | Join or leave the faction voice group when Simple Voice Chat is available |
+
+Missions, rewards and anti-abuse controls are configurable. Mission reward profiles
+are disabled by default and can run trusted console commands for external plugins.
+EzSeasons is optional. See the [integration guide](docs/integrations/voice-and-mission-rewards.md)
+for voice setup, reward configuration and upgrade notes.
+
+---
 ## Commands
 
 All player commands use `/f` (aliases: `/faction`, `/factions`).  
