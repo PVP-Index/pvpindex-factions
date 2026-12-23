@@ -108,19 +108,19 @@ cropped and framed for readability.
 
 **Power explanations** - See regeneration and the most recent power change.
 
-![Power command showing capacity and regeneration](docs/images/changelog/power.png)
+![Power command showing capacity and regeneration](https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/docs/images/changelog/power.png)
 
 **Claim preview** - Review the selected chunks and estimated cost before claiming.
 
-![Claim preview showing a square selection and cost](docs/images/changelog/claim-preview.png)
+![Claim preview showing a square selection and cost](https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/docs/images/changelog/claim-preview.png)
 
 **Role permissions** - Open the editor to review faction permissions.
 
-![Role permissions editor showing the owner permission tooltip](docs/images/changelog/permissions.png)
+![Role permissions editor showing the owner permission tooltip](https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/docs/images/changelog/permissions.png)
 
 **Faction communications** - Send an announcement or retrieve the saved MOTD.
 
-![Announcement and faction MOTD in Minecraft chat](docs/images/changelog/communications.png)
+![Announcement and faction MOTD in Minecraft chat](https://raw.githubusercontent.com/PVP-Index/pvpindex-factions/main/docs/images/changelog/communications.png)
 
 ## [1.1.10] - 2026-12-14
 
