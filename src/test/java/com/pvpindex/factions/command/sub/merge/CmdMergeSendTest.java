@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdMergeSend — /f merge send <faction>")
+@DisplayName("CmdMergeSend - /f merge send <faction>")
 class CmdMergeSendTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -51,7 +51,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("sender not in faction — error")
+    @DisplayName("sender not in faction - error")
     void testSenderNotInFaction() {
         when(factionService.getFactionByPlayer(playerUUID)).thenReturn(Optional.empty());
 
@@ -61,7 +61,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("sender is not officer — error")
+    @DisplayName("sender is not officer - error")
     void testSenderNotOfficer() {
         when(factionService.isOfficerOrAbove(playerUUID)).thenReturn(false);
 
@@ -71,7 +71,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("target faction not found — error")
+    @DisplayName("target faction not found - error")
     void testTargetNotFound() {
         when(factionService.getFactionByName("Unknown")).thenReturn(Optional.empty());
 
@@ -82,7 +82,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("self-merge — error")
+    @DisplayName("self-merge - error")
     void testSelfMerge() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(senderFaction));
         // same ID as sender
@@ -95,7 +95,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("duplicate request — error")
+    @DisplayName("duplicate request - error")
     void testDuplicateRequest() {
         when(factionService.getFactionByName("Beta")).thenReturn(Optional.of(targetFaction));
         when(mergeService.sendMergeRequest(senderFactionId, targetFactionId, playerUUID)).thenReturn(false);
@@ -106,7 +106,7 @@ class CmdMergeSendTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — request sent")
+    @DisplayName("success - request sent")
     void testSuccess() {
         when(factionService.getFactionByName("Beta")).thenReturn(Optional.of(targetFaction));
         when(mergeService.sendMergeRequest(senderFactionId, targetFactionId, playerUUID)).thenReturn(true);

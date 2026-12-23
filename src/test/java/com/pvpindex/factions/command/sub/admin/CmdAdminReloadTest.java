@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminReload — /fa reload")
+@DisplayName("CmdAdminReload - /fa reload")
 class CmdAdminReloadTest extends CommandTestBase {
 
     @TempDir
@@ -34,6 +34,8 @@ class CmdAdminReloadTest extends CommandTestBase {
     void setUp() throws Exception {
         cmd = new CmdAdminReload();
         when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        Files.writeString(tempDir.resolve("upgrades.yml"), "enabled: false\n");
+        Files.writeString(tempDir.resolve("missions.yml"), "enabled: false\n");
         Files.writeString(tempDir.resolve("messages.yml"), "# test\n");
     }
 
@@ -43,7 +45,7 @@ class CmdAdminReloadTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("reload without predefined manager — success message sent")
+    @DisplayName("reload without predefined manager - success message sent")
     void testReloadNoPredefined() {
         cmd.execute(ctx());
 
@@ -51,7 +53,7 @@ class CmdAdminReloadTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("reload with predefined manager — success message sent")
+    @DisplayName("reload with predefined manager - success message sent")
     void testReloadWithPredefined() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", false);

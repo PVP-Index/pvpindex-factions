@@ -1,0 +1,217 @@
+# Faction missions are shared by all members. Rewards go to the faction bank.
+# Active targets and rewards are retained. Names, filters and anti-abuse rules update on reload.
+enabled: true
+schedule:
+  timezone: "UTC"
+  reset-hour: 0
+  week-start: MONDAY
+  daily-count: 3
+  weekly-count: 2
+
+# Difficulty is snapshotted when a period starts for a faction.
+scaling:
+  enabled: true
+  active-days: 7
+  refresh-seconds: 300
+  base-members: 3
+  per-extra-member: 0.15
+  max-multiplier: 3.0
+  rewards: false
+
+persistence:
+  # Progress and completed rewards are committed together at this interval.
+  flush-seconds: 30
+  retention-days: 30
+
+anti-abuse:
+  # Empty list allows every game mode.
+  allowed-game-modes: [SURVIVAL, ADVENTURE]
+  minimum-account-age-hours: 0
+  # Uses a salted-by-period SHA-256 fingerprint of the connection address.
+  # Shared networks may include legitimate players. Enable only if appropriate.
+  limit-shared-ip: false
+  reject-same-ip-kills: true
+  max-contributors: 1000
+  # Save cooldowns with progress. New subjects are rejected when the store is full.
+  persist-cooldowns: true
+  # Maximum remembered action subjects per faction and period.
+  deduplication-capacity: 10000
+
+# Weighted selection without replacement for each faction and period.
+# Types: ENEMY_KILL, CLAIM, BLOCK_BREAK, BLOCK_PLACE, ORE_MINE, DEFEND_TERRITORY,
+# DEFEND_RAID, RAID_WIN, RAID_DEFENSE_WIN, HOLD_CLAIMS.
+# Optional icon is a Bukkit item material. Description appears in the GUI.
+# worlds and materials are allowlists. Empty lists allow all.
+# A member-cap of 0 means unlimited. Set min-contributors to require teamwork.
+# repeat-cooldown-seconds applies to the same victim, chunk or block position.
+# faction-wide true shares the cooldown across members.
+# once-per-subject prevents repeats for the entire period, within the cache limit.
+# distinct-enemy-factions restricts PvP progress to one kill per enemy faction.
+# next unlocks another mission in the same period on completion. Only roots are drawn.
+# Set scaling: false on a mission to keep its base target and reward.
+missions:
+  daily_claim:
+    name: "Territory expansion"
+    next: daily_claim_silver
+    description: "Claim new chunks for your faction."
+    icon: GRASS_BLOCK
+    type: CLAIM
+    period: DAILY
+    target: 8
+    reward:
+      bank: 250
+    weight: 3
+    anti-abuse:
+      min-contributors: 2
+      member-cap: 6
+      repeat-cooldown-seconds: 86400
+      once-per-subject: true
+      faction-wide: true
+  daily_build:
+    name: "Fortify the base"
+    icon: STONE_BRICKS
+    type: BLOCK_PLACE
+    period: DAILY
+    target: 200
+    own-territory: true
+    materials: [STONE, COBBLESTONE, OAK_PLANKS, DEEPSLATE]
+    reward:
+      bank: 200
+    anti-abuse:
+      min-contributors: 2
+      member-cap: 150
+      repeat-cooldown-seconds: 3600
+      faction-wide: true
+  daily_hunt:
+    name: "Defeat enemy players"
+    icon: IRON_SWORD
+    type: ENEMY_KILL
+    period: DAILY
+    target: 5
+    reward:
+      bank: 300
+    anti-abuse:
+      min-contributors: 2
+      member-cap: 4
+      repeat-cooldown-seconds: 1800
+      faction-wide: true
+  weekly_mining:
+    name: "Gather building stone"
+    icon: IRON_PICKAXE
+    type: BLOCK_BREAK
+    period: WEEKLY
+    target: 1000
+    own-territory: true
+    materials: [STONE, COBBLESTONE, DEEPSLATE]
+    reward:
+      bank: 1500
+    anti-abuse:
+      min-contributors: 3
+      member-cap: 600
+      repeat-cooldown-seconds: 86400
+      faction-wide: true
+  weekly_claim:
+    name: "Expand the faction"
+    icon: MAP
+    type: CLAIM
+    period: WEEKLY
+    target: 25
+    reward:
+      bank: 2000
+    anti-abuse:
+      min-contributors: 3
+      member-cap: 15
+      repeat-cooldown-seconds: 604800
+      faction-wide: true
+
+  daily_claim_silver:
+    name: "Territory expansion II"
+    icon: GRASS_BLOCK
+    type: CLAIM
+    period: DAILY
+    target: 16
+    next: daily_claim_gold
+    reward: {bank: 500}
+    anti-abuse:
+      min-contributors: 2
+      member-cap: 12
+      once-per-subject: true
+  daily_claim_gold:
+    name: "Territory expansion III"
+    icon: GOLD_INGOT
+    type: CLAIM
+    period: DAILY
+    target: 24
+    reward: {bank: 900}
+    anti-abuse:
+      min-contributors: 3
+      member-cap: 12
+      once-per-subject: true
+
+  daily_ore:
+    name: "Ore survey"
+    icon: DIAMOND_ORE
+    type: ORE_MINE
+    period: DAILY
+    target: 40
+    materials: [IRON_ORE, DEEPSLATE_IRON_ORE, COPPER_ORE, DEEPSLATE_COPPER_ORE]
+    reward: {bank: 250}
+    anti-abuse: {min-contributors: 2, member-cap: 30, once-per-subject: true}
+  weekly_rare_ore:
+    name: "Rare mineral expedition"
+    icon: EMERALD_ORE
+    type: ORE_MINE
+    period: WEEKLY
+    target: 30
+    materials: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
+    reward: {bank: 1800}
+    anti-abuse: {min-contributors: 2, member-cap: 20, once-per-subject: true}
+  daily_defend:
+    name: "Guard the border"
+    icon: SHIELD
+    type: DEFEND_TERRITORY
+    period: DAILY
+    target: 3
+    reward: {bank: 350}
+    anti-abuse: {min-contributors: 2, repeat-cooldown-seconds: 1800}
+  weekly_defend_raid:
+    name: "Hold the line"
+    icon: SHIELD
+    type: DEFEND_RAID
+    period: WEEKLY
+    target: 5
+    reward: {bank: 1500}
+    anti-abuse: {min-contributors: 2, repeat-cooldown-seconds: 3600}
+  weekly_raid_win:
+    name: "Break the siege"
+    icon: RED_BANNER
+    type: RAID_WIN
+    period: WEEKLY
+    target: 2
+    reward: {bank: 1800}
+    anti-abuse: {once-per-subject: true}
+  weekly_raid_defense:
+    name: "Unbroken territory"
+    icon: WHITE_BANNER
+    type: RAID_DEFENSE_WIN
+    period: WEEKLY
+    target: 2
+    reward: {bank: 1800}
+  daily_hold:
+    name: "Maintain the frontier"
+    icon: GRASS_BLOCK
+    type: HOLD_CLAIMS
+    period: DAILY
+    target: 30
+    minimum-claims: 5
+    consecutive: true
+    reward: {bank: 300}
+  weekly_hold:
+    name: "Territory stewardship"
+    icon: COMPASS
+    type: HOLD_CLAIMS
+    period: WEEKLY
+    target: 180
+    minimum-claims: 15
+    consecutive: false
+    reward: {bank: 1600}

@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f bank <deposit|withdraw> <amount>} — Faction bank group.
+ * {@code /f bank <deposit|withdraw> <amount>} - Faction bank group.
  *
  * <p>This command acts as a dispatcher; the actual logic lives in
  * {@link CmdBankDeposit} and {@link CmdBankWithdraw}.

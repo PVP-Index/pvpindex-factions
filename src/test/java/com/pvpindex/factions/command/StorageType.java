@@ -9,13 +9,13 @@ package com.pvpindex.factions.command;
  */
 public enum StorageType {
 
-    /** Mockito mock {@code Repositories} — no real I/O, fast unit-test baseline. */
+    /** Mockito mock {@code Repositories} - no real I/O, fast unit-test baseline. */
     MOCK("Mock"),
 
-    /** Embedded H2 database in MySQL-compat mode — always available, catches constraint bugs. */
+    /** Embedded H2 database in MySQL-compat mode - always available, catches constraint bugs. */
     H2("H2"),
 
-    /** External MySQL / MariaDB — active only when {@code MYSQL_TEST_HOST} is set. */
+    /** External MySQL / MariaDB - active only when {@code MYSQL_TEST_HOST} is set. */
     MYSQL("MySQL");
 
     private final String displayName;

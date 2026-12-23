@@ -9,7 +9,7 @@ import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-/** {@code /f kick <player>} — kick a lower-rank member from your faction. */
+/** {@code /f kick <player>} - kick a lower-rank member from your faction. */
 public final class CmdKick extends FactionCommand {
 
     private final FactionService factionService;

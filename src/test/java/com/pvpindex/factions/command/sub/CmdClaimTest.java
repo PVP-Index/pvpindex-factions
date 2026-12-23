@@ -29,7 +29,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdClaim — /f claim")
+@DisplayName("CmdClaim - /f claim")
 class CmdClaimTest extends CommandTestBase {
 
 
@@ -61,7 +61,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — chunk claimed")
+    @DisplayName("success - chunk claimed")
     void testClaimSuccess() {
         when(engineChunkChange.claim(player, chunk)).thenReturn(true);
 
@@ -74,7 +74,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("claim fails — engine sends own feedback, no double message")
+    @DisplayName("claim fails - engine sends own feedback, no double message")
     void testClaimFails() {
         when(engineChunkChange.claim(player, chunk)).thenReturn(false);
 
@@ -85,7 +85,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no permission — rejected before engine call")
+    @DisplayName("no permission - rejected before engine call")
     void testNoPermission() {
         when(player.hasPermission("factions.cmd.claim")).thenReturn(false);
 
@@ -98,7 +98,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("auto on — persists CLAIM mode")
+    @DisplayName("auto on - persists CLAIM mode")
     void testAutoOnPersistsMode() {
         when(autoModeCache.setMode(eq(uuid), eq(AutoTerritoryMode.CLAIM))).thenReturn(true);
 
@@ -111,7 +111,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("auto off — persists OFF mode")
+    @DisplayName("auto off - persists OFF mode")
     void testAutoOffPersistsMode() {
         when(autoModeCache.setMode(eq(uuid), eq(AutoTerritoryMode.OFF))).thenReturn(true);
 
@@ -124,7 +124,7 @@ class CmdClaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("claim at — claims target chunk by coordinates")
+    @DisplayName("claim at - claims target chunk by coordinates")
     void testClaimAtCoordinates() {
         when(world.getChunkAt(12, -4)).thenReturn(chunk);
         when(engineChunkChange.claim(player, chunk)).thenReturn(true);

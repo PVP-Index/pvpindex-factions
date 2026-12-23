@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPromote — /f promote <player>")
+@DisplayName("CmdPromote - /f promote <player>")
 class CmdPromoteTest extends CommandTestBase {
 
 
@@ -61,7 +61,7 @@ class CmdPromoteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — member promoted")
+    @DisplayName("success - member promoted")
     void testPromoteSuccess() {
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
         final OfflinePlayer target = Mockito.mock(OfflinePlayer.class);
@@ -78,7 +78,7 @@ class CmdPromoteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(false);
 
@@ -92,7 +92,7 @@ class CmdPromoteTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("service failure — error message sent")
+    @DisplayName("service failure - error message sent")
     void testServiceFailure() {
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
         final OfflinePlayer target = Mockito.mock(OfflinePlayer.class);

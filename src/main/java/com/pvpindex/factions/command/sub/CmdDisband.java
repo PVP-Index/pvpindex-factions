@@ -10,7 +10,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f disband} — Disband your faction (owner only). */
+/** {@code /f disband} - Disband your faction (owner only). */
 public final class CmdDisband extends FactionCommand {
 
     private final FactionService factionService;

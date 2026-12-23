@@ -52,7 +52,7 @@ public final class FactionsTeamsNotificationService implements TeamsNotification
     }
 
     // -------------------------------------------------------------------------
-    // TeamsNotificationService — sendNotification overloads
+    // TeamsNotificationService - sendNotification overloads
     // -------------------------------------------------------------------------
 
     @Override
@@ -81,7 +81,7 @@ public final class FactionsTeamsNotificationService implements TeamsNotification
     }
 
     // -------------------------------------------------------------------------
-    // TeamsNotificationService — isNotificationEnabled overloads
+    // TeamsNotificationService - isNotificationEnabled overloads
     // -------------------------------------------------------------------------
 
     @Override
@@ -100,12 +100,12 @@ public final class FactionsTeamsNotificationService implements TeamsNotification
         if (notificationType == null || notificationType.isBlank()) {
             return false;
         }
-        // No per-player preferences stored for custom types — treat as enabled.
+        // No per-player preferences stored for custom types - treat as enabled.
         return true;
     }
 
     // -------------------------------------------------------------------------
-    // TeamsNotificationService — setNotificationEnabled overloads
+    // TeamsNotificationService - setNotificationEnabled overloads
     // -------------------------------------------------------------------------
 
     @Override
@@ -114,7 +114,7 @@ public final class FactionsTeamsNotificationService implements TeamsNotification
         if (type == TeamNotificationType.TEAM_INVITE) {
             return updatePlayerPref(playerUUID, pm -> pm.setInviteNotifications(enabled));
         }
-        // Other built-in types cannot be persisted — report unsupported.
+        // Other built-in types cannot be persisted - report unsupported.
         return false;
     }
 

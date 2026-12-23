@@ -96,6 +96,20 @@ class PlaceholderCacheTest {
     }
 
     @Test
+    void cacheEvictsLeastRecentlyUsedEntries() {
+        final PlaceholderCache cache = new PlaceholderCache(60, clock::get);
+        for (int i = 0; i < 4096; i++) {
+            final String id = "player-" + i;
+            cache.get(id, "x", () -> id);
+        }
+        cache.get("player-0", "x", () -> "unexpected");
+        cache.get("new", "x", () -> "new");
+        assertEquals(4096, cache.size());
+        assertEquals("player-0", cache.get("player-0", "x", () -> "unexpected"));
+        assertEquals("reloaded", cache.get("player-1", "x", () -> "reloaded"));
+    }
+
+    @Test
     @DisplayName("invalidateAll empties the cache")
     void invalidateAllClears() {
         final PlaceholderCache cache = new PlaceholderCache(5, clock::get);

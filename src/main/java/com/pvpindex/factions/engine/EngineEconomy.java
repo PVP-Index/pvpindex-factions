@@ -27,10 +27,10 @@ import org.bukkit.plugin.Plugin;
  * Handles faction bank operations with all known bug fixes applied:
  *
  * <ol>
- *   <li>Confusing parameter ordering — explicit named helpers.</li>
- *   <li>Non-atomic transfer — uses Jaloquent transaction for all multi-record writes.</li>
- *   <li>Economy disabled mid-transaction — Vault availability checked per call.</li>
- *   <li>Negative/zero amounts — validated before any processing.</li>
+ *   <li>Confusing parameter ordering - explicit named helpers.</li>
+ *   <li>Non-atomic transfer - uses Jaloquent transaction for all multi-record writes.</li>
+ *   <li>Economy disabled mid-transaction - Vault availability checked per call.</li>
+ *   <li>Negative/zero amounts - validated before any processing.</li>
  * </ol>
  */
 public class EngineEconomy {
@@ -121,12 +121,18 @@ public class EngineEconomy {
      * @return {@code true} on success
      */
     public boolean deposit(final Player player, final String factionId, final double amount) {
-        // Bug fix #4 — reject non-positive amounts early
+        synchronized (com.pvpindex.factions.service.FactionLocks.lock(factionId)) {
+            return depositLocked(player, factionId, amount);
+        }
+    }
+
+    private boolean depositLocked(final Player player, final String factionId, final double amount) {
+        // Bug fix #4 - reject non-positive amounts early
         if (amount <= 0) {
             MsgUtil.send(player, "<red>Amount must be positive.");
             return false;
         }
-        // Bug fix #3 — check Vault before each operation
+        // Bug fix #3 - check Vault before each operation
         if (!vaultEconomy.isEnabled()) {
             MsgUtil.send(player, "<red>Economy is not available.");
             return false;
@@ -156,7 +162,7 @@ public class EngineEconomy {
             }
             final double finalAmount = event.getAmount();
 
-            // Bug fix #3 — re-check Vault inside the commit window
+            // Bug fix #3 - re-check Vault inside the commit window
             if (!vaultEconomy.isEnabled()) {
                 MsgUtil.send(player, "<red>Economy is not available.");
                 return false;
@@ -169,7 +175,7 @@ public class EngineEconomy {
                 return false;
             }
 
-            // Now credit the bank (Bug fix #2 — single-record update, no multi-record race here)
+            // Now credit the bank (Bug fix #2 - single-record update, no multi-record race here)
             final FactionModel faction = factionOpt.get();
             faction.setBank(faction.getBank() + finalAmount);
             repos.factions().save(faction);
@@ -189,6 +195,7 @@ public class EngineEconomy {
             MsgUtil.send(player, "<red>An internal error occurred.");
             return false;
         }
+
     }
 
     // -------------------------------------------------------------------------
@@ -204,6 +211,12 @@ public class EngineEconomy {
      * @return {@code true} on success
      */
     public boolean withdraw(final Player player, final String factionId, final double amount) {
+        synchronized (com.pvpindex.factions.service.FactionLocks.lock(factionId)) {
+            return withdrawLocked(player, factionId, amount);
+        }
+    }
+
+    private boolean withdrawLocked(final Player player, final String factionId, final double amount) {
         if (amount <= 0) {
             MsgUtil.send(player, "<red>Amount must be positive.");
             return false;
@@ -270,6 +283,7 @@ public class EngineEconomy {
             MsgUtil.send(player, "<red>An internal error occurred.");
             return false;
         }
+
     }
 
     // -------------------------------------------------------------------------
@@ -292,6 +306,19 @@ public class EngineEconomy {
             final String fromFactionId,
             final String toFactionId,
             final double amount) {
+        final var locks = com.pvpindex.factions.service.FactionLocks.pair(fromFactionId, toFactionId);
+        synchronized (locks.first()) {
+            synchronized (locks.second()) {
+                return transferLocked(invoker, fromFactionId, toFactionId, amount);
+            }
+        }
+    }
+
+    private boolean transferLocked(
+            final UUID invoker,
+            final String fromFactionId,
+            final String toFactionId,
+            final double amount) {
         if (amount <= 0) {
             return false;
         }
@@ -303,7 +330,7 @@ public class EngineEconomy {
         }
         try {
             final boolean[] success = {false};
-            // Bug fix #2 — wrap in a Jaloquent transaction
+            // Bug fix #2 - wrap in a Jaloquent transaction
             repos.factions().transaction(() -> {
                 // Re-load both inside the transaction window
                 final Optional<FactionModel> fromOpt = repos.factions().find(fromFactionId);
@@ -314,12 +341,12 @@ public class EngineEconomy {
                 final FactionModel from = fromOpt.get();
                 final FactionModel to = toOpt.get();
 
-                // Bug fix #4 — double-check balance inside the transaction
+                // Bug fix #4 - double-check balance inside the transaction
                 if (from.getBank() < amount) {
                     return;
                 }
 
-                // Bug fix #3 — re-check Vault inside the transaction window
+                // Bug fix #3 - re-check Vault inside the transaction window
                 if (!vaultEconomy.isEnabled()) {
                     return;
                 }
@@ -359,6 +386,7 @@ public class EngineEconomy {
                 "Failed to transfer from " + fromFactionId + " to " + toFactionId, e);
             return false;
         }
+
     }
 
     private void recordTransaction(
@@ -401,36 +429,40 @@ public class EngineEconomy {
         int taxedFactions = 0;
         try {
             final List<FactionModel> factions = repos.factions().findAll();
-            for (final FactionModel faction : factions) {
-                if (!faction.isNormal()) {
-                    continue;
+            for (final FactionModel candidate : factions) {
+                synchronized (com.pvpindex.factions.service.FactionLocks.lock(candidate.getId())) {
+                    final FactionModel faction = repos.factions().find(candidate.getId()).orElse(null);
+                    if (faction == null || !faction.isNormal()) {
+                        continue;
+                    }
+                    final double currentBank = faction.getBank();
+                    if (currentBank <= minBank) {
+                        continue;
+                    }
+                    final double computed = roundMoney(currentBank * rate);
+                    if (computed <= 0.0D || computed < minCharge) {
+                        continue;
+                    }
+                    final double taxAmount = Math.min(currentBank, computed);
+                    final double newBank = roundMoney(Math.max(0.0D, currentBank - taxAmount));
+                    faction.setBank(newBank);
+                    repos.factions().save(faction);
+                    recordTransaction(
+                        faction.getId(),
+                        null,
+                        "TAX",
+                        taxAmount,
+                        null,
+                        "Periodic bank tax (" + roundMoney(rate * 100.0D) + "%)");
+                    taxedFactions++;
+                    notifyTaxedMembers(faction, taxAmount, newBank);
                 }
-                final double currentBank = faction.getBank();
-                if (currentBank <= minBank) {
-                    continue;
-                }
-                final double computed = roundMoney(currentBank * rate);
-                if (computed <= 0.0D || computed < minCharge) {
-                    continue;
-                }
-                final double taxAmount = Math.min(currentBank, computed);
-                final double newBank = roundMoney(Math.max(0.0D, currentBank - taxAmount));
-                faction.setBank(newBank);
-                repos.factions().save(faction);
-                recordTransaction(
-                    faction.getId(),
-                    null,
-                    "TAX",
-                    taxAmount,
-                    null,
-                    "Periodic bank tax (" + roundMoney(rate * 100.0D) + "%)");
-                taxedFactions++;
-                notifyTaxedMembers(faction, taxAmount, newBank);
             }
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to apply periodic faction bank tax", e);
         }
         return taxedFactions;
+
     }
 
     private void applyPeriodicTaxesSafely() {

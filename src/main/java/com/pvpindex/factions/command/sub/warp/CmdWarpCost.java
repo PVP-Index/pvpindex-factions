@@ -13,7 +13,7 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f warp cost <name> <amount>} — Set the per-use economy cost of a faction warp.
+ * {@code /f warp cost <name> <amount>} - Set the per-use economy cost of a faction warp.
  * Only officers or above can execute this command.
  */
 public final class CmdWarpCost extends FactionCommand {

@@ -15,6 +15,7 @@ import com.pvpindex.factions.data.model.InvitationModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.model.PowerHistoryModel;
 import com.pvpindex.factions.data.model.RankModel;
+import com.pvpindex.factions.data.model.RaidState;
 import com.pvpindex.factions.data.model.TeamChestModel;
 import com.pvpindex.factions.data.model.WarpModel;
 import com.zaxxer.hikari.HikariConfig;
@@ -31,7 +32,7 @@ import java.util.logging.Logger;
  *
  * <p>Supports two backends:
  * <ul>
- *   <li><b>H2</b> — embedded file-based database opened in MySQL-compatibility
+ *   <li><b>H2</b> - embedded file-based database opened in MySQL-compatibility
  *   mode. Requires no external server; suitable for solo / small servers.
  *   H2 2.x does not implement the {@code VALUES(col)} function reference that
  *   Jaloquent uses inside {@code ON DUPLICATE KEY UPDATE}, so upsert SQL is
@@ -39,7 +40,7 @@ import java.util.logging.Logger;
  *   {@code H2CompatJdbcStore} before execution.
  *   The H2 driver is shaded into the plugin JAR and loaded explicitly via
  *   {@code driverClassName} to avoid Bukkit classloader isolation issues.</li>
- *   <li><b>MySQL / MariaDB</b> — external server via JDBC. The mysql-connector-java
+ *   <li><b>MySQL / MariaDB</b> - external server via JDBC. The mysql-connector-java
  *   (or mariadb-java-client) jar must be available on the server classpath.</li>
  * </ul>
  *
@@ -49,6 +50,7 @@ import java.util.logging.Logger;
 public final class DatabaseManager {
 
     private HikariDataSource dataSource;
+    private DataSource storageDataSource;
     private DataSourceJdbcStore store;
 
     // -------------------------------------------------------------------------
@@ -108,7 +110,8 @@ public final class DatabaseManager {
             throw new IllegalStateException("Failed to open database connection pool", e);
         }
 
-        store = isH2 ? new H2CompatJdbcStore(dataSource) : new DataSourceJdbcStore(dataSource);
+        storageDataSource = dbCfg.isSqlMetricsEnabled() ? new SqlMetricsDataSource(dataSource, logger) : dataSource;
+        store = isH2 ? new H2CompatJdbcStore(storageDataSource) : new DataSourceJdbcStore(storageDataSource);
         createTables(logger);
     }
 
@@ -127,17 +130,45 @@ public final class DatabaseManager {
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement()) {
 
+            stmt.executeUpdate(createTableSql("competition_state",
+                com.pvpindex.factions.data.model.CompetitionStateModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("factions", FactionModel.COLUMNS, "id"));
+            stmt.executeUpdate(createTableSql("faction_missions",
+                com.pvpindex.factions.data.model.FactionMissionModel.COLUMNS, "id"));
+            widenMissionContributors(stmt, logger);
+            ensureColumn(stmt, logger, "faction_missions", "cooldowns", "LONGTEXT");
+            ensureColumn(stmt, logger, "faction_missions", "scale_members", "INT NOT NULL DEFAULT 1");
+            ensureColumn(stmt, logger, "faction_missions", "member_cap", "BIGINT NOT NULL DEFAULT -1");
+            ensureColumn(stmt, logger, "faction_missions", "last_sample", "BIGINT NOT NULL DEFAULT 0");
+            stmt.executeUpdate(createTableSql("faction_upgrades",
+                com.pvpindex.factions.data.model.FactionUpgradeModel.COLUMNS, "id"));
+            stmt.executeUpdate(createTableSql("raid_states", RaidState.COLUMNS, "id"));
+            ensureColumn(stmt, logger, "raid_states", "recovery_until", "BIGINT NOT NULL DEFAULT 0");
+            ensureColumn(stmt, logger, "raid_states", "last_hostile_at", "BIGINT NOT NULL DEFAULT 0");
+            ensureColumn(stmt, logger, "raid_states", "opponent_id", "VARCHAR(36)");
+            ensureColumn(stmt, logger, "raid_states", "mission_raid_started", "BIGINT NOT NULL DEFAULT 0");
+            ensureColumn(stmt, logger, "raid_states", "mission_raid_lost", "TINYINT NOT NULL DEFAULT 0");
+            ensureColumn(stmt, logger, "factions", "shield_days", "INT NOT NULL DEFAULT 127");
+            ensureColumn(stmt, logger, "factions", "shield_changed_at", "BIGINT NOT NULL DEFAULT 0");
             stmt.executeUpdate(createTableSql("players", PlayerModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("board", BoardEntry.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("warps", WarpModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("invitations", InvitationModel.COLUMNS, "id"));
+            stmt.executeUpdate(createTableSql("merge_requests",
+                com.pvpindex.factions.data.model.MergeRequestModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("ranks", RankModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("bank_transactions", BankTransactionModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("power_history", PowerHistoryModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("faction_inbox", FactionInboxEntry.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("audit_logs", AuditLogModel.COLUMNS, "id"));
+            ensureColumn(stmt, logger, "audit_logs", "related_faction_id", "VARCHAR(36)");
+            ensureColumn(stmt, logger, "audit_logs", "raid_event", "VARCHAR(32)");
+            ensureColumn(stmt, logger, "audit_logs", "world", "VARCHAR(128)");
+            ensureColumn(stmt, logger, "audit_logs", "chunk_x", "INT");
+            ensureColumn(stmt, logger, "audit_logs", "chunk_z", "INT");
             stmt.executeUpdate(createTableSql("team_chests", TeamChestModel.COLUMNS, "id"));
+            ensureColumn(stmt, logger, "ranks", "permissions", "INT NOT NULL DEFAULT 7");
+            ensureColumn(stmt, logger, "faction_inbox", "announcement", "TINYINT NOT NULL DEFAULT 0");
             ensureColumn(
                 stmt,
                 logger,
@@ -174,7 +205,7 @@ public final class DatabaseManager {
                 "players",
                 "power_frozen",
                 "TINYINT NOT NULL DEFAULT 0");
-            // 1.1.3 — warp passwords and per-use costs
+            // 1.1.3 - warp passwords and per-use costs
             ensureColumn(
                 stmt,
                 logger,
@@ -197,17 +228,26 @@ public final class DatabaseManager {
 
     private void createIndexes(final Statement stmt, final Logger logger) {
         // Faction lookups and uniqueness by name.
+        createIndex(stmt, logger, "idx_mission_period", "faction_missions", "period_key");
+        createIndex(stmt, logger, "idx_mission_faction", "faction_missions", "faction_id");
+        createIndex(stmt, logger, "idx_mission_end", "faction_missions", "period_end");
+        createIndex(stmt, logger, "idx_mission_rewarded", "faction_missions", "rewarded");
         createIndex(stmt, logger, "idx_factions_name", "factions", "name");
         // Member and rank lookups within a faction.
         createIndex(stmt, logger, "idx_players_faction_id", "players", "faction_id");
+        createIndex(stmt, logger, "idx_players_power", "players", "power");
+        createIndex(stmt, logger, "idx_players_last_activity", "players", "last_activity");
         createIndex(stmt, logger, "idx_ranks_faction_id", "ranks", "faction_id");
         // Claim scans per faction (land counts/lists).
         createIndex(stmt, logger, "idx_board_faction_id", "board", "faction_id");
         // Warp/invite scans by owning faction and invitee checks.
         createIndex(stmt, logger, "idx_warps_faction_id", "warps", "faction_id");
         createIndex(stmt, logger, "idx_team_chests_faction_id", "team_chests", "faction_id");
+        createIndex(stmt, logger, "idx_merge_sender", "merge_requests", "sender_faction_id");
+        createIndex(stmt, logger, "idx_merge_target", "merge_requests", "target_faction_id");
         createIndex(stmt, logger, "idx_invitations_faction_id", "invitations", "faction_id");
         createIndex(stmt, logger, "idx_invitations_invitee_id", "invitations", "invitee_id");
+        createIndex(stmt, logger, "idx_invitations_created_at", "invitations", "created_at");
         createIndex(
             stmt, logger, "idx_invitations_faction_invitee", "invitations", "faction_id, invitee_id");
         // Bank history and faction-scoped transaction scans.
@@ -222,8 +262,10 @@ public final class DatabaseManager {
         createIndex(stmt, logger, "idx_inbox_player_id", "faction_inbox", "player_id");
         // Audit log scans per faction, ordered by time.
         createIndex(stmt, logger, "idx_audit_logs_faction_id", "audit_logs", "faction_id");
+        createIndex(stmt, logger, "idx_audit_faction_created", "audit_logs", "faction_id, created_at");
         createIndex(
             stmt, logger, "idx_audit_logs_faction_created_at", "audit_logs", "faction_id, created_at");
+        createIndex(stmt, logger, "idx_audit_action_created", "audit_logs", "action, created_at");
     }
 
     private void createIndex(
@@ -247,6 +289,20 @@ public final class DatabaseManager {
                     logger.log(Level.FINE, "Index creation skipped for " + indexName + ": " + e.getMessage());
                 }
             }
+        }
+    }
+
+    private void widenMissionContributors(final Statement stmt, final Logger logger) {
+        try {
+            final int size;
+            try (var rows = stmt.executeQuery("SELECT contributors FROM faction_missions WHERE 1 = 0")) {
+                size = rows.getMetaData().getColumnDisplaySize(1);
+            }
+            if (size <= 65535) {
+                stmt.executeUpdate("ALTER TABLE faction_missions MODIFY COLUMN contributors LONGTEXT");
+            }
+        } catch (SQLException e) {
+            logger.log(Level.WARNING, "Could not widen mission contributor storage", e);
         }
     }
 
@@ -297,7 +353,24 @@ public final class DatabaseManager {
     // Accessors
     // -------------------------------------------------------------------------
 
-    /** Returns the Jaloquent {@link DataSourceJdbcStore} backed by this manager's pool. */
+    /** Returns current pool and optional SQL timing statistics without executing a query. */
+    public java.util.Optional<DatabaseDiagnostics> diagnostics() {
+        final HikariDataSource pool = dataSource;
+        if (pool == null || pool.isClosed() || pool.getHikariPoolMXBean() == null) {
+            return java.util.Optional.empty();
+        }
+        final var bean = pool.getHikariPoolMXBean();
+        final var sql = storageDataSource instanceof SqlMetricsDataSource metrics ? metrics.snapshot() : null;
+        return java.util.Optional.of(new DatabaseDiagnostics(
+            bean.getActiveConnections(), bean.getIdleConnections(), bean.getThreadsAwaitingConnection(), sql));
+    }
+
+    /** Returns the data source used by the repositories. */
+    public DataSource getDataSource() {
+        return storageDataSource;
+    }
+
+    /** Returns the Jaloquent store backed by this manager's pool. */
     public DataSourceJdbcStore getStore() {
         if (store == null) {
             throw new IllegalStateException("DatabaseManager is not initialized");

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
 
 import com.pvpindex.factions.config.DatabaseConfig;
 import com.pvpindex.factions.config.FactionsConfig;
@@ -56,6 +57,7 @@ class FactionServiceImplRoleManagementTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        com.pvpindex.factions.UpgradeTestSupport.disable(config);
         lenient().when(fileCfg.getString("type", "h2")).thenReturn("h2");
         lenient().when(fileCfg.getString("h2.file", "data/factions")).thenReturn("factions");
         dbManager = new DatabaseManager();
@@ -87,6 +89,50 @@ class FactionServiceImplRoleManagementTest {
         if (dbManager != null && dbManager.isInitialized()) {
             dbManager.close();
         }
+    }
+
+    @Test
+    @DisplayName("raid freeze blocks roster changes until the deadline expires")
+    void raidFreezeLocksRoster() throws Exception {
+        final String factionId = service.getFactionByPlayer(ownerId).orElseThrow().getId();
+        when(config.isRaidAntiAbuseEnabled()).thenReturn(true);
+        when(config.isRaidRosterLockEnabled()).thenReturn(true);
+        when(config.getFactionFreezeSeconds()).thenReturn(60);
+        RaidRules.onDeath(repos, config, factionId, System.currentTimeMillis());
+        final UUID newcomer = UUID.randomUUID();
+
+        assertFalse(service.joinFaction(factionId, newcomer));
+        assertFalse(service.removeMember(factionId, memberId));
+        assertFalse(service.kickMember(ownerId, memberId));
+        assertFalse(service.mergeFaction(factionId, "another-faction", ownerId));
+        assertEquals(factionId, repos.players().find(memberId.toString()).orElseThrow().getFactionId());
+
+        final var state = repos.raidStates().state(factionId).orElseThrow();
+        state.setFreezeUntil(1);
+        repos.raidStates().save(state);
+        assertTrue(service.removeMember(factionId, memberId));
+        assertTrue(service.joinFaction(factionId, newcomer));
+    }
+
+    @Test
+    @DisplayName("a blocked invite remains available until the roster unlocks")
+    void inviteSurvivesRaidFreeze() throws Exception {
+        final String factionId = service.getFactionByPlayer(ownerId).orElseThrow().getId();
+        final UUID invitee = UUID.randomUUID();
+        final InviteServiceImpl invites = new InviteServiceImpl(service, repos, config, Logger.getLogger("test"));
+        assertTrue(invites.sendInvite(factionId, ownerId, invitee));
+        when(config.isRaidAntiAbuseEnabled()).thenReturn(true);
+        when(config.isRaidRosterLockEnabled()).thenReturn(true);
+        when(config.getFactionFreezeSeconds()).thenReturn(60);
+        RaidRules.onDeath(repos, config, factionId, System.currentTimeMillis());
+
+        assertTrue(invites.acceptInvite(factionId, invitee).isEmpty());
+        assertTrue(repos.invitations().findByFactionAndInvitee(factionId, invitee.toString()).isPresent());
+        final var state = repos.raidStates().state(factionId).orElseThrow();
+        state.setFreezeUntil(1);
+        repos.raidStates().save(state);
+        assertTrue(invites.acceptInvite(factionId, invitee).isPresent());
+        assertTrue(repos.invitations().findByFactionAndInvitee(factionId, invitee.toString()).isEmpty());
     }
 
     @Test

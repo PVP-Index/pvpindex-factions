@@ -20,9 +20,9 @@ import org.mockito.Mockito;
  * {@linkplain #close() closed} after the test to release resources.
  *
  * <ul>
- *   <li>{@link #mock()} — pure Mockito mock, no I/O.</li>
- *   <li>{@link #h2()} — fresh embedded H2 in a temp dir, always available.</li>
- *   <li>{@link #newMysql()} — MySQL connection; only call when
+ *   <li>{@link #mock()} - pure Mockito mock, no I/O.</li>
+ *   <li>{@link #h2()} - fresh embedded H2 in a temp dir, always available.</li>
+ *   <li>{@link #newMysql()} - MySQL connection; only call when
  *       {@link #isMysqlConfigured()} returns {@code true}.</li>
  * </ul>
  */
@@ -66,6 +66,11 @@ public final class TestDatabase implements AutoCloseable {
     /** Returns the underlying JDBC store, or {@code null} for the mock fixture. */
     public com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore store() {
         return dbManager == null ? null : dbManager.getStore();
+    }
+
+    /** Returns the JDBC data source for integration tests, or null for a mock fixture. */
+    public javax.sql.DataSource dataSource() {
+        return dbManager == null ? null : dbManager.getDataSource();
     }
 
     /** Returns the storage type backing this fixture. */

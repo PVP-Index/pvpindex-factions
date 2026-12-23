@@ -47,7 +47,7 @@ public class FactionsTeamsService implements TeamsService {
     }
 
     // -------------------------------------------------------------------------
-    // Simple delegation — read-only queries
+    // Simple delegation - read-only queries
     // -------------------------------------------------------------------------
 
     @Override
@@ -122,7 +122,7 @@ public class FactionsTeamsService implements TeamsService {
     }
 
     // -------------------------------------------------------------------------
-    // Mutations — delegate to impl then fire TeamsAPI events
+    // Mutations - delegate to impl then fire TeamsAPI events
     // -------------------------------------------------------------------------
 
     @Override

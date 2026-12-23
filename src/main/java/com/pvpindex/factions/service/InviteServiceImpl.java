@@ -14,7 +14,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Core invite business logic — no TeamsAPI dependency.
+ * Core invite business logic - no TeamsAPI dependency.
  *
  * <p>Accepts or declines invites and delegates member addition to
  * {@link FactionServiceImpl#joinFaction}.
@@ -96,8 +96,7 @@ public class InviteServiceImpl implements InviteService {
                 return Optional.empty();
             }
 
-            // Delete invite, then let joinFaction handle its own transaction
-            repos.invitations().delete(invite.get().getId());
+            // joinFaction removes invitations inside its transaction after validation.
             final boolean joined = factionService.joinFaction(factionId, playerUUID);
             if (!joined) {
                 return Optional.empty();
@@ -202,16 +201,17 @@ public class InviteServiceImpl implements InviteService {
     @Override
     public int pruneAllExpiredInvites() {
         try {
-            final List<FactionModel> factions = repos.factions().findAll();
+            final long ttl = Math.max(1, config.getInviteTtlHours()) * 60L * 60L * 1000L;
+            final long cutoff = System.currentTimeMillis() - ttl - 1;
             int removed = 0;
-            for (final FactionModel faction : factions) {
-                final List<InvitationModel> invites = repos.invitations().findByFactionId(faction.getId());
-                for (final InvitationModel invite : invites) {
-                    if (!isActive(invite)) {
-                        repos.invitations().delete(invite.getId());
-                        removed++;
-                    }
+            while (true) {
+                final List<String> ids = repos.invitations().findCreatedAtOrBefore(cutoff, 500)
+                    .stream().map(InvitationModel::getId).toList();
+                if (ids.isEmpty()) {
+                    break;
                 }
+                repos.invitations().deleteAll(ids);
+                removed += ids.size();
             }
             return removed;
         } catch (StorageException e) {

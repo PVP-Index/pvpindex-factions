@@ -3,7 +3,6 @@ package com.pvpindex.factions.command.sub;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.command.CommandContext;
 import com.pvpindex.factions.command.FactionCommand;
-import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.util.MsgUtil;
@@ -15,6 +14,8 @@ import org.bukkit.entity.Player;
 
 /** {@code /f map [on|off|once] [--size=<size>]}. */
 public final class CmdMap extends FactionCommand {
+
+    static final int MAX_RADIUS = 10;
 
     public CmdMap() {
         super("map");
@@ -49,6 +50,11 @@ public final class CmdMap extends FactionCommand {
                     "<red>Map size must be a number.");
                 return;
             }
+            if (parsedSize > MAX_RADIUS) {
+                MsgUtil.sendKey(player, "map.error.size-large",
+                    "<red>Map radius must be at most {max}.", "max", String.valueOf(MAX_RADIUS));
+                return;
+            }
             if (parsedSize < 1) {
                 MsgUtil.sendKey(player, "map.error.size-small",
                     "<red>Map size must be at least 1.");
@@ -76,7 +82,7 @@ public final class CmdMap extends FactionCommand {
         }
         final int radius = parsedSize != null
             ? parsedSize
-            : Math.max(1, ctx.getConfig().getMapOnceRadius());
+            : Math.min(MAX_RADIUS, Math.max(1, ctx.getConfig().getMapOnceRadius()));
         renderOnce(ctx, player, radius);
     }
 
@@ -156,15 +162,15 @@ public final class CmdMap extends FactionCommand {
                 + "<click:run_command:'/f map once'><white>\u25a0</white></click></hover>";
         }
         try {
-            final Optional<BoardEntry> entry = ctx.getRepos().board().findByChunk(world, x, z);
-            if (entry.isEmpty()) {
+            final Optional<String> owner = ctx.getRepos().board().factionIdAt(world, x, z);
+            if (owner.isEmpty()) {
                 final String claimCmd = "/f claim at " + x + " " + z;
                 return "<hover:show_text:'<gray>Wilderness</gray><newline>"
                     + locationHint + "<newline><green>Click to claim this chunk'>"
                     + "<click:run_command:'" + claimCmd
                     + "'><dark_gray>\u25a0</dark_gray></click></hover>";
             }
-            final String factionId = entry.get().getFactionId();
+            final String factionId = owner.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId)) {
                 return "<hover:show_text:'<aqua>Safezone</aqua><newline>"
                     + locationHint + "'><aqua>\u25a0</aqua></hover>";

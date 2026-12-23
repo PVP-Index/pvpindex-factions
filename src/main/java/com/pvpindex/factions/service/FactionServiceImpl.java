@@ -34,7 +34,7 @@ import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Core faction business logic — no TeamsAPI dependency.
+ * Core faction business logic - no TeamsAPI dependency.
  *
  * <p>This class is the single source of truth for faction mutations. It fires
  * only internal faction events (e.g. {@link FactionCreateEvent}). When TeamsAPI
@@ -78,6 +78,14 @@ public class FactionServiceImpl implements FactionService {
 
     public Plugin getPlugin() {
         return plugin;
+    }
+
+    private void deleteRaidState(final String factionId) {
+        try {
+            repos.raidStates().delete(factionId);
+        } catch (StorageException e) {
+            logger.log(Level.WARNING, "Failed to clean up raid state for " + factionId, e);
+        }
     }
 
     public Repositories getRepos() {
@@ -145,7 +153,7 @@ public class FactionServiceImpl implements FactionService {
     public Optional<FactionModel> createFaction(final String name, final UUID ownerUUID) {
         try {
             if (repos.factions().findByName(name).isPresent()) {
-                return Optional.empty();  // name taken — caller shows "already taken" message
+                return Optional.empty();  // name taken - caller shows "already taken" message
             }
 
             final String factionId = UUID.randomUUID().toString();
@@ -191,7 +199,7 @@ public class FactionServiceImpl implements FactionService {
                 owner.setJoinedAt(System.currentTimeMillis());
                 owner.setPower(0.0);
                 owner.setPowerBoost(0.0);
-                owner.setLastActivity(0L);
+                owner.setLastActivity(System.currentTimeMillis());
                 owner.setOverriding(false);
                 owner.setTerritoryTitles(true);
                 owner.setTitle(owner.getTitle() == null ? "" : owner.getTitle());
@@ -211,6 +219,12 @@ public class FactionServiceImpl implements FactionService {
 
     @Override
     public boolean disbandFaction(final String factionId) {
+        synchronized (FactionLocks.lock(factionId)) {
+            return disbandFactionLocked(factionId);
+        }
+    }
+
+    private boolean disbandFactionLocked(final String factionId) {
         try {
             final Optional<FactionModel> opt = repos.factions().find(factionId);
             if (opt.isEmpty()) {
@@ -221,6 +235,8 @@ public class FactionServiceImpl implements FactionService {
 
             try {
                 repos.factions().transaction(() -> {
+                    repos.missions().deleteFaction(factionId);
+                    repos.upgrades().delete(factionId);
                     repos.board().deleteByFactionId(factionId);
                     repos.warps().deleteByFactionId(factionId);
                     repos.teamChests().deleteByFactionId(factionId);
@@ -233,17 +249,23 @@ public class FactionServiceImpl implements FactionService {
             } finally {
                 resyncClaimIndex();
             }
+            config.upgrades().remove(factionId);
+            deleteRaidState(factionId);
 
             return true;
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to disband faction " + factionId, e);
             return false;
         }
+
     }
 
     @Override
     public boolean removeMember(final String factionId, final UUID playerUUID) {
         try {
+            if (RaidRules.rosterLocked(repos, config, factionId)) {
+                return false;
+            }
             final Optional<FactionModel> faction = repos.factions().find(factionId);
             if (faction.isEmpty()) {
                 return false;
@@ -311,6 +333,9 @@ public class FactionServiceImpl implements FactionService {
             final String actorFaction = actorPm.get().getFactionId();
             final String targetFaction = targetPm.get().getFactionId();
             if (actorFaction == null || !actorFaction.equals(targetFaction)) {
+                return false;
+            }
+            if (RaidRules.rosterLocked(repos, config, actorFaction)) {
                 return false;
             }
 
@@ -492,12 +517,12 @@ public class FactionServiceImpl implements FactionService {
 
     @Override
     public boolean isFactionFull(final String factionId) {
-        final int maxMembers = config.getMaxMembers();
+        final int maxMembers = config.upgrades().members(factionId, config.getMaxMembers());
         if (maxMembers <= 0) {
             return false;
         }
         try {
-            return repos.players().findByFactionId(factionId).size() >= maxMembers;
+            return repos.players().countByFactionId(factionId) >= maxMembers;
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to check member count for faction " + factionId, e);
             return false;
@@ -862,7 +887,20 @@ public class FactionServiceImpl implements FactionService {
 
     @Override
     public boolean mergeFaction(final String senderFactionId, final String targetFactionId, final UUID actorUUID) {
+        final var locks = FactionLocks.pair(senderFactionId, targetFactionId);
+        synchronized (locks.first()) {
+            synchronized (locks.second()) {
+                return mergeFactionLocked(senderFactionId, targetFactionId, actorUUID);
+            }
+        }
+    }
+
+    private boolean mergeFactionLocked(final String senderFactionId, final String targetFactionId, final UUID actorUUID) {
         try {
+            if (RaidRules.rosterLocked(repos, config, senderFactionId)
+                    || RaidRules.rosterLocked(repos, config, targetFactionId)) {
+                return false;
+            }
             final Optional<FactionModel> senderOpt = repos.factions().find(senderFactionId);
             final Optional<FactionModel> targetOpt = repos.factions().find(targetFactionId);
             if (senderOpt.isEmpty() || targetOpt.isEmpty()) {
@@ -883,8 +921,38 @@ public class FactionServiceImpl implements FactionService {
                 .map(pm -> UUID.fromString(pm.getId()))
                 .toList();
 
+            final var sourceUpgrades = repos.upgrades().find(senderFactionId).orElse(null);
+            final var existingTargetUpgrades = repos.upgrades().find(targetFactionId).orElse(null);
+            final int memberLevel = Math.max(
+                sourceUpgrades == null ? 0 : sourceUpgrades.getUpgradeLevel(UpgradeType.MEMBERS),
+                existingTargetUpgrades == null ? 0 : existingTargetUpgrades.getUpgradeLevel(UpgradeType.MEMBERS));
+            final int memberLimit = config.upgrades().membersAtLevel(config.getMaxMembers(), memberLevel);
+            if (memberLimit > 0 && (long) repos.players().countByFactionId(senderFactionId)
+                    + repos.players().countByFactionId(targetFactionId) > memberLimit) {
+                return false;
+            }
             try {
                 repos.factions().transaction(() -> {
+                    if (sourceUpgrades != null) {
+                        if (config.isDtrMode()) {
+                            final var raid = repos.raidStates().state(targetFactionId).orElse(null);
+                            if (raid != null) {
+                                final long now = System.currentTimeMillis();
+                                raid.setDtr(RaidRules.dtr(raid, config, now, targetFactionId));
+                                raid.setDtrUpdated(now);
+                                repos.raidStates().save(raid);
+                            }
+                        }
+                        final var targetUpgrades = existingTargetUpgrades == null
+                            ? new com.pvpindex.factions.data.model.FactionUpgradeModel(targetFactionId)
+                            : existingTargetUpgrades;
+                        for (final var type : UpgradeType.values()) {
+                            targetUpgrades.setUpgradeLevel(type, Math.max(targetUpgrades.getUpgradeLevel(type),
+                                sourceUpgrades.getUpgradeLevel(type)));
+                        }
+                        repos.upgrades().save(targetUpgrades);
+                        repos.upgrades().delete(senderFactionId);
+                    }
                     // Transfer bank balance
                     targetFaction.setMoney(targetFaction.getMoney() + senderFaction.getMoney());
                     repos.factions().save(targetFaction);
@@ -909,17 +977,24 @@ public class FactionServiceImpl implements FactionService {
                         repos.players().save(pm);
                     }
 
-                    // Clean up sender faction (no disbandFaction() — assets already transferred)
+                    // Clean up sender faction (no disbandFaction() - assets already transferred)
                     repos.invitations().deleteByFactionId(senderFactionId);
                     repos.mergeRequests().deleteBySenderFactionId(senderFactionId);
                     repos.mergeRequests().deleteByTargetFactionId(senderFactionId);
                     repos.ranks().deleteByFactionId(senderFactionId);
                     clearIncomingRelations(senderFactionId);
+                    repos.missions().deleteFaction(senderFactionId);
                     repos.factions().delete(senderFactionId);
                 });
             } finally {
                 resyncClaimIndex();
             }
+            config.upgrades().remove(senderFactionId);
+            final var mergedUpgrades = repos.upgrades().find(targetFactionId).orElse(null);
+            if (mergedUpgrades != null) {
+                config.upgrades().update(mergedUpgrades);
+            }
+            deleteRaidState(senderFactionId);
 
             // Fire join events for migrated players outside the transaction
             for (final UUID playerUUID : migratedPlayers) {
@@ -932,6 +1007,7 @@ public class FactionServiceImpl implements FactionService {
             logger.log(Level.SEVERE, "Failed to merge faction " + senderFactionId + " into " + targetFactionId, e);
             return false;
         }
+
     }
 
     // -------------------------------------------------------------------------
@@ -948,7 +1024,16 @@ public class FactionServiceImpl implements FactionService {
      * @return {@code true} if the player was added successfully.
      */
     public boolean joinFaction(final String factionId, final UUID playerUUID) {
+        synchronized (FactionLocks.lock(factionId)) {
+            return joinFactionLocked(factionId, playerUUID);
+        }
+    }
+
+    private boolean joinFactionLocked(final String factionId, final UUID playerUUID) {
         try {
+            if (RaidRules.rosterLocked(repos, config, factionId)) {
+                return false;
+            }
             final Optional<FactionModel> faction = repos.factions().find(factionId);
             if (faction.isEmpty()) {
                 return false;
@@ -958,9 +1043,9 @@ public class FactionServiceImpl implements FactionService {
                 return false;
             }
             // Enforce member cap (0 = unlimited)
-            final int maxMembers = config.getMaxMembers();
+            final int maxMembers = config.upgrades().members(factionId, config.getMaxMembers());
             if (maxMembers > 0
-                    && repos.players().findByFactionId(factionId).size() >= maxMembers) {
+                    && repos.players().countByFactionId(factionId) >= maxMembers) {
                 return false;
             }
             final String playerId = playerUUID.toString();
@@ -970,6 +1055,7 @@ public class FactionServiceImpl implements FactionService {
                 pm.setFactionId(factionId);
                 pm.setRankId(defaultRank.get().getId());
                 pm.setJoinedAt(System.currentTimeMillis());
+                pm.setLastActivity(System.currentTimeMillis());
                 repos.players().save(pm);
                 repos.invitations().deleteByInviteeId(playerId);
             });

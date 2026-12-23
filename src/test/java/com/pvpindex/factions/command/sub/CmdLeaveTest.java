@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdLeave — /f leave")
+@DisplayName("CmdLeave - /f leave")
 class CmdLeaveTest extends CommandTestBase {
 
 
@@ -48,7 +48,7 @@ class CmdLeaveTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — member leaves faction")
+    @DisplayName("success - member leaves faction")
     void testLeaveSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.isOwner(uuid)).thenReturn(false);
@@ -63,7 +63,7 @@ class CmdLeaveTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -77,7 +77,7 @@ class CmdLeaveTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("owner can't leave — rejected")
+    @DisplayName("owner can't leave - rejected")
     void testOwnerCannotLeave() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.isOwner(uuid)).thenReturn(true);
@@ -92,7 +92,7 @@ class CmdLeaveTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("removeMember fails — failure message shown")
+    @DisplayName("removeMember fails - failure message shown")
     void testRemoveFails() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.isOwner(uuid)).thenReturn(false);

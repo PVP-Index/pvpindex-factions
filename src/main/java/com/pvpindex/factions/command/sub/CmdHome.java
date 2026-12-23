@@ -9,7 +9,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-/** {@code /f home} — teleport to faction home. */
+/** {@code /f home} - teleport to faction home. */
 public final class CmdHome extends FactionCommand {
 
     private final FactionService factionService;

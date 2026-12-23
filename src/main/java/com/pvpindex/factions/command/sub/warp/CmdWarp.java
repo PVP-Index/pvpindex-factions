@@ -17,7 +17,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f warp [set|delete|<name>]} — Warp group command.
+ * {@code /f warp [set|delete|<name>]} - Warp group command.
  *
  * <p>Children handle {@code set} and {@code delete}. When the first argument
  * does not match a child, {@link #perform} treats it as a warp name and

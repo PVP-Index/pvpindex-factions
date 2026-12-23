@@ -14,7 +14,7 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f flag set <flag> [on|off]} — Toggle or explicitly set a faction flag.
+ * {@code /f flag set <flag> [on|off]} - Toggle or explicitly set a faction flag.
  *
  * <p>Requires officer-or-above. If no value is given the flag is toggled.
  */

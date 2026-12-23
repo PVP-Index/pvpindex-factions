@@ -41,6 +41,14 @@ public final class FoliaTaskScheduler implements TaskScheduler {
     }
 
     @Override
+    public void runSyncForPlayer(final Player player, final Runnable task, final Runnable retired) {
+        final ScheduledTask result = player.getScheduler().run(plugin, s -> task.run(), retired);
+        if (result == null) {
+            retired.run();
+        }
+    }
+
+    @Override
     public void runSyncLater(final Runnable task, final long delayTicks) {
         Bukkit.getGlobalRegionScheduler().runDelayed(plugin, s -> task.run(), delayTicks);
     }

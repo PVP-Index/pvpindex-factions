@@ -24,7 +24,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdFly — /f fly")
+@DisplayName("CmdFly - /f fly")
 class CmdFlyTest extends CommandTestBase {
 
 
@@ -46,7 +46,7 @@ class CmdFlyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — fly enabled")
+    @DisplayName("success - fly enabled")
     void testFlyEnabled() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(config.isFlyEnabled()).thenReturn(true);
@@ -65,7 +65,7 @@ class CmdFlyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — fly disabled")
+    @DisplayName("success - fly disabled")
     void testFlyDisabled() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(config.isFlyEnabled()).thenReturn(true);
@@ -85,7 +85,7 @@ class CmdFlyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -99,7 +99,7 @@ class CmdFlyTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("fly feature disabled — rejected")
+    @DisplayName("fly feature disabled - rejected")
     void testFlyFeatureDisabled() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(config.isFlyEnabled()).thenReturn(false);

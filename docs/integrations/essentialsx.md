@@ -35,7 +35,7 @@ instead of the native Bukkit `player.teleport()` call.
 3. Restart the server.
 4. Check the startup log for:
    ```
-   EssentialsX 2.x.x detected — home/warp teleport interop enabled.
+   EssentialsX 2.x.x detected - home/warp teleport interop enabled.
    ```
 
 ## Verify

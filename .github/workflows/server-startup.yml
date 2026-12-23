@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   startup:
-    name: Startup smoke — ${{ matrix.platform }} ${{ matrix.mc }}
+    name: Startup smoke - ${{ matrix.platform }} ${{ matrix.mc }}
     runs-on: ubuntu-latest
     # Spigot (BuildTools) can take ~20 min on a cold cache; 25 min covers all three.
     timeout-minutes: 25
@@ -126,7 +126,7 @@ jobs:
           java -Xmx768M -Xms256M -jar server.jar nogui > server.log 2>&1 &
           SERVER_PID=$!
 
-          echo "Server started (PID $SERVER_PID) — waiting for plugin to come online…"
+          echo "Server started (PID $SERVER_PID) - waiting for plugin to come online…"
           TIMEOUT=180
           ELAPSED=0
           RESULT=timeout

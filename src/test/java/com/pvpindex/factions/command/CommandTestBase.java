@@ -49,6 +49,7 @@ public abstract class CommandTestBase {
      */
     @BeforeEach
     void setUpBasePermissions() {
+        com.pvpindex.factions.UpgradeTestSupport.disable(config);
         lenient().when(player.hasPermission(anyString())).thenReturn(true);
     }
 

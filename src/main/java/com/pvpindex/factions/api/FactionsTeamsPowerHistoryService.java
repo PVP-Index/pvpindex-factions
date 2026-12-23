@@ -52,7 +52,7 @@ public class FactionsTeamsPowerHistoryService implements TeamsPowerHistoryServic
     }
 
     // -------------------------------------------------------------------------
-    // Read — player
+    // Read - player
     // -------------------------------------------------------------------------
 
     @Override
@@ -97,7 +97,7 @@ public class FactionsTeamsPowerHistoryService implements TeamsPowerHistoryServic
     }
 
     // -------------------------------------------------------------------------
-    // Read — team
+    // Read - team
     // -------------------------------------------------------------------------
 
     @Override

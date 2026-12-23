@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdMergeAccept — /f merge accept <faction>")
+@DisplayName("CmdMergeAccept - /f merge accept <faction>")
 class CmdMergeAcceptTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -51,7 +51,7 @@ class CmdMergeAcceptTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("acceptor not in faction — error")
+    @DisplayName("acceptor not in faction - error")
     void testAcceptorNotInFaction() {
         when(factionService.getFactionByPlayer(playerUUID)).thenReturn(Optional.empty());
 
@@ -61,7 +61,7 @@ class CmdMergeAcceptTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("acceptor is not officer — error")
+    @DisplayName("acceptor is not officer - error")
     void testAcceptorNotOfficer() {
         when(factionService.isOfficerOrAbove(playerUUID)).thenReturn(false);
 
@@ -71,7 +71,7 @@ class CmdMergeAcceptTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("sender faction not found — error")
+    @DisplayName("sender faction not found - error")
     void testSenderNotFound() {
         when(factionService.getFactionByName("Unknown")).thenReturn(Optional.empty());
 
@@ -81,7 +81,7 @@ class CmdMergeAcceptTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("no pending request — error")
+    @DisplayName("no pending request - error")
     void testNoPendingRequest() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(senderFaction));
         when(mergeService.acceptMergeRequest(senderFactionId, targetFactionId, playerUUID))
@@ -93,7 +93,7 @@ class CmdMergeAcceptTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — merge completed")
+    @DisplayName("success - merge completed")
     void testSuccess() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(senderFaction));
         when(mergeService.acceptMergeRequest(senderFactionId, targetFactionId, playerUUID))

@@ -34,7 +34,18 @@ public class PlayerModel extends Model {
     );
 
     public PlayerModel(final String id) {
+        this(id, true);
+    }
+
+    public static PlayerModel empty(final String id) {
+        return new PlayerModel(id, false);
+    }
+
+    private PlayerModel(final String id, final boolean defaults) {
         super(id);
+        if (!defaults) {
+            return;
+        }
         // Ensure NOT NULL database columns always have explicit values on first save.
         setPowerBoost(0.0);
         setPower(0.0);

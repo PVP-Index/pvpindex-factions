@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Internal merge-request service — no TeamsAPI dependency.
+ * Internal merge-request service - no TeamsAPI dependency.
  *
  * <p>A merge request is initiated by an officer+ of the sender faction and
  * must be explicitly accepted by an officer+ of the target faction. Accepting

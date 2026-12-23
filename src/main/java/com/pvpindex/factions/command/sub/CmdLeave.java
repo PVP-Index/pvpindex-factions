@@ -8,7 +8,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f leave} — Leave your current faction. */
+/** {@code /f leave} - Leave your current faction. */
 public final class CmdLeave extends FactionCommand {
 
     private final FactionService factionService;

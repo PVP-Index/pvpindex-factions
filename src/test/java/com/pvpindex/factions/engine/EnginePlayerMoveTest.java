@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 import com.github.ezframework.jaloquent.exception.StorageException;
@@ -17,14 +18,12 @@ import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.data.repository.BoardRepository;
 import com.pvpindex.factions.data.repository.FactionRepository;
 import com.pvpindex.factions.data.repository.PlayerRepository;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
@@ -64,8 +63,6 @@ class EnginePlayerMoveTest {
     @Mock private Player player;
     @Mock private World world;
     @Mock private World otherWorld;
-    @Mock private Chunk fromChunk;
-    @Mock private Chunk toChunk;
     @Mock private Location from;
     @Mock private Location to;
     private PlayerMoveEvent event;
@@ -91,16 +88,12 @@ class EnginePlayerMoveTest {
         when(event.getPlayer()).thenReturn(player);
         when(event.getFrom()).thenReturn(from);
         when(event.getTo()).thenReturn(to);
-        when(from.getChunk()).thenReturn(fromChunk);
-        when(to.getChunk()).thenReturn(toChunk);
-        when(fromChunk.getWorld()).thenReturn(world);
-        when(toChunk.getWorld()).thenReturn(world);
+        when(from.getWorld()).thenReturn(world);
+        when(to.getWorld()).thenReturn(world);
+        when(to.getBlockX()).thenReturn(16);
+
         when(world.getName()).thenReturn("world");
         when(otherWorld.getName()).thenReturn("nether");
-        when(fromChunk.getX()).thenReturn(0);
-        when(fromChunk.getZ()).thenReturn(0);
-        when(toChunk.getX()).thenReturn(1);
-        when(toChunk.getZ()).thenReturn(0);
 
         when(board.factionIdAt(anyString(), anyInt(), anyInt())).thenReturn(Optional.empty());
 
@@ -129,7 +122,7 @@ class EnginePlayerMoveTest {
     @Test
     @DisplayName("moving inside the same chunk sends nothing and does no lookups")
     void sameChunkIgnored() throws StorageException {
-        when(to.getChunk()).thenReturn(fromChunk);
+        when(to.getBlockX()).thenReturn(0);
 
         engine.onMove(event);
 
@@ -140,7 +133,7 @@ class EnginePlayerMoveTest {
     @Test
     @DisplayName("crossing between worlds is ignored")
     void differentWorldIgnored() {
-        when(toChunk.getWorld()).thenReturn(otherWorld);
+        when(to.getWorld()).thenReturn(otherWorld);
 
         engine.onMove(event);
 
@@ -217,7 +210,8 @@ class EnginePlayerMoveTest {
     @DisplayName("entering a faction claim shows the faction name")
     void enterClaimedTerritory() throws StorageException {
         claimTo(FACTION_ID);
-        when(players.findByFactionId(FACTION_ID)).thenReturn(List.of());
+        when(players.displayMetrics(FACTION_ID)).thenReturn(
+            new com.pvpindex.factions.data.repository.PlayerRepository.FactionMetrics(0, 0, 0));
         when(board.countByFactionId(FACTION_ID)).thenReturn(3);
 
         engine.onMove(event);
@@ -245,7 +239,8 @@ class EnginePlayerMoveTest {
         claimTo(FACTION_ID);
         final PlayerModel member = new PlayerModel(UUID.randomUUID().toString());
         member.setPower(4.0);
-        when(players.findByFactionId(FACTION_ID)).thenReturn(List.of(member));
+        when(players.displayMetrics(FACTION_ID)).thenReturn(
+            new com.pvpindex.factions.data.repository.PlayerRepository.FactionMetrics(1, 4, 4));
         when(board.countByFactionId(FACTION_ID)).thenReturn(1);
         final OfflinePlayer owner = org.mockito.Mockito.mock(OfflinePlayer.class);
         when(owner.getName()).thenReturn("Steve");
@@ -260,8 +255,20 @@ class EnginePlayerMoveTest {
     }
 
     @Test
+    @DisplayName("territory transitions reuse ownership lookups without loading chunks")
+    void reusesOwnership() throws StorageException {
+        claimTo(FactionModel.SAFEZONE_ID);
+        engine.onMove(event);
+        verify(board, times(1)).factionIdAt("world", 0, 0);
+        verify(board, times(1)).factionIdAt("world", 1, 0);
+        verify(from, never()).getChunk();
+        verify(to, never()).getChunk();
+    }
+
+    @Test
     @DisplayName("storage failures are swallowed (logged) and nothing is sent")
     void storageFailureSwallowed() throws StorageException {
+        claimTo(FACTION_ID);
         when(players.find(anyString())).thenThrow(new StorageException("boom"));
 
         engine.onMove(event);

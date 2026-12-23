@@ -85,6 +85,24 @@ class EngineAutoTerritoryTest {
     }
 
     @Test
+    void offModeDoesNotResolveChunks() {
+        when(modeCache.getMode(playerId)).thenReturn(AutoTerritoryMode.OFF);
+
+        engine.onMove(new PlayerMoveEvent(player, from, to));
+
+        verify(world, never()).getChunkAt(any(Location.class));
+    }
+
+    @Test
+    void movementWithinChunkDoesNotClaim() {
+        when(modeCache.getMode(playerId)).thenReturn(AutoTerritoryMode.CLAIM);
+
+        engine.onMove(new PlayerMoveEvent(player, from, new Location(world, 15, 64, 15)));
+
+        verify(chunkChange, never()).claim(eq(player), any(Chunk.class));
+    }
+
+    @Test
     void testHydrateOnJoin() {
         engine.onJoin(new PlayerJoinEvent(player, "join"));
 

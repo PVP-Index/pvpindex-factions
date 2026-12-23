@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * {@code /fa audit <faction> [page] [--action=<action>]} — admin audit log view.
+ * {@code /fa audit <faction> [page] [--action=<action>]} - admin audit log view.
  *
  * <p>Admins can view the audit log of any faction and optionally filter by
  * action type. Console-friendly: does not require the sender to be a player.

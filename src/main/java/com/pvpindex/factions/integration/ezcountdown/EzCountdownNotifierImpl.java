@@ -72,7 +72,7 @@ public final class EzCountdownNotifierImpl implements EzCountdownSender {
             try {
                 result.add(DisplayType.valueOf(name.toUpperCase(java.util.Locale.ROOT)));
             } catch (IllegalArgumentException ignored) {
-                logger.warning("EzCountdown: unknown display type '" + name + "' — skipping.");
+                logger.warning("EzCountdown: unknown display type '" + name + "' - skipping.");
             }
         }
         return result.isEmpty() ? EnumSet.of(DisplayType.ACTION_BAR) : result;

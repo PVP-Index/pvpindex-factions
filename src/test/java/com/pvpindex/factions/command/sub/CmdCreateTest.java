@@ -33,7 +33,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdCreate — /f create <name>")
+@DisplayName("CmdCreate - /f create <name>")
 class CmdCreateTest extends CommandTestBase {
 
 
@@ -59,7 +59,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — creates faction and confirms")
+    @DisplayName("success - creates faction and confirms")
     void testCreateSuccess() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.createFaction(eq("Alpha"), eq(uuid))).thenReturn(Optional.of(faction));
@@ -73,7 +73,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("already in faction — rejected")
+    @DisplayName("already in faction - rejected")
     void testAlreadyInFaction() {
         when(factionService.isInFaction(uuid)).thenReturn(true);
 
@@ -87,7 +87,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name too short — rejected")
+    @DisplayName("name too short - rejected")
     void testNameTooShort() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
 
@@ -101,7 +101,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("name too long — rejected")
+    @DisplayName("name too long - rejected")
     void testNameTooLong() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
 
@@ -114,7 +114,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("createFaction returns empty — name already taken message shown")
+    @DisplayName("createFaction returns empty - name already taken message shown")
     void testCreateFails() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.createFaction(anyString(), eq(uuid))).thenReturn(Optional.empty());
@@ -151,7 +151,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("createFaction throws — internal error message shown")
+    @DisplayName("createFaction throws - internal error message shown")
     void testCreateDbError() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.createFaction(anyString(), eq(uuid)))
@@ -166,7 +166,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("missing arg — usage shown")
+    @DisplayName("missing arg - usage shown")
     void testMissingArg() {
         cmd.execute(ctx());
 
@@ -177,7 +177,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("console sender — rejected")
+    @DisplayName("console sender - rejected")
     void testConsoleSender() {
         final CommandSender console = org.mockito.Mockito.mock(CommandSender.class);
         org.mockito.Mockito.lenient().when(console.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
@@ -192,7 +192,7 @@ class CmdCreateTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no permission — rejected")
+    @DisplayName("no permission - rejected")
     void testNoPermission() {
         when(player.hasPermission("factions.cmd.create")).thenReturn(false);
 

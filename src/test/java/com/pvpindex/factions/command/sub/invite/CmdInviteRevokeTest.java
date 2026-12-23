@@ -30,7 +30,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInviteRevoke — /f invite revoke <player>")
+@DisplayName("CmdInviteRevoke - /f invite revoke <player>")
 class CmdInviteRevokeTest extends CommandTestBase {
 
 
@@ -68,7 +68,7 @@ class CmdInviteRevokeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — invite revoked")
+    @DisplayName("success - invite revoked")
     void testRevokeSuccess() {
         when(factionService.isInFaction(actorId)).thenReturn(true);
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);
@@ -87,7 +87,7 @@ class CmdInviteRevokeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.isInFaction(actorId)).thenReturn(false);
 
@@ -101,7 +101,7 @@ class CmdInviteRevokeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.getFactionByPlayer(actorId)).thenReturn(Optional.of(faction));
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(false);
@@ -116,7 +116,7 @@ class CmdInviteRevokeTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no invite found — error message shown")
+    @DisplayName("no invite found - error message shown")
     void testNoInvite() {
         when(factionService.isInFaction(actorId)).thenReturn(true);
         when(factionService.isOfficerOrAbove(actorId)).thenReturn(true);

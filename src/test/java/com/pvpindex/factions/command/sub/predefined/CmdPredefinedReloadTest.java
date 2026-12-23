@@ -20,7 +20,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPredefinedReload — /f predefined reload")
+@DisplayName("CmdPredefinedReload - /f predefined reload")
 class CmdPredefinedReloadTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -38,7 +38,7 @@ class CmdPredefinedReloadTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("manager not set — not available message")
+    @DisplayName("manager not set - not available message")
     void testManagerNotAvailable() {
         cmd.execute(ctx());
 
@@ -46,7 +46,7 @@ class CmdPredefinedReloadTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("manager present — success message sent")
+    @DisplayName("manager present - success message sent")
     void testReloadSuccess() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", false);

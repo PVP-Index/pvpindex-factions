@@ -12,7 +12,7 @@ import java.util.Map;
  */
 public class FactionModel extends Model {
 
-    /** Repository prefix — used as the {@link com.github.ezframework.jaloquent.model.TableRegistry} key. */
+    /** Repository prefix - used as the {@link com.github.ezframework.jaloquent.model.TableRegistry} key. */
     public static final String PREFIX = "factions";
 
     /**
@@ -39,7 +39,9 @@ public class FactionModel extends Model {
         Map.entry("home_pitch", "FLOAT"),
         Map.entry("is_raidable", "TINYINT NOT NULL DEFAULT 0"),
         Map.entry("shield_start_hour", "INT"),
-        Map.entry("shield_duration_hours", "INT NOT NULL DEFAULT 0")
+        Map.entry("shield_duration_hours", "INT NOT NULL DEFAULT 0"),
+        Map.entry("shield_days", "INT NOT NULL DEFAULT 127"),
+        Map.entry("shield_changed_at", "BIGINT NOT NULL DEFAULT 0")
     );
 
     /** Special sentinel ID for the "wilderness" (no faction). */
@@ -52,13 +54,26 @@ public class FactionModel extends Model {
     public static final String WARZONE_ID = "WARZONE";
 
     public FactionModel(final String id) {
+        this(id, true);
+    }
+
+    public static FactionModel empty(final String id) {
+        return new FactionModel(id, false);
+    }
+
+    private FactionModel(final String id, final boolean defaults) {
         super(id);
+        if (!defaults) {
+            return;
+        }
         // Ensure NOT NULL database columns always have explicit values on first save,
         // matching the column DEFAULT declarations in COLUMNS. Jaloquent serialises all
-        // registered columns in the INSERT, so any unset column is passed as NULL — the
+        // registered columns in the INSERT, so any unset column is passed as NULL - the
         // database DEFAULT is ignored and the NOT NULL constraint fires (H2 error 23502).
         setRaidable(false);
         setShieldDurationHours(0);
+        setShieldDays(127);
+        setShieldChangedAt(0);
         setPowerBoost(0.0);
         setMoney(0.0);
         setCreatedAt(0L);
@@ -130,12 +145,12 @@ public class FactionModel extends Model {
         set("money", money);
     }
 
-    /** Alias for {@link #getMoney()} — faction bank balance. */
+    /** Alias for {@link #getMoney()} - faction bank balance. */
     public double getBank() {
         return getMoney();
     }
 
-    /** Alias for {@link #setMoney(double)} — faction bank balance. */
+    /** Alias for {@link #setMoney(double)} - faction bank balance. */
     public void setBank(final double bank) {
         setMoney(bank);
     }
@@ -245,7 +260,7 @@ public class FactionModel extends Model {
     // Raidable state (F4)
     // -------------------------------------------------------------------------
 
-    /** Persisted raidable flag — updated by the power-tick engine on each transition. */
+    /** Persisted raidable flag - updated by the power-tick engine on each transition. */
     public boolean isRaidable() {
         return getAs("is_raidable", Integer.class, 0) == 1;
     }
@@ -281,6 +296,11 @@ public class FactionModel extends Model {
         set("shield_duration_hours", hours);
     }
 
+    public int getShieldDays() { return getAs("shield_days", Integer.class, 127); }
+    public void setShieldDays(final int days) { set("shield_days", days); }
+    public long getShieldChangedAt() { return getAs("shield_changed_at", Long.class, 0L); }
+    public void setShieldChangedAt(final long time) { set("shield_changed_at", time); }
+
     /**
      * Returns {@code true} if this faction's war shield is currently active.
      *
@@ -288,6 +308,10 @@ public class FactionModel extends Model {
      * starting at {@link #getShieldStartHour()}. The check wraps around midnight.</p>
      */
     public boolean isShieldActive() {
+        return isShieldActive(System.currentTimeMillis());
+    }
+
+    public boolean isShieldActive(final long now) {
         final int duration = getShieldDurationHours();
         if (duration <= 0) {
             return false;
@@ -296,14 +320,11 @@ public class FactionModel extends Model {
         if (start == null) {
             return false;
         }
-        final int current = java.time.ZonedDateTime
-                .now(java.time.ZoneOffset.UTC).getHour();
+        final var utc = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneOffset.UTC);
+        final int current = utc.getHour();
         final int base = ((start % 24) + 24) % 24;
-        for (int i = 0; i < duration; i++) {
-            if ((base + i) % 24 == current) {
-                return true;
-            }
-        }
-        return false;
+        final int elapsed = (current - base + 24) % 24;
+        final var startDay = current < base ? utc.minusDays(1) : utc;
+        return elapsed < duration && (getShieldDays() & (1 << (startDay.getDayOfWeek().getValue() - 1))) != 0;
     }
 }

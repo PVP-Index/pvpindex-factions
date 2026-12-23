@@ -20,7 +20,7 @@ import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-/** {@code /f invite <player>} — Invite a player to your faction. */
+/** {@code /f invite <player>} - Invite a player to your faction. */
 public final class CmdInvite extends FactionCommand {
 
     private final FactionService factionService;

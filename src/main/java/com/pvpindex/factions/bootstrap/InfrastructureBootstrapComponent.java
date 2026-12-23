@@ -72,7 +72,10 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
             context.javaPlugin().saveResource("roles.yml", false);
         }
         final FileConfiguration rolesRaw = YamlConfiguration.loadConfiguration(rolesFile);
-        context.infra().setConfig(new FactionsConfig(context.plugin().getConfig(), rolesRaw));
+        final FactionsConfig factionsConfig = new FactionsConfig(context.plugin().getConfig(), rolesRaw);
+        factionsConfig.setUpgrades(com.pvpindex.factions.service.UpgradeRules.load(context.plugin()));
+        context.infra().setMissionCatalog(com.pvpindex.factions.mission.MissionCatalog.load(context.plugin()));
+        context.infra().setConfig(factionsConfig);
         final File guiFile = new File(context.plugin().getDataFolder(), "gui.yml");
         if (!guiFile.exists()) {
             context.javaPlugin().saveResource("gui.yml", false);
@@ -132,7 +135,7 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
             return false;
         }
         context.infra().setDatabaseManager(db);
-        final Repositories repositories = new Repositories(db.getStore());
+        final Repositories repositories = new Repositories(db.getStore(), db.getDataSource());
         context.infra().setRepositories(repositories);
         try {
             repositories.board().loadIndex();
@@ -176,10 +179,10 @@ public final class InfrastructureBootstrapComponent extends AbstractBootstrapCom
         final VaultEconomy vault = new VaultEconomy(logger(context));
         final boolean hooked = vault.setup();
         if (!hooked) {
-            logger(context).warning("Vault not found — economy features will be disabled.");
+            logger(context).warning("Vault not found - economy features will be disabled.");
             context.setVaultEnabled(false);
         } else {
-            logger(context).info("Vault found — economy provider will be resolved on first use.");
+            logger(context).info("Vault found - economy provider will be resolved on first use.");
             context.setVaultEnabled(true);
         }
         context.infra().setVaultEconomy(vault);

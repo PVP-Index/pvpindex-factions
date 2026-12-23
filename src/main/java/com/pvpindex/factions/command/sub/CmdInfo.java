@@ -70,6 +70,11 @@ public final class CmdInfo extends FactionCommand {
             MsgUtil.send(sender, "<gold> Power: <white>" + String.format(Locale.ROOT, "%.1f", snapshot.totalPower()) + "/"
                 + String.format(Locale.ROOT, "%.1f", snapshot.maxPower()));
             MsgUtil.send(sender, "<gold> Land: <white>" + snapshot.landCount());
+            for (final String line : PowerExplanation.faction(ctx, faction, snapshot.totalPower(), snapshot.members().size())) {
+                MsgUtil.send(sender, line);
+            }
+            MsgUtil.send(sender, PowerExplanation.regeneration(ctx, faction.getId()));
+            recentRaidReason(ctx, faction).ifPresent(line -> MsgUtil.send(sender, line));
             MsgUtil.send(sender, "<gold> Bank: <white>" + snapshot.bank());
             MsgUtil.send(sender, "<gold> Home: <white>" + formatHome(faction));
             sendRelationInfo(sender, ctx, snapshot.relations());
@@ -279,7 +284,7 @@ public final class CmdInfo extends FactionCommand {
         final List<PlayerModel> members = ctx.getRepos().players().findByFactionId(faction.getId());
         final Map<String, Relation> relations = parseRelations(faction.getRelationsJson());
         final int memberCount = members.size();
-        final int maxMembers = ctx.getConfig().getMaxMembers();
+        final int maxMembers = ctx.getConfig().upgrades().members(faction.getId(), ctx.getConfig().getMaxMembers());
         final int land = ctx.getRepos().board().countByFactionId(faction.getId());
         final String bank = String.format(Locale.ROOT, "%.2f", faction.getBank());
 
@@ -287,9 +292,10 @@ public final class CmdInfo extends FactionCommand {
         for (final PlayerModel member : members) {
             memberPower += member.getPower();
         }
-        final double powerBoost = faction.getPowerBoost();
+        final double powerBoost = faction.getPowerBoost() + ctx.getConfig().factionPowerBonus(faction.getId());
         final double totalPower = memberPower + powerBoost;
-        final double maxPower = memberCount * ctx.getConfig().getMaxPower();
+        final double maxPower = memberCount * ctx.getConfig().getMaxPower()
+            + ctx.getConfig().factionPowerBonus(faction.getId());
 
         final List<String> detailLines = buildDetailLines(
             ctx, faction, members, relations, memberPower, powerBoost, totalPower, land);
@@ -329,8 +335,10 @@ public final class CmdInfo extends FactionCommand {
             + " N:" + countByRelation(relations, Relation.NEUTRAL)
             + " E:" + countByRelation(relations, Relation.ENEMY));
 
-        final int maxLand = computeMaxLand(ctx, totalPower);
-        final String risk = faction.isRaidable() || land > maxLand ? "<red>RAIDABLE" : "<green>STABLE";
+        final int maxLand = ctx.getConfig().isDtrMode()
+            ? com.pvpindex.factions.service.RaidRules.dtrLandLimit(ctx.getConfig(), members.size(), faction.getId())
+            : computeMaxLand(ctx, totalPower, faction.getId());
+        final String risk = faction.isRaidable() ? "<red>RAIDABLE" : "<green>STABLE";
         lines.add("<gold> Claim Capacity: <white>" + land + "/" + maxLand + " <gray>(" + risk + "<gray>)");
 
         lines.add("<gold> Power Breakdown: <white>Total " + String.format(Locale.ROOT, "%.1f", totalPower)
@@ -361,6 +369,23 @@ public final class CmdInfo extends FactionCommand {
         return lines;
     }
 
+    private Optional<String> recentRaidReason(final CommandContext ctx, final FactionModel faction)
+            throws StorageException {
+        if (!ctx.isPlayer()) {
+            return Optional.empty();
+        }
+        final UUID viewer = ((Player) ctx.getSender()).getUniqueId();
+        if (!factionService.isOfficerOrAbove(viewer)
+                || factionService.getFactionByPlayer(viewer).map(FactionModel::getId)
+                    .filter(faction.getId()::equals).isEmpty()) {
+            return Optional.empty();
+        }
+        final var recent = ctx.getRepos().auditLogs().findByFactionAndAction(faction.getId(), "raid", 1, 0);
+        return recent.isEmpty() ? Optional.empty() : Optional.of(MsgUtil.replace(
+            MsgUtil.message(ctx.getSender(), "power-explain.raid-reason", "<gray>Last raid change <white>{reason}"),
+            "reason", recent.get(0).getDetail()));
+    }
+
     private String buildRankDistribution(final CommandContext ctx, final FactionModel faction, final List<PlayerModel> members)
         throws StorageException {
         final Map<String, String> rankNamesById = new HashMap<>();
@@ -388,12 +413,12 @@ public final class CmdInfo extends FactionCommand {
         return count;
     }
 
-    private int computeMaxLand(final CommandContext ctx, final double totalPower) {
+    private int computeMaxLand(final CommandContext ctx, final double totalPower, final String id) {
         final double landPerPower = ctx.getConfig().getLandPerPower();
         if (landPerPower <= 0) {
             return ctx.getConfig().getMaxLand();
         }
-        return Math.min(ctx.getConfig().getMaxLand(), (int) (totalPower / landPerPower));
+        return ctx.getConfig().upgrades().claims(id, (int) (totalPower / landPerPower), ctx.getConfig().getMaxLand());
     }
 
     private Player safeGetOnlinePlayer(final String id) {

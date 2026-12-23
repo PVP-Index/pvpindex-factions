@@ -26,7 +26,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdJoin — /f join <faction>")
+@DisplayName("CmdJoin - /f join <faction>")
 class CmdJoinTest extends CommandTestBase {
 
 
@@ -50,7 +50,7 @@ class CmdJoinTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — joins faction with invite")
+    @DisplayName("success - joins faction with invite")
     void testJoinSuccess() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
@@ -65,7 +65,7 @@ class CmdJoinTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("already in faction — rejected")
+    @DisplayName("already in faction - rejected")
     void testAlreadyInFaction() {
         when(factionService.isInFaction(uuid)).thenReturn(true);
 
@@ -79,7 +79,7 @@ class CmdJoinTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction not found — rejected")
+    @DisplayName("faction not found - rejected")
     void testFactionNotFound() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Unknown")).thenReturn(Optional.empty());
@@ -94,7 +94,7 @@ class CmdJoinTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no pending invite — rejected")
+    @DisplayName("no pending invite - rejected")
     void testNoPendingInvite() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
@@ -109,7 +109,7 @@ class CmdJoinTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction full — rejected")
+    @DisplayName("faction full - rejected")
     void testFactionFull() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
@@ -122,7 +122,7 @@ class CmdJoinTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("missing arg — pending invite list feedback shown")
+    @DisplayName("missing arg - pending invite list feedback shown")
     void testMissingArg() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(inviteService.listActiveInvitesForPlayer(uuid)).thenReturn(java.util.List.of());

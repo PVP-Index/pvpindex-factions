@@ -14,7 +14,7 @@ import java.util.logging.Logger;
 import org.bukkit.Location;
 
 /**
- * Core warp business logic — no TeamsAPI dependency.
+ * Core warp business logic - no TeamsAPI dependency.
  */
 public class WarpServiceImpl implements WarpService {
 

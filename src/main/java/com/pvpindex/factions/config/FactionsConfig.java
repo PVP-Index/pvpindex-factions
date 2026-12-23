@@ -12,6 +12,17 @@ import org.bukkit.configuration.file.FileConfiguration;
  */
 public class FactionsConfig {
 
+    private com.pvpindex.factions.service.UpgradeRules upgrades =
+        new com.pvpindex.factions.service.UpgradeRules(null);
+
+    public com.pvpindex.factions.service.UpgradeRules upgrades() { return upgrades; }
+
+    public double factionPowerBonus(final String id) {
+        return isDtrMode() ? 0 : upgrades.power(id);
+    }
+
+    public void setUpgrades(final com.pvpindex.factions.service.UpgradeRules rules) { upgrades = rules; }
+
     private final FileConfiguration cfg;
     private final FileConfiguration rolesCfg;
 
@@ -22,6 +33,78 @@ public class FactionsConfig {
     public FactionsConfig(final FileConfiguration cfg, final FileConfiguration rolesCfg) {
         this.cfg = cfg;
         this.rolesCfg = rolesCfg;
+    }
+
+    public boolean isDtrMode() {
+        return "DTR".equalsIgnoreCase(cfg.getString("factions.raids.mode", "POWER"));
+    }
+
+    public int getFactionFreezeSeconds() {
+        return Math.max(0, cfg.getInt("factions.raids.freeze-seconds", 0));
+    }
+
+    public double getDtrMax() {
+        return Math.max(0.1, cfg.getDouble("factions.raids.dtr.max", 3.0));
+    }
+
+    public double getDtrLoss() {
+        return Math.max(0, cfg.getDouble("factions.raids.dtr.loss-per-death", 1.0));
+    }
+
+    public double getDtrRegenPerHour() {
+        return Math.max(0, cfg.getDouble("factions.raids.dtr.regen-per-hour", 1.0));
+    }
+
+    public int getDtrFreezeSeconds() {
+        return Math.max(0, cfg.getInt("factions.raids.dtr.freeze-seconds", 1800));
+    }
+
+    public int getDtrLandPerMember() {
+        return Math.max(1, cfg.getInt("factions.raids.dtr.land-per-member", 10));
+    }
+
+    public boolean isRaidAntiAbuseEnabled() {
+        return cfg.getBoolean("factions.raids.anti-abuse.enabled", true);
+    }
+
+    public int getRepeatKillCooldownSeconds() {
+        return Math.max(0, cfg.getInt("factions.raids.anti-abuse.repeat-kill-cooldown-seconds", 300));
+    }
+
+    public boolean isRaidRosterLockEnabled() {
+        return cfg.getBoolean("factions.raids.anti-abuse.lock-roster-during-freeze", true);
+    }
+
+    public boolean isRaidEnemyKillsOnly() {
+        return cfg.getBoolean("factions.raids.enemy-player-kills-only", true);
+    }
+
+    public int getRaidHistoryRetentionDays() {
+        return Math.max(0, cfg.getInt("factions.raids.history-retention-days", 30));
+    }
+
+    public int getRaidRecoverySeconds() {
+        return Math.max(0, cfg.getInt("factions.raids.recovery-seconds", 0));
+    }
+
+    public int getShieldChangeCooldownSeconds() {
+        return Math.max(0, cfg.getInt("factions.war.shield.change-cooldown-seconds", 0));
+    }
+
+    public int getShieldActivationCooldownSeconds() {
+        return Math.max(0, cfg.getInt("factions.war.shield.activation-cooldown-seconds", 0));
+    }
+
+    public boolean isShieldChangeBlockedDuringRaid() {
+        return cfg.getBoolean("factions.war.shield.block-changes-during-raid", true);
+    }
+
+    public int getActiveRaidWindowSeconds() {
+        return Math.max(1, cfg.getInt("factions.war.shield.active-raid-window-seconds", 900));
+    }
+
+    public boolean isShieldActivationBlockedDuringRaid() {
+        return cfg.getBoolean("factions.war.shield.block-activation-during-raid", true);
     }
 
     // -------------------------------------------------------------------------
@@ -84,7 +167,7 @@ public class FactionsConfig {
         return cfg.getDouble("factions.power.per-player-max", 10.0);
     }
 
-    /** Alias for {@link #getPowerPerPlayerMax()} — max power per player. */
+    /** Alias for {@link #getPowerPerPlayerMax()} - max power per player. */
     public double getMaxPower() {
         return getPowerPerPlayerMax();
     }
@@ -109,6 +192,14 @@ public class FactionsConfig {
 
     public long getPowerGracePeriodSeconds() {
         return cfg.getLong("factions.power.grace-period-seconds", 3600);
+    }
+
+    public boolean isPowerHistoryRecordRegen() {
+        return cfg.getBoolean("factions.power.history.record-regeneration", true);
+    }
+
+    public int getPowerHistoryRetentionDays() {
+        return Math.max(0, cfg.getInt("factions.power.history.retention-days", 0));
     }
 
     public int getPowerTickIntervalSeconds() {
@@ -445,7 +536,7 @@ public class FactionsConfig {
         return cfg.getBoolean("integrations.vault", true);
     }
 
-    /** Alias for {@link #isEconomyEnabled()} — whether faction banks are enabled. */
+    /** Alias for {@link #isEconomyEnabled()} - whether faction banks are enabled. */
     public boolean isBankEnabled() {
         return isEconomyEnabled();
     }

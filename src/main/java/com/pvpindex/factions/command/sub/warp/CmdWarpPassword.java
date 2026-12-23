@@ -13,7 +13,7 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f warp password <name> [newPassword | clear]} — Set or clear the password on a
+ * {@code /f warp password <name> [newPassword | clear]} - Set or clear the password on a
  * faction warp. Only officers or above can execute this command.
  */
 public final class CmdWarpPassword extends FactionCommand {

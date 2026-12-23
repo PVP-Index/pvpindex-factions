@@ -27,6 +27,10 @@ import com.pvpindex.factions.scheduler.TaskScheduler;
  */
 public class InfraRegistry {
 
+    private com.pvpindex.factions.mission.MissionCatalog missionCatalog;
+    public void setMissionCatalog(final com.pvpindex.factions.mission.MissionCatalog catalog) { missionCatalog = catalog; }
+    public com.pvpindex.factions.mission.MissionCatalog getMissionCatalog() { return missionCatalog; }
+
     private FactionsConfig config;
     private GuiConfig guiConfig;
     private MessagesConfig messagesConfig;

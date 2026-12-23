@@ -11,7 +11,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Core merge-request business logic — no TeamsAPI dependency.
+ * Core merge-request business logic - no TeamsAPI dependency.
  */
 public class MergeServiceImpl implements MergeService {
 

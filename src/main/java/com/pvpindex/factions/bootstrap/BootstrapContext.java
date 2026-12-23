@@ -42,7 +42,7 @@ public final class BootstrapContext {
         this.engineRegistry = engineRegistry;
     }
 
-    /** Returns the plugin as the {@link Plugin} interface — safe to mock in tests. */
+    /** Returns the plugin as the {@link Plugin} interface - safe to mock in tests. */
     public Plugin plugin() { return plugin; }
 
     /** Returns the plugin cast to {@link JavaPlugin} for components that need it. */

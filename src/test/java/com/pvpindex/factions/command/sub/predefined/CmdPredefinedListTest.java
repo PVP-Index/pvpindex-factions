@@ -20,7 +20,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPredefinedList — /f predefined list")
+@DisplayName("CmdPredefinedList - /f predefined list")
 class CmdPredefinedListTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -38,7 +38,7 @@ class CmdPredefinedListTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("predefined disabled — disabled message")
+    @DisplayName("predefined disabled - disabled message")
     void testDisabled() {
         cmd.execute(ctx());
 
@@ -46,7 +46,7 @@ class CmdPredefinedListTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("no presets configured — empty message")
+    @DisplayName("no presets configured - empty message")
     void testNoPresets() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -62,7 +62,7 @@ class CmdPredefinedListTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("presets configured — names shown")
+    @DisplayName("presets configured - names shown")
     void testPresetsListed() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);

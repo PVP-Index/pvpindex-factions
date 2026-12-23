@@ -1,8 +1,8 @@
-# PvPIndex Factions — Notification Configuration
+# PvPIndex Factions - Notification Configuration
 # Restart required for most changes.
 
 # -------------------------------------------------------------------------
-# Inbox — offline notification delivery
+# Inbox - offline notification delivery
 # -------------------------------------------------------------------------
 inbox:
   # Store missed faction notifications for offline players and deliver on join.
@@ -39,3 +39,8 @@ ezcountdown:
   # Valid values: ACTION_BAR, BOSS_BAR, TITLE, CHAT, SCOREBOARD
   display-types:
     - ACTION_BAR
+
+# Alert online defenders when an enemy enters their territory.
+territory-alerts:
+  enabled: true
+  cooldown-seconds: 60

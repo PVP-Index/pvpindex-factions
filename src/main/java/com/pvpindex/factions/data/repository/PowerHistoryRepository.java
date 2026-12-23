@@ -25,15 +25,11 @@ public class PowerHistoryRepository extends ModelRepository<PowerHistoryModel> {
      */
     public List<PowerHistoryModel> findRecentByPlayerUuid(
             final String playerUuid, final int limit, final int offset) throws StorageException {
-        final List<PowerHistoryModel> rows = query(
-            new QueryBuilder().whereEquals("player_uuid", playerUuid).build()
-        );
-        rows.sort(Comparator.comparingLong(PowerHistoryModel::getCreatedAt).reversed());
-        if (offset >= rows.size()) {
+        if (limit <= 0 || offset < 0) {
             return List.of();
         }
-        final int to = Math.min(rows.size(), offset + limit);
-        return rows.subList(offset, to);
+        return query(new QueryBuilder().whereEquals("player_uuid", playerUuid)
+            .orderBy("created_at", false).orderBy("id", false).limit(limit).offset(offset).build());
     }
 
     /**
@@ -103,6 +99,16 @@ public class PowerHistoryRepository extends ModelRepository<PowerHistoryModel> {
         );
         rows.sort(Comparator.comparingLong(PowerHistoryModel::getCreatedAt).reversed());
         return rows;
+    }
+
+    /** Remove at most the specified number of expired records. */
+    public int deleteBefore(final long cutoff, final int limit) throws StorageException {
+        final List<String> ids = query(new QueryBuilder().whereLessThanOrEquals("created_at", cutoff)
+            .orderBy("created_at", true).limit(limit).build()).stream().map(PowerHistoryModel::getId).toList();
+        if (!ids.isEmpty()) {
+            deleteAll(ids);
+        }
+        return ids.size();
     }
 
     /**

@@ -35,7 +35,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("ServicesBootstrapComponent — TeamsAPI soft-dependency isolation")
+@DisplayName("ServicesBootstrapComponent - TeamsAPI soft-dependency isolation")
 class ServicesBootstrapComponentTest {
 
     @Mock private Plugin plugin;
@@ -53,11 +53,17 @@ class ServicesBootstrapComponentTest {
     @Mock private InvitationRepository invitationRepo;
     @Mock private WarpRepository warpRepo;
 
+    @org.junit.jupiter.api.io.TempDir
+    private java.nio.file.Path dataFolder;
+
     private BootstrapContext context;
     private ServicesBootstrapComponent component;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        java.nio.file.Files.writeString(dataFolder.resolve("competition.yml"), "enabled: false\n");
+        when(plugin.getDataFolder()).thenReturn(dataFolder.toFile());
+        com.pvpindex.factions.UpgradeTestSupport.disable(factionsConfig);
         when(plugin.getServer()).thenReturn(server);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
         when(server.getPluginManager()).thenReturn(pluginManager);

@@ -53,6 +53,7 @@ class FactionServiceImplJoinNotificationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        com.pvpindex.factions.UpgradeTestSupport.disable(config);
         when(repos.factions()).thenReturn(factions);
         when(repos.ranks()).thenReturn(ranks);
         when(repos.players()).thenReturn(players);

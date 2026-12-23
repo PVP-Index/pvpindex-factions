@@ -13,15 +13,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
  *
  * <p>Backends are provided by {@link StorageTestExtension}:
  * <ul>
- *   <li><b>[Mock]</b> — Mockito mock {@code Repositories}; fast unit baseline.</li>
- *   <li><b>[H2]</b> — Embedded H2 with real schema; catches constraint bugs.</li>
- *   <li><b>[MySQL]</b> — External MySQL when {@code MYSQL_TEST_HOST} is set.</li>
+ *   <li><b>[Mock]</b> - Mockito mock {@code Repositories}; fast unit baseline.</li>
+ *   <li><b>[H2]</b> - Embedded H2 with real schema; catches constraint bugs.</li>
+ *   <li><b>[MySQL]</b> - External MySQL when {@code MYSQL_TEST_HOST} is set.</li>
  * </ul>
  *
  * <p>Usage:
  * <pre>{@code
  * @StorageTest
- * @DisplayName("success — faction created")
+ * @DisplayName("success - faction created")
  * void testCreateSuccess() { ... }
  * }</pre>
  */

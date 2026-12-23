@@ -32,8 +32,18 @@ public final class CmdAdminReload extends FactionCommand {
         final FactionsConfig reloadedConfig = new FactionsConfig(
             ctx.getPlugin().getConfig(),
             YamlConfiguration.loadConfiguration(rolesFile));
+        final com.pvpindex.factions.mission.MissionCatalog missions;
+        try {
+            missions = com.pvpindex.factions.mission.MissionCatalog.load(ctx.getPlugin());
+            reloadedConfig.setUpgrades(com.pvpindex.factions.service.UpgradeRules.load(ctx.getPlugin()));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            ctx.getLogger().warning("Could not reload mission or upgrade configuration: " + e.getMessage());
+            MsgUtil.sendKey(ctx.getSender(), "upgrades.failed", "<red>Could not process the upgrade.");
+            return;
+        }
         if (ctx.getPlugin() instanceof com.pvpindex.factions.PvPIndexFactions pf
             && pf.getBootstrap() != null) {
+            pf.getBootstrap().getInfraRegistry().setMissionCatalog(missions);
             pf.getBootstrap().getInfraRegistry().setConfig(reloadedConfig);
             final boolean servicesOk = pf.getBootstrap().reloadServices();
             if (!servicesOk) {

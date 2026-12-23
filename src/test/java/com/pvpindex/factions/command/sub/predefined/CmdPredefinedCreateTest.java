@@ -29,7 +29,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPredefinedCreate — /f predefined create <faction>")
+@DisplayName("CmdPredefinedCreate - /f predefined create <faction>")
 class CmdPredefinedCreateTest extends CommandTestBase {
 
     @TempDir Path tempDir;
@@ -52,7 +52,7 @@ class CmdPredefinedCreateTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("predefined disabled — disabled message")
+    @DisplayName("predefined disabled - disabled message")
     void testDisabled() {
         cmd.execute(ctx("Spawn"));
 
@@ -61,7 +61,7 @@ class CmdPredefinedCreateTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("player already in faction — rejected")
+    @DisplayName("player already in faction - rejected")
     void testAlreadyInFaction() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -79,7 +79,7 @@ class CmdPredefinedCreateTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("unknown predefined faction name — rejected")
+    @DisplayName("unknown predefined faction name - rejected")
     void testUnknownFaction() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);
@@ -96,7 +96,7 @@ class CmdPredefinedCreateTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("success — predefined faction created")
+    @DisplayName("success - predefined faction created")
     void testCreateSuccess() throws Exception {
         final YamlConfiguration cfg = new YamlConfiguration();
         cfg.set("enabled", true);

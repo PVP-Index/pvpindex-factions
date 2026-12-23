@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdBankHistory — /f bank history")
+@DisplayName("CmdBankHistory - /f bank history")
 class CmdBankHistoryTest extends CommandTestBase {
 
 
@@ -50,7 +50,7 @@ class CmdBankHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -63,7 +63,7 @@ class CmdBankHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no transactions — empty message shown")
+    @DisplayName("no transactions - empty message shown")
     void testNoTransactions() throws Exception {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(bankTransactionRepository.findRecentByFactionId(factionId, 5, 0)).thenReturn(List.of());

@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInviteDecline — /f invite decline <faction>")
+@DisplayName("CmdInviteDecline - /f invite decline <faction>")
 class CmdInviteDeclineTest extends CommandTestBase {
 
 
@@ -49,7 +49,7 @@ class CmdInviteDeclineTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — invite declined")
+    @DisplayName("success - invite declined")
     void testDeclineSuccess() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
         when(inviteService.declineInvite(factionId, uuid)).thenReturn(true);
@@ -63,7 +63,7 @@ class CmdInviteDeclineTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction not found — rejected")
+    @DisplayName("faction not found - rejected")
     void testFactionNotFound() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.empty());
 
@@ -77,7 +77,7 @@ class CmdInviteDeclineTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no invite for faction — rejected")
+    @DisplayName("no invite for faction - rejected")
     void testNoInvite() {
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
         when(inviteService.declineInvite(factionId, uuid)).thenReturn(false);

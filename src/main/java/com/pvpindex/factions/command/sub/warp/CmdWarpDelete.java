@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f warp delete <name>} — Delete a faction warp. */
+/** {@code /f warp delete <name>} - Delete a faction warp. */
 public final class CmdWarpDelete extends FactionCommand {
 
     private final FactionService factionService;

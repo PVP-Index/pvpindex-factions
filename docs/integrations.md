@@ -22,3 +22,4 @@ Use the pages in this section for setup, config toggles, and validation steps pe
 8. [TeamsAPI](integrations/teamsapi.md)
 9. [EzEconomy (via Vault)](integrations/ezeconomy.md)
 10. [Running Standalone](integrations/standalone.md)
+11. [Voice and mission rewards](integrations/voice-and-mission-rewards.md)

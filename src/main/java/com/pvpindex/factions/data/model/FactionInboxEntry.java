@@ -17,7 +17,8 @@ public class FactionInboxEntry extends Model {
         "id", "VARCHAR(36) NOT NULL",
         "player_id", "VARCHAR(36) NOT NULL",
         "message", "TEXT NOT NULL",
-        "created_at", "BIGINT NOT NULL DEFAULT 0"
+        "created_at", "BIGINT NOT NULL DEFAULT 0",
+        "announcement", "TINYINT NOT NULL DEFAULT 0"
     );
 
     public FactionInboxEntry(final String id) {
@@ -44,6 +45,14 @@ public class FactionInboxEntry extends Model {
 
     public void setMessage(final String message) {
         set("message", message);
+    }
+
+    public boolean isAnnouncement() {
+        return getAs("announcement", Integer.class, 0) != 0;
+    }
+
+    public void setAnnouncement(final boolean announcement) {
+        set("announcement", announcement ? 1 : 0);
     }
 
     public long getCreatedAt() {

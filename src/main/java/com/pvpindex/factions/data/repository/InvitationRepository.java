@@ -56,6 +56,12 @@ public class InvitationRepository extends ModelRepository<InvitationModel> {
             .findFirst();
     }
 
+    /** Load a bounded page of invitations whose expiry has passed. */
+    public List<InvitationModel> findCreatedAtOrBefore(final long cutoff, final int limit) throws StorageException {
+        return query(new QueryBuilder().whereLessThanOrEquals("created_at", cutoff)
+            .orderBy("created_at", true).limit(limit).build());
+    }
+
     /**
      * Delete all invitations for a faction (e.g. when disbanded).
      *

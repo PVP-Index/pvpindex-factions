@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdWarpCost — /f warp cost <name> <amount>")
+@DisplayName("CmdWarpCost - /f warp cost <name> <amount>")
 class CmdWarpCostTest extends CommandTestBase {
 
     @Mock private FactionService factionService;
@@ -51,7 +51,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("set cost — success")
+    @DisplayName("set cost - success")
     void testSetCost() {
         cmd.execute(ctx("spawn", "100.0"));
 
@@ -60,7 +60,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("set cost zero — makes warp free")
+    @DisplayName("set cost zero - makes warp free")
     void testSetCostZero() {
         cmd.execute(ctx("spawn", "0"));
 
@@ -69,7 +69,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("invalid amount (text) — rejected")
+    @DisplayName("invalid amount (text) - rejected")
     void testInvalidAmount() {
         cmd.execute(ctx("spawn", "abc"));
 
@@ -78,7 +78,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("negative amount — rejected")
+    @DisplayName("negative amount - rejected")
     void testNegativeAmount() {
         cmd.execute(ctx("spawn", "-5"));
 
@@ -87,7 +87,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("warp not found — rejected")
+    @DisplayName("warp not found - rejected")
     void testWarpNotFound() {
         when(warpService.getWarp(factionId, "nowhere")).thenReturn(Optional.empty());
 
@@ -98,7 +98,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("not officer — rejected")
+    @DisplayName("not officer - rejected")
     void testNotOfficer() {
         when(factionService.isOfficerOrAbove(uuid)).thenReturn(false);
 
@@ -108,7 +108,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -118,7 +118,7 @@ class CmdWarpCostTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("missing second arg — rejected")
+    @DisplayName("missing second arg - rejected")
     void testMissingAmount() {
         cmd.execute(ctx("spawn"));
 

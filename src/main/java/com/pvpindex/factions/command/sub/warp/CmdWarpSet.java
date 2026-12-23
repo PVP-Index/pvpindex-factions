@@ -11,7 +11,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f warp set <name>} — Set a faction warp at your current location. */
+/** {@code /f warp set <name>} - Set a faction warp at your current location. */
 public final class CmdWarpSet extends FactionCommand {
 
     private final FactionService factionService;

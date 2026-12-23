@@ -112,14 +112,14 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
     private void initEzCountdown(final BootstrapContext context) {
         final EzCountdownNotifier notifier = new EzCountdownNotifier(logger(context));
         if (!context.infra().getNotificationsConfig().isEzCountdownEnabled() || !notifier.setup()) {
-            logger(context).info("EzCountdown not found or disabled — faction announcements will use chat only.");
+            logger(context).info("EzCountdown not found or disabled - faction announcements will use chat only.");
             context.infra().setEzCountdownNotifier(notifier);
             context.setEzCountdownEnabled(false);
             return;
         }
         context.infra().setEzCountdownNotifier(notifier);
         context.setEzCountdownEnabled(true);
-        logger(context).info("EzCountdown hooked — faction relation announcements enabled.");
+        logger(context).info("EzCountdown hooked - faction relation announcements enabled.");
     }
 
     private void initDiscordSrv(final BootstrapContext context) {
@@ -132,7 +132,7 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
             logger(context),
             context.infra().getConfig().getDiscordSrvChannelId());
         if (!notifier.setup()) {
-            logger(context).info("DiscordSRV not found — faction event broadcasts disabled.");
+            logger(context).info("DiscordSRV not found - faction event broadcasts disabled.");
             context.setDiscordSrvEnabled(false);
             return;
         }
@@ -142,6 +142,6 @@ public final class OptionalHooksBootstrapComponent extends AbstractBootstrapComp
         context.plugin().getServer().getPluginManager()
             .registerEvents(listener, context.plugin());
         context.setDiscordSrvEnabled(true);
-        logger(context).info("DiscordSRV hooked — faction events will be posted to Discord.");
+        logger(context).info("DiscordSRV hooked - faction events will be posted to Discord.");
     }
 }

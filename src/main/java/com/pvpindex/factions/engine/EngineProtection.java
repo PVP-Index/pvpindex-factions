@@ -9,12 +9,17 @@ import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.integration.worldguard.TerritoryGuard;
 import com.pvpindex.factions.service.FlagService;
+import com.pvpindex.factions.service.RoleAccess;
+import com.pvpindex.factions.service.RolePermission;
 import com.pvpindex.factions.util.MsgUtil;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -24,6 +29,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -113,16 +119,55 @@ public final class EngineProtection implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onContainerAccess(final PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                || !(event.getClickedBlock().getState() instanceof org.bukkit.block.Container)) {
+            return;
+        }
+        final Player player = event.getPlayer();
+        if (player.hasPermission("factions.bypass")) {
+            return;
+        }
+        try {
+            final var chunk = event.getClickedBlock().getChunk();
+            final String owner = repos.board().factionIdAt(
+                chunk.getWorld().getName(), chunk.getX(), chunk.getZ()).orElse(null);
+            if (owner == null) {
+                return;
+            }
+            final var member = repos.players().find(player.getUniqueId().toString()).orElse(null);
+            if (member == null || !member.isInFaction() || member.isOverriding()) {
+                return;
+            }
+            if (member.getFactionId().equals(owner) && !RoleAccess.allows(repos, member, RolePermission.ACCESS)) {
+                event.setCancelled(true);
+                MsgUtil.sendKey(player, "permissions.access-denied", "<red>Your role cannot access containers.");
+            }
+        } catch (StorageException e) {
+            event.setCancelled(true);
+            logger.log(Level.WARNING, "Failed to evaluate container access", e);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPvp(final EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player attacker)
-                || !(event.getEntity() instanceof Player victim)) {
+        if (!(event.getEntity() instanceof Player victim)) {
+            return;
+        }
+        final Player attacker;
+        if (event.getDamager() instanceof Player player) {
+            attacker = player;
+        } else if (event.getDamager() instanceof Projectile projectile
+                && projectile.getShooter() instanceof Player player) {
+            attacker = player;
+        } else {
             return;
         }
         if (attacker.hasPermission("factions.bypass")) {
             return;
         }
         try {
-            // Friendly-fire check — applies everywhere (not just claimed land)
+            // Friendly-fire check - applies everywhere (not just claimed land)
             if (flagService != null) {
                 final Optional<PlayerModel> attackerModel =
                     repos.players().find(attacker.getUniqueId().toString());
@@ -147,7 +192,7 @@ public final class EngineProtection implements Listener {
             final Optional<String> entry = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
             if (entry.isEmpty()) {
-                // Wilderness — PvP follows server rules
+                // Wilderness - PvP follows server rules
                 return;
             }
             final String factionId = entry.get();
@@ -161,7 +206,7 @@ public final class EngineProtection implements Listener {
                 // Warzone: PvP always allowed
                 return;
             }
-            // Regular faction territory — check PvP flag
+            // Regular faction territory - check PvP flag
             if (flagService != null) {
                 final Optional<FactionModel> claimOwner = repos.factions().find(factionId);
                 if (claimOwner.isPresent()
@@ -178,12 +223,16 @@ public final class EngineProtection implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityExplode(final EntityExplodeEvent event) {
-        event.blockList().removeIf(this::isProtectedFromExplosion);
+        final Map<String, Boolean> protection = new HashMap<>();
+        final Map<ExplosionChunk, Optional<String>> owners = new HashMap<>();
+        event.blockList().removeIf(block -> isProtectedFromExplosion(block, protection, owners));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(final BlockExplodeEvent event) {
-        event.blockList().removeIf(this::isProtectedFromExplosion);
+        final Map<String, Boolean> protection = new HashMap<>();
+        final Map<ExplosionChunk, Optional<String>> owners = new HashMap<>();
+        event.blockList().removeIf(block -> isProtectedFromExplosion(block, protection, owners));
     }
 
     // -------------------------------------------------------------------------
@@ -220,31 +269,45 @@ public final class EngineProtection implements Listener {
         }
     }
 
-    private boolean isProtectedFromExplosion(final Block block) {
+    private record ExplosionChunk(String world, int x, int z) {
+    }
+
+    private boolean isProtectedFromExplosion(final Block block, final Map<String, Boolean> protection,
+            final Map<ExplosionChunk, Optional<String>> owners) {
         try {
-            final org.bukkit.Chunk chunk = block.getChunk();
-            final Optional<String> entry = repos.board().factionIdAt(
-                chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+            final ExplosionChunk chunk = new ExplosionChunk(block.getWorld().getName(), block.getX() >> 4, block.getZ() >> 4);
+            Optional<String> entry = owners.get(chunk);
+            if (entry == null) {
+                entry = repos.board().factionIdAt(chunk.world(), chunk.x(), chunk.z());
+                owners.put(chunk, entry);
+            }
             if (entry.isEmpty()) {
                 return false;
             }
             final String factionId = entry.get();
-            if (FactionModel.SAFEZONE_ID.equals(factionId)
-                    || FactionModel.WARZONE_ID.equals(factionId)) {
-                return true; // Always protect zones
+            final Boolean cached = protection.get(factionId);
+            if (cached != null) {
+                return cached;
             }
-            if (flagService != null) {
-                final Optional<FactionModel> factionOpt = repos.factions().find(factionId);
-                if (factionOpt.isPresent()) {
-                    // If explosions flag is ON, allow (not protected); if OFF, protect
-                    return !flagService.getFlag(factionOpt.get(), FactionFlag.EXPLOSIONS);
-                }
-            }
-            return true; // Default: protect claimed territory
+            final boolean protectedFaction = isFactionProtectedFromExplosion(factionId);
+            protection.put(factionId, protectedFaction);
+            return protectedFaction;
         } catch (StorageException e) {
             logger.log(Level.WARNING, "Failed to check explosion protection", e);
             return true; // Fail-safe: protect on error
         }
+    }
+
+    private boolean isFactionProtectedFromExplosion(final String factionId) throws StorageException {
+        if (FactionModel.SAFEZONE_ID.equals(factionId) || FactionModel.WARZONE_ID.equals(factionId)) {
+            return true;
+        }
+        if (flagService == null) {
+            return true;
+        }
+        return repos.factions().find(factionId)
+            .map(faction -> !flagService.getFlag(faction, FactionFlag.EXPLOSIONS))
+            .orElse(true);
     }
 
     /**
@@ -256,9 +319,21 @@ public final class EngineProtection implements Listener {
         if (player.hasPermission("factions.bypass")) {
             return true;
         }
-        // WG region present → WG already enforced membership; our handler lets it through
+        // WorldGuard handles membership; enforce role restrictions for members here.
         if (territoryGuard.isFactionRegion(block.getLocation())) {
-            return true;
+            try {
+                final var member = repos.players().find(player.getUniqueId().toString()).orElse(null);
+                final var chunk = block.getChunk();
+                final String owner = repos.board().factionIdAt(
+                    chunk.getWorld().getName(), chunk.getX(), chunk.getZ()).orElse(null);
+                if (member != null && member.isInFaction() && member.getFactionId().equals(owner)) {
+                    return member.isOverriding() || RoleAccess.allows(repos, member, RolePermission.BUILD);
+                }
+                return true;
+            } catch (StorageException e) {
+                logger.log(Level.WARNING, "Failed to evaluate role permissions", e);
+                return false;
+            }
         }
         // No WG faction region → wilderness or un-synced; fall through to DB check
         return canModify(player, block.getChunk());
@@ -273,7 +348,7 @@ public final class EngineProtection implements Listener {
             final org.bukkit.block.Block block) {
         try {
             if (!territoryGuard.isFactionRegion(block.getLocation())) {
-                return false; // not a faction region — let WG decision stand
+                return false; // not a faction region - let WG decision stand
             }
             if (player.hasPermission("factions.bypass")) {
                 return true;
@@ -296,7 +371,7 @@ public final class EngineProtection implements Listener {
                 return false;
             }
             if (factionId.equals(pm.get().getFactionId())) {
-                return true; // own faction — un-cancel (shouldn't reach here normally)
+                return RoleAccess.allows(repos, pm.get(), RolePermission.BUILD);
             }
             final Optional<FactionModel> playerFaction =
                 repos.factions().find(pm.get().getFactionId());
@@ -315,31 +390,31 @@ public final class EngineProtection implements Listener {
             if (player.hasPermission("factions.bypass")) {
                 return true;
             }
+            final Optional<String> entry = repos.board().factionIdAt(
+                chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+            if (entry.isEmpty()) {
+                return true; // Wilderness - allowed
+            }
             final Optional<PlayerModel> pm = repos.players().find(player.getUniqueId().toString());
             if (pm.isPresent() && pm.get().isOverriding()) {
                 return true;
             }
-            final Optional<String> entry = repos.board().factionIdAt(
-                chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
-            if (entry.isEmpty()) {
-                return true; // Wilderness — allowed
-            }
             final String factionId = entry.get();
             if (FactionModel.SAFEZONE_ID.equals(factionId) && config.isSafeZoneEnabled()) {
-                return false; // Safezone — no building
+                return false; // Safezone - no building
             }
             if (FactionModel.WARZONE_ID.equals(factionId) && config.isWarZoneEnabled()) {
-                return false; // Warzone — no building
+                return false; // Warzone - no building
             }
 
             if (pm.isEmpty() || !pm.get().isInFaction()) {
                 return false; // Non-member in claimed territory
             }
             if (factionId.equals(pm.get().getFactionId())) {
-                return true; // Own territory
+                return RoleAccess.allows(repos, pm.get(), RolePermission.BUILD);
             }
 
-            // Check relation — allies may build, enemies/neutrals may not
+            // Check relation - allies may build, enemies/neutrals may not
             final Optional<FactionModel> claimOwner = repos.factions().find(factionId);
             final Optional<FactionModel> playerFaction = repos.factions().find(pm.get().getFactionId());
             if (claimOwner.isEmpty() || playerFaction.isEmpty()) {

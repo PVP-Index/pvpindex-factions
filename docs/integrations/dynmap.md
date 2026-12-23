@@ -20,7 +20,7 @@ claimed and unclaimed.
 ## Setup
 
 1. Install dynmap on your server.
-2. Confirm `integrations.dynmap: true` in `config.yml` (it is the default — no change
+2. Confirm `integrations.dynmap: true` in `config.yml` (it is the default - no change
    needed for a fresh install).
 3. Restart the server.
 
@@ -60,5 +60,5 @@ are visible. Claim or unclaim a chunk and verify the overlay updates.
 | Symptom | Likely cause |
 |---|---|
 | Startup log shows `Dynmap=disabled` | dynmap plugin not detected, or `integrations.dynmap: false` in config |
-| Startup log shows `Failed to hook dynmap:` | dynmap loaded but the marker API was unavailable at hook time — check dynmap's own logs |
-| Regions missing for some claims | dynmap render queue lag — trigger a `/dynmap fullrender` or wait for the next render cycle |
+| Startup log shows `Failed to hook dynmap:` | dynmap loaded but the marker API was unavailable at hook time - check dynmap's own logs |
+| Regions missing for some claims | dynmap render queue lag - trigger a `/dynmap fullrender` or wait for the next render cycle |

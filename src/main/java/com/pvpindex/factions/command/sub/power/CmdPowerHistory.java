@@ -14,16 +14,16 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /f powerhistory [<player>] [<page>]} — View power change events.
+ * {@code /f powerhistory [<player>] [<page>]} - View power change events.
  *
  * <p>Records DEATH, KILL, and BUY events only (not incremental regen ticks).
  *
  * <ul>
- *   <li>{@code /f powerhistory} — own history, page 1
- *   <li>{@code /f powerhistory 2} — own history, page 2
- *   <li>{@code /f powerhistory Steve} — Steve's history (requires
+ *   <li>{@code /f powerhistory} - own history, page 1
+ *   <li>{@code /f powerhistory 2} - own history, page 2
+ *   <li>{@code /f powerhistory Steve} - Steve's history (requires
  *       {@code factions.cmd.power.history.other})
- *   <li>{@code /f powerhistory Steve 2} — Steve's history, page 2
+ *   <li>{@code /f powerhistory Steve 2} - Steve's history, page 2
  * </ul>
  */
 public final class CmdPowerHistory extends FactionCommand {
@@ -51,7 +51,7 @@ public final class CmdPowerHistory extends FactionCommand {
         int page = 1;
 
         if (arg0.isEmpty() || isPageNumber(arg0)) {
-            // /f powerhistory [page] — own history
+            // /f powerhistory [page] - own history
             if (!ctx.isPlayer()) {
                 MsgUtil.sendKey(ctx.getSender(), "power.history-console-usage",
                     "<red>Specify a player: <yellow>/f powerhistory <player> [page]");
@@ -64,7 +64,7 @@ public final class CmdPowerHistory extends FactionCommand {
                 page = parsePage(arg0);
             }
         } else {
-            // /f powerhistory <player> [page] — another player's history
+            // /f powerhistory <player> [page] - another player's history
             if (!ctx.getSender().hasPermission("factions.cmd.power.history.other")) {
                 MsgUtil.sendKey(ctx.getSender(), "general.no-permission",
                     "<red>You do not have permission to do that.");

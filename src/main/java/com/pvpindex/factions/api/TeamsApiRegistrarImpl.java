@@ -124,7 +124,7 @@ public final class TeamsApiRegistrarImpl implements TeamsApiRegistrar {
                 .invoke(null, plugin, chestAdapterInstance);
             chestAdapter = chestAdapterInstance;
         } catch (ClassNotFoundException ignored) {
-            // TeamsAPI < 2.3 installed — chest provider not available
+            // TeamsAPI < 2.3 installed - chest provider not available
         } catch (ReflectiveOperationException e) {
             Logger.getLogger("PvPIndexFactions")
                 .warning("Could not register TeamsAPI chest provider: " + e.getMessage());
@@ -143,7 +143,7 @@ public final class TeamsApiRegistrarImpl implements TeamsApiRegistrar {
                     .invoke(null, plugin, relAdapter);
             relationAdapter = relAdapter;
         } catch (ClassNotFoundException ignored) {
-            // TeamsAPI < 1.6 installed — relation provider not available
+            // TeamsAPI < 1.6 installed - relation provider not available
         } catch (ReflectiveOperationException e) {
             Logger.getLogger("PvPIndexFactions")
                     .warning("Could not register TeamsAPI relation provider: " + e.getMessage());
@@ -164,7 +164,7 @@ public final class TeamsApiRegistrarImpl implements TeamsApiRegistrar {
                     .invoke(null, plugin, notifAdapter);
             notificationAdapter = notifAdapter;
         } catch (ClassNotFoundException ignored) {
-            // TeamsAPI < 1.7 installed — notification provider not available
+            // TeamsAPI < 1.7 installed - notification provider not available
         } catch (ReflectiveOperationException e) {
             Logger.getLogger("PvPIndexFactions")
                     .warning("Could not register TeamsAPI notification provider: " + e.getMessage());
@@ -184,7 +184,7 @@ public final class TeamsApiRegistrarImpl implements TeamsApiRegistrar {
                     .invoke(null, plugin, phAdapter);
             powerHistoryAdapter = phAdapter;
         } catch (ClassNotFoundException ignored) {
-            // TeamsAPI < 1.8 installed — power history provider not available
+            // TeamsAPI < 1.8 installed - power history provider not available
         } catch (ReflectiveOperationException e) {
             Logger.getLogger("PvPIndexFactions")
                     .warning("Could not register TeamsAPI power history provider: " + e.getMessage());

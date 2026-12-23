@@ -6,6 +6,122 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [1.2.0] - Unreleased
+
+This release introduces cooperative missions, permanent faction upgrades, expanded raid controls and optional integrations. Back up your data before upgrading.
+
+### Additional mission integrations
+
+- Add optional reward profiles for Oraxen, Nexo, MythicMobs, EcoItems, EcoArmor, EcoEnchants, EcoPets, AdvancedEnchantments, AdvancedCrates and ExecutableItems.
+- Profiles remain disabled until configured. Existing integration files retain their settings. Copy new entries from the bundled file to enable them.
+
+### Optional integrations
+
+- Add `/f voice` for private Simple Voice Chat faction groups.
+- Add optional mission reward profiles in `integrations.yml` for points, skills, crates, permissions, quests, jobs and currencies.
+- Profiles default to disabled. Review provider commands and IDs before enabling. See the [integration guide](docs/integrations/voice-and-mission-rewards.md).
+
+
+### Expanded mission objectives
+
+- Add ore mining, territory defense, raid victories, successful raid defenses
+  and claim maintenance. The bundled `missions.yml` includes examples.
+- Existing configurations are preserved. Copy the new definitions from the
+  bundled file to enable them. Raid tracking columns are added automatically.
+- Claim maintenance uses periodic ownership samples. See the
+  [mission guide](docs/features/faction-missions.md) for victory rules and limits.
+
+### Mission progression and leaderboards
+
+- Scale targets using recently active members, with configurable caps and optional reward scaling.
+- Link missions into tiers with individual rewards. Completing a tier unlocks the next.
+- View per-mission or overall contribution rankings in `/f missions`.
+- Cooldowns can survive restarts. Optional unique-subject and distinct-enemy-faction rules
+  help limit farming. Increase the subject capacity for busy factions.
+- Existing `missions.yml` files are preserved. See the [mission guide](docs/features/faction-missions.md)
+  for upgrade settings. Database columns are added automatically. Back up before updating.
+
+### Faction missions
+
+- Members can view cooperative daily and weekly objectives with `/f missions`.
+  Configure objectives, bank rewards, schedules and anti-abuse limits in the
+  generated `missions.yml`.
+- Progress is saved in batches. Completed rewards are credited to the faction
+  bank when enabled. Review contributor requirements for small factions.
+- Existing databases receive a mission table on startup. Back up the database
+  before updating. See the [mission guide](docs/features/faction-missions.md)
+  for configuration and upgrade notes.
+
+### Faction upgrades
+
+- Factions can purchase permanent power, regeneration, claim and member upgrades
+  from their bank with `/f upgrades`. Officers need the Purchase upgrades role permission.
+- Configure prices and benefits in `upgrades.yml`. Merges retain the highest level
+  of each upgrade. Disbanding removes purchased levels.
+- Existing databases receive a new upgrade table on startup. Back up your data
+  before updating and review the generated configuration.
+
+### Server owner highlights
+
+- Raid status is available with `/f raids`. Officers can review recorded raids with
+  `/f raids history [page]`, including participants and territory changes.
+- Choose personal power or faction DTR with `factions.raids.mode` in `config.yml`.
+  Power and faction info now explain capacity, regeneration and freeze time.
+- Optional war shields support UTC schedules, change and activation cooldowns, and
+  restrictions during active raids. Configure them with `/fa shield`.
+- Optional raid recovery temporarily blocks overclaims after a raid ends. Players
+  can see the recovery status and remaining time.
+- Faction officers can send a one-time message with `/f announce <message>`.
+  Offline members receive it on a later login. The faction MOTD remains available
+  on subsequent days until changed.
+- Preview land before claiming with `/f claim preview [shape] [radius]`, manage
+  role permissions with `/f permissions`, and review member activity with `/f activity`.
+- `/fa diagnostics` helps administrators inspect plugin health and cached state.
+
+### Performance and protection
+
+- Reduced repeated database work in movement, protection, claim and faction lookups.
+  Power updates and history retention use bounded work to help busy servers.
+- Optional raid controls can require enemy relations and online defenders for
+  overclaims. Configure these under the raid anti-abuse settings.
+
+### Upgrade from 1.1.10
+
+1. Stop the server and back up the entire `PvPIndexFactions` plugin data folder,
+   including the embedded H2 database, or take a consistent MySQL/MariaDB backup.
+2. Replace the plugin JAR and start the server once. Check startup logs for
+   database or configuration warnings before reopening access.
+3. Review `factions.raids`, `factions.raidable` and `factions.war.shield` in
+   `config.yml`. Recovery and shields are disabled by default. Review the raid
+   anti-abuse settings and test your preferred settings on a staging server.
+4. Review the new `missions.yml`, `upgrades.yml` and `integrations.yml` settings.
+   Existing configuration files are preserved. Copy desired new mission and
+   reward definitions from the bundled files into your existing configuration.
+   External reward profiles are disabled by default and use console commands.
+5. Review the bundled message and GUI changes against any local customizations.
+   Keep the backup until faction membership, claims and power have been checked.
+
+### In-game examples
+
+Captured on a local Paper server with the Minecraft client. The screenshots are
+cropped and framed for readability.
+
+**Power explanations** - See regeneration and the most recent power change.
+
+![Power command showing capacity and regeneration](docs/images/changelog/power.png)
+
+**Claim preview** - Review the selected chunks and estimated cost before claiming.
+
+![Claim preview showing a square selection and cost](docs/images/changelog/claim-preview.png)
+
+**Role permissions** - Open the editor to review faction permissions.
+
+![Role permissions editor showing the owner permission tooltip](docs/images/changelog/permissions.png)
+
+**Faction communications** - Send an announcement or retrieve the saved MOTD.
+
+![Announcement and faction MOTD in Minecraft chat](docs/images/changelog/communications.png)
+
 ## [1.1.10] - 2026-12-14
 
 ### Changed
@@ -255,7 +371,7 @@ This version is a small bugfix for the `/fa help` command. To have effect reset 
 - **Warp passwords (`/f warp password <name> [password | clear]`):** officers and above
   can protect a faction warp with a password. Players must supply the correct password as
   a second argument (`/f warp <name> <password>`) to teleport. Passwords are stored as
-  plain text in the `warps` table — avoid using important credentials.
+  plain text in the `warps` table - avoid using important credentials.
 - **Warp per-use cost (`/f warp cost <name> <amount>`):** officers and above can require
   a Vault economy payment each time a warp is used. Setting the cost to `0` makes the
   warp free. The charge is deducted via Vault before teleporting; if Vault is absent or

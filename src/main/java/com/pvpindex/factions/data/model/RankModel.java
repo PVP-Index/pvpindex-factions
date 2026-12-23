@@ -19,10 +19,11 @@ public class RankModel extends Model {
         "faction_id", "VARCHAR(36) NOT NULL",
         "name", "VARCHAR(64) NOT NULL",
         "prefix", "VARCHAR(32)",
-        "priority", "INT NOT NULL DEFAULT 10"
+        "priority", "INT NOT NULL DEFAULT 10",
+        "permissions", "INT NOT NULL DEFAULT 7"
     );
 
-    /** Built-in rank names — always present for every faction. */
+    /** Built-in rank names - always present for every faction. */
     public static final String RANK_OWNER = "Owner";
     public static final String RANK_OFFICER = "Officer";
     public static final String RANK_MEMBER = "Member";
@@ -33,9 +34,21 @@ public class RankModel extends Model {
     public static final int PRIORITY_MEMBER = 10;
 
     public RankModel(final String id) {
+        this(id, true);
+    }
+
+    public static RankModel empty(final String id) {
+        return new RankModel(id, false);
+    }
+
+    private RankModel(final String id, final boolean defaults) {
         super(id);
+        if (!defaults) {
+            return;
+        }
         // Ensure NOT NULL database columns always have explicit values on first save.
         setPriority(PRIORITY_MEMBER);
+        setPermissions(7);
     }
 
     // -------------------------------------------------------------------------
@@ -73,6 +86,14 @@ public class RankModel extends Model {
      */
     public int getPriority() {
         return getAs("priority", Integer.class, PRIORITY_MEMBER);
+    }
+
+    public int getPermissions() {
+        return getAs("permissions", Integer.class, 7);
+    }
+
+    public void setPermissions(final int permissions) {
+        set("permissions", permissions);
     }
 
     public void setPriority(final int priority) {

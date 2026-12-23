@@ -2,11 +2,8 @@ package com.pvpindex.factions.command.sub;
 
 import com.pvpindex.factions.command.CommandContext;
 import com.pvpindex.factions.command.FactionCommand;
-import com.pvpindex.factions.data.model.FactionModel;
-import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.service.FactionService;
 import com.pvpindex.factions.util.MsgUtil;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -29,41 +26,42 @@ public final class CmdList extends FactionCommand {
         final ParsedArgs parsed = parseArgs(ctx.arg(0), ctx.arg(1));
         final int page = parsed.page();
         final String sort = parsed.sort();
-        final List<FactionModel> factions = new ArrayList<>(factionService.getAllFactions());
-        final Comparator<FactionModel> comparator;
+        final List<LeaderboardEntry> factions = LeaderboardEntry.load(ctx, factionService.getAllFactions());
+        final Comparator<LeaderboardEntry> comparator;
         if ("bank".equals(sort)) {
-            comparator = Comparator.comparingDouble(FactionModel::getBank).reversed();
+            comparator = Comparator.comparingDouble((LeaderboardEntry entry) -> entry.faction().getBank()).reversed();
         } else if ("members".equals(sort)) {
-            comparator = Comparator.comparingInt((FactionModel f) -> memberCount(ctx, f)).reversed();
+            comparator = Comparator.comparingInt(LeaderboardEntry::members).reversed();
         } else if ("land".equals(sort)) {
-            comparator = Comparator.comparingInt((FactionModel f) -> landCount(ctx, f)).reversed();
+            comparator = Comparator.comparingInt(LeaderboardEntry::land).reversed();
         } else if ("power".equals(sort)) {
-            comparator = Comparator.comparingDouble((FactionModel f) -> totalPower(ctx, f)).reversed();
+            comparator = Comparator.comparingDouble(LeaderboardEntry::power).reversed();
         } else {
-            comparator = Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT));
+            comparator = Comparator.comparing(f -> f.faction().getName().toLowerCase(Locale.ROOT));
         }
-        factions.sort(comparator);
+        factions.sort(comparator.thenComparing(entry -> entry.faction().getId()));
         if (factions.isEmpty()) {
             MsgUtil.sendKey(ctx.getSender(), "custom.list.none", "<yellow>No factions found.");
             return;
         }
         final int pageSize = Math.max(1, ctx.getConfig().getListPageSize());
-        final int start = Math.max(0, (page - 1) * pageSize);
-        final int end = Math.min(factions.size(), start + pageSize);
+        final int start = (int) Math.min(factions.size(), (long) (page - 1) * pageSize);
+        final int end = (int) Math.min(factions.size(), (long) start + pageSize);
         MsgUtil.sendKey(ctx.getSender(), "custom.list.separator", "<dark_gray>----------------------------------------");
         MsgUtil.sendKey(ctx.getSender(), "custom.list.header",
             "<gold> Factions <gray>(page <white>{page}<gray>, sort <white>{sort}<gray>)",
             "page", String.valueOf(page),
             "sort", sort);
         for (int i = start; i < end; i++) {
-            final FactionModel faction = factions.get(i);
+            final LeaderboardEntry entry = factions.get(i);
+            final var faction = entry.faction();
             MsgUtil.sendKey(ctx.getSender(), "custom.list.row",
                 "<yellow>#{rank} <white>{name}<gray>"
                     + " | members <white>{members}<gray> | land <white>{land}<gray> | bank <white>{bank}",
                 "rank", String.valueOf(i + 1),
                 "name", faction.getName(),
-                "members", String.valueOf(memberCount(ctx, faction)),
-                "land", String.valueOf(landCount(ctx, faction)),
+                "members", String.valueOf(entry.members()),
+                "land", String.valueOf(entry.land()),
                 "bank", String.format(Locale.ROOT, "%.2f", faction.getBank()));
         }
         MsgUtil.sendKey(ctx.getSender(), "custom.list.separator", "<dark_gray>----------------------------------------");
@@ -113,35 +111,6 @@ public final class CmdList extends FactionCommand {
             return normalized;
         }
         return "name";
-    }
-
-    private int memberCount(final CommandContext ctx, final FactionModel faction) {
-        try {
-            final List<PlayerModel> members = ctx.getRepos().players().findByFactionId(faction.getId());
-            return members.size();
-        } catch (Exception ignored) {
-            return 0;
-        }
-    }
-
-    private int landCount(final CommandContext ctx, final FactionModel faction) {
-        try {
-            return ctx.getRepos().board().countByFactionId(faction.getId());
-        } catch (Exception ignored) {
-            return 0;
-        }
-    }
-
-    private double totalPower(final CommandContext ctx, final FactionModel faction) {
-        try {
-            double total = faction.getPowerBoost();
-            for (final PlayerModel member : ctx.getRepos().players().findByFactionId(faction.getId())) {
-                total += member.getPower();
-            }
-            return total;
-        } catch (Exception ignored) {
-            return 0.0;
-        }
     }
 
     private record ParsedArgs(int page, String sort) { }

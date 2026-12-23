@@ -1,6 +1,7 @@
 package com.pvpindex.factions.data;
 
 import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
+import javax.sql.DataSource;
 import com.pvpindex.factions.data.repository.AuditLogRepository;
 import com.pvpindex.factions.data.repository.BankTransactionRepository;
 import com.pvpindex.factions.data.repository.BoardRepository;
@@ -10,6 +11,7 @@ import com.pvpindex.factions.data.repository.InvitationRepository;
 import com.pvpindex.factions.data.repository.PlayerRepository;
 import com.pvpindex.factions.data.repository.PowerHistoryRepository;
 import com.pvpindex.factions.data.repository.RankRepository;
+import com.pvpindex.factions.data.repository.RaidStateRepository;
 import com.pvpindex.factions.data.repository.MergeRequestRepository;
 import com.pvpindex.factions.data.repository.TeamChestRepository;
 import com.pvpindex.factions.data.repository.WarpRepository;
@@ -23,7 +25,11 @@ import com.pvpindex.factions.data.repository.WarpRepository;
  */
 public class Repositories {
 
+    private final com.pvpindex.factions.data.repository.CompetitionRepository competition;
+    private final DirtyFactions dirtyFactions = new DirtyFactions();
     private final FactionRepository factions;
+    private final com.pvpindex.factions.data.repository.FactionMissionRepository missions;
+    private final com.pvpindex.factions.data.repository.FactionUpgradeRepository upgrades;
     private final PlayerRepository players;
     private final BoardRepository board;
     private final WarpRepository warps;
@@ -35,10 +41,18 @@ public class Repositories {
     private final AuditLogRepository auditLogs;
     private final MergeRequestRepository mergeRequests;
     private final TeamChestRepository teamChests;
+    private final RaidStateRepository raidStates;
 
     public Repositories(final DataSourceJdbcStore store) {
-        this.factions = new FactionRepository(store);
-        this.players = new PlayerRepository(store);
+        this(store, null);
+    }
+
+    public Repositories(final DataSourceJdbcStore store, final DataSource dataSource) {
+        this.competition = new com.pvpindex.factions.data.repository.CompetitionRepository(store);
+        this.factions = new FactionRepository(store, dataSource);
+        this.missions = new com.pvpindex.factions.data.repository.FactionMissionRepository(store, dataSource);
+        this.upgrades = new com.pvpindex.factions.data.repository.FactionUpgradeRepository(store);
+        this.players = new PlayerRepository(store, dataSource);
         this.board = new BoardRepository(store);
         this.warps = new WarpRepository(store);
         this.invitations = new InvitationRepository(store);
@@ -49,7 +63,28 @@ public class Repositories {
         this.auditLogs = new AuditLogRepository(store);
         this.mergeRequests = new MergeRequestRepository(store);
         this.teamChests = new TeamChestRepository(store);
+        this.raidStates = new RaidStateRepository(store);
+        this.factions.trackChanges(dirtyFactions);
+        this.players.trackChanges(dirtyFactions);
+        this.board.trackChanges(dirtyFactions);
+        this.ranks.trackChanges(dirtyFactions);
     }
+
+    public com.pvpindex.factions.data.repository.CompetitionRepository competition() { return competition; }
+
+    public DirtyFactions dirtyFactions() {
+        return dirtyFactions;
+    }
+
+    public RaidStateRepository raidStates() {
+        return raidStates;
+    }
+
+    public com.pvpindex.factions.data.repository.FactionUpgradeRepository upgrades() {
+        return upgrades;
+    }
+
+    public com.pvpindex.factions.data.repository.FactionMissionRepository missions() { return missions; }
 
     public FactionRepository factions() {
         return factions;

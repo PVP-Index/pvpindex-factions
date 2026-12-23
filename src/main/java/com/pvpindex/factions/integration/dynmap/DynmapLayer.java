@@ -8,7 +8,10 @@ import com.pvpindex.factions.event.FactionChunkClaimEvent;
 import com.pvpindex.factions.event.FactionChunkUnclaimEvent;
 import com.pvpindex.factions.event.FactionDisbandEvent;
 import com.pvpindex.factions.scheduler.TaskScheduler;
+import com.pvpindex.factions.integration.ClaimScan;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.event.EventHandler;
@@ -25,7 +28,7 @@ import org.dynmap.markers.MarkerSet;
  *
  * <p>This class is only instantiated when the {@code dynmap} plugin is present.
  * It must never be referenced by code paths that execute without dynmap on the
- * classpath — doing so would cause a {@link NoClassDefFoundError}.
+ * classpath - doing so would cause a {@link NoClassDefFoundError}.
  *
  * <p>Claims are loaded from the database one tick after startup so that dynmap
  * has time to finish its own initialisation. Subsequent changes are reflected
@@ -38,7 +41,7 @@ public final class DynmapLayer implements Listener {
     private static final String LAYER_LABEL = "Factions";
 
     /**
-     * Colour palette — 24-bit RGB integers (0xRRGGBB).
+     * Colour palette - 24-bit RGB integers (0xRRGGBB).
      * Faction colours are derived by hashing the faction ID into this array.
      */
     private static final int[] PALETTE = {
@@ -50,6 +53,12 @@ public final class DynmapLayer implements Listener {
     private final Logger logger;
     private final TaskScheduler taskScheduler;
     private MarkerSet markerSet;
+    private record MarkerChunk(String world, int x, int z) {
+    }
+    private record MarkerRef(String factionId, String markerId) {
+    }
+    private final ConcurrentHashMap<MarkerChunk, MarkerRef> markersByChunk = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Set<MarkerChunk>> chunksByFaction = new ConcurrentHashMap<>();
 
     public DynmapLayer(final Repositories repos, final Logger logger) {
         this(repos, null, logger);
@@ -75,7 +84,7 @@ public final class DynmapLayer implements Listener {
         final DynmapAPI dynmapApi = (DynmapAPI) dynmapPlugin;
         final MarkerAPI markerApi = dynmapApi.getMarkerAPI();
         if (markerApi == null) {
-            logger.warning("dynmap MarkerAPI not ready — faction territory layer skipped.");
+            logger.warning("dynmap MarkerAPI not ready - faction territory layer skipped.");
             return false;
         }
         // Remove a stale layer left over from a previous load (e.g. /fa reload)
@@ -92,7 +101,25 @@ public final class DynmapLayer implements Listener {
         markerSet.setLayerPriority(5);
         // Load all existing claims one tick later so dynmap finishes its own startup
         if (taskScheduler != null) {
-            taskScheduler.runSync(this::loadAllClaims);
+            new ClaimScan<>(plugin, taskScheduler, repos, logger, claims -> {
+                final var factions = new java.util.HashMap<String, FactionModel>();
+                for (final BoardEntry claim : claims) {
+                    if (!factions.containsKey(claim.getFactionId())) {
+                        repos.factions().find(claim.getFactionId())
+                            .ifPresent(faction -> factions.put(faction.getId(), faction));
+                    }
+                }
+                return new java.util.AbstractMap.SimpleImmutableEntry<>(claims, factions);
+            }, page -> {
+                for (final BoardEntry claim : page.getKey()) {
+                    final FactionModel faction = page.getValue().get(claim.getFactionId());
+                    if (faction != null && repos.board().index().factionAt(claim.getId())
+                            .filter(claim.getFactionId()::equals).isPresent()) {
+                        addChunkMarker(faction.getId(), faction.getName(),
+                            claim.getWorldName(), claim.getChunkX(), claim.getChunkZ());
+                    }
+                }
+            }, () -> { }).start();
         } else {
             plugin.getServer().getScheduler().runTask(plugin, this::loadAllClaims);
         }
@@ -101,7 +128,7 @@ public final class DynmapLayer implements Listener {
     }
 
     // -------------------------------------------------------------------------
-    // Bukkit event listeners — MONITOR priority so we act only on confirmed events
+    // Bukkit event listeners - MONITOR priority so we act only on confirmed events
     // -------------------------------------------------------------------------
 
     /** Add a marker when a chunk is successfully claimed. */
@@ -126,14 +153,17 @@ public final class DynmapLayer implements Listener {
 
     /** Remove all territory markers when a faction is disbanded. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onDisband(final FactionDisbandEvent event) {
+    public synchronized void onDisband(final FactionDisbandEvent event) {
         if (markerSet == null) {
             return;
         }
-        final String prefix = event.getFaction().getId() + "~";
-        for (final AreaMarker marker : List.copyOf(markerSet.getAreaMarkers())) {
-            if (marker.getMarkerID().startsWith(prefix)) {
-                marker.deleteMarker();
+        final Set<MarkerChunk> chunks = chunksByFaction.remove(event.getFaction().getId());
+        if (chunks != null) {
+            for (final MarkerChunk chunk : chunks) {
+                final MarkerRef ref = markersByChunk.get(chunk);
+                if (ref != null && ref.factionId().equals(event.getFaction().getId())) {
+                    removeChunkMarker(chunk.world(), chunk.x(), chunk.z());
+                }
             }
         }
     }
@@ -146,31 +176,46 @@ public final class DynmapLayer implements Listener {
         if (markerSet == null) {
             return;
         }
+        markersByChunk.clear();
+        chunksByFaction.clear();
         // Clear stale markers before rebuilding
         for (final AreaMarker marker : List.copyOf(markerSet.getAreaMarkers())) {
             marker.deleteMarker();
         }
         try {
+            final var factions = new java.util.HashMap<String, FactionModel>();
             for (final FactionModel faction : repos.factions().findAll()) {
-                final List<BoardEntry> claims = repos.board().findByFactionId(faction.getId());
+                factions.put(faction.getId(), faction);
+            }
+            String afterId = null;
+            while (true) {
+                final List<BoardEntry> claims = repos.board().findPageAfter(afterId, 500);
                 for (final BoardEntry entry : claims) {
-                    addChunkMarker(faction.getId(), faction.getName(),
-                        entry.getWorldName(), entry.getChunkX(), entry.getChunkZ());
+                    final FactionModel faction = factions.get(entry.getFactionId());
+                    if (faction != null) {
+                        addChunkMarker(faction.getId(), faction.getName(),
+                            entry.getWorldName(), entry.getChunkX(), entry.getChunkZ());
+                    }
                 }
+                if (claims.size() < 500) {
+                    break;
+                }
+                afterId = claims.get(claims.size() - 1).getId();
             }
         } catch (StorageException e) {
             logger.log(Level.WARNING, "Failed to load faction claims for dynmap layer", e);
         }
     }
 
-    private void addChunkMarker(
+    private synchronized void addChunkMarker(
             final String factionId, final String factionName,
             final String worldName, final int chunkX, final int chunkZ) {
         if (markerSet == null) {
             return;
         }
         final String markerId = markerId(factionId, worldName, chunkX, chunkZ);
-        // Replace any existing marker for this chunk (faction ownership change)
+        // Ownership can change without an intervening unclaim event.
+        removeChunkMarker(worldName, chunkX, chunkZ);
         final AreaMarker old = markerSet.findAreaMarker(markerId);
         if (old != null) {
             old.deleteMarker();
@@ -182,28 +227,32 @@ public final class DynmapLayer implements Listener {
         final AreaMarker marker = markerSet.createAreaMarker(
             markerId, factionName, false, worldName, xCorners, zCorners, false);
         if (marker != null) {
+            final MarkerChunk chunk = new MarkerChunk(worldName, chunkX, chunkZ);
+            markersByChunk.put(chunk, new MarkerRef(factionId, markerId));
+            chunksByFaction.computeIfAbsent(factionId, ignored -> ConcurrentHashMap.newKeySet()).add(chunk);
             final int color = factionColor(factionId);
             marker.setFillStyle(0.35, color);
             marker.setLineStyle(1, 1.0, color);
         }
     }
 
-    /**
-     * Remove the marker for a specific chunk.
-     *
-     * <p>Since the faction ID is not available on unclaim events, we locate
-     * the marker by scanning for an ID that ends with the chunk's suffix.
-     */
-    private void removeChunkMarker(final String worldName, final int chunkX, final int chunkZ) {
+    /** Remove the marker and its index entries for a chunk. */
+    private synchronized void removeChunkMarker(final String worldName, final int chunkX, final int chunkZ) {
         if (markerSet == null) {
             return;
         }
-        final String suffix = "~" + worldName + "~" + chunkX + "~" + chunkZ;
-        for (final AreaMarker marker : List.copyOf(markerSet.getAreaMarkers())) {
-            if (marker.getMarkerID().endsWith(suffix)) {
-                marker.deleteMarker();
-                break;
-            }
+        final MarkerChunk chunk = new MarkerChunk(worldName, chunkX, chunkZ);
+        final MarkerRef ref = markersByChunk.remove(chunk);
+        if (ref == null) {
+            return;
+        }
+        final Set<MarkerChunk> chunks = chunksByFaction.get(ref.factionId());
+        if (chunks != null) {
+            chunks.remove(chunk);
+        }
+        final AreaMarker marker = markerSet.findAreaMarker(ref.markerId());
+        if (marker != null) {
+            marker.deleteMarker();
         }
     }
 

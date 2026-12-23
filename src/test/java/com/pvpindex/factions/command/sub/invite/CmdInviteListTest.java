@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInviteList — /f invite list")
+@DisplayName("CmdInviteList - /f invite list")
 class CmdInviteListTest extends CommandTestBase {
 
 
@@ -43,7 +43,7 @@ class CmdInviteListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no pending invites — empty message shown")
+    @DisplayName("no pending invites - empty message shown")
     void testNoPendingInvites() {
         when(inviteService.listActiveInvitesForPlayer(uuid)).thenReturn(List.of());
 
@@ -56,7 +56,7 @@ class CmdInviteListTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction not found for admin view — error message shown")
+    @DisplayName("faction not found for admin view - error message shown")
     void testFactionNotFoundForAdminView() {
         when(factionService.getFactionByName("Alpha")).thenReturn(java.util.Optional.empty());
 

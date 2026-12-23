@@ -31,7 +31,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdDisband — /f disband")
+@DisplayName("CmdDisband - /f disband")
 class CmdDisbandTest extends CommandTestBase {
 
 
@@ -58,7 +58,7 @@ class CmdDisbandTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — owner disbands faction")
+    @DisplayName("success - owner disbands faction")
     void testDisbandSuccess() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(factionService.isOwner(uuid)).thenReturn(true);
@@ -74,7 +74,7 @@ class CmdDisbandTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not in faction — rejected")
+    @DisplayName("not in faction - rejected")
     void testNotInFaction() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.empty());
 
@@ -88,7 +88,7 @@ class CmdDisbandTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not owner — rejected")
+    @DisplayName("not owner - rejected")
     void testNotOwner() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(faction.isOwner(uuid)).thenReturn(false);
@@ -103,7 +103,7 @@ class CmdDisbandTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("disbandFaction fails — failure message shown")
+    @DisplayName("disbandFaction fails - failure message shown")
     void testDeleteFails() {
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
         when(factionService.isOwner(uuid)).thenReturn(true);
@@ -147,7 +147,7 @@ class CmdDisbandTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("console sender — rejected")
+    @DisplayName("console sender - rejected")
     void testConsoleSender() {
         final CommandSender console = org.mockito.Mockito.mock(CommandSender.class);
         org.mockito.Mockito.lenient().when(console.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);

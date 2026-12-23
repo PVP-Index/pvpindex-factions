@@ -15,7 +15,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 public class VaultEconomy {
 
     private final Logger logger;
-    /** {@code false} once we've confirmed Vault itself is absent — skip future lookups. */
+    /** {@code false} once we've confirmed Vault itself is absent - skip future lookups. */
     private boolean vaultPresent = true;
 
     public VaultEconomy(final Logger logger) {

@@ -11,7 +11,7 @@ import com.pvpindex.factions.util.MsgUtil;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** {@code /f merge send <faction>} — send a merge request to another faction. */
+/** {@code /f merge send <faction>} - send a merge request to another faction. */
 public final class CmdMergeSend extends FactionCommand {
 
     private final FactionService factionService;

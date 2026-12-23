@@ -24,7 +24,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdDesc — /f desc <text>")
+@DisplayName("CmdDesc - /f desc <text>")
 class CmdDescTest extends CommandTestBase {
 
 
@@ -43,7 +43,7 @@ class CmdDescTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — description updated")
+    @DisplayName("success - description updated")
     void testDescriptionUpdated() {
         when(factionService.isOwner(uuid)).thenReturn(true);
         when(factionService.setFactionDescription(uuid, "A cool faction")).thenReturn(true);
@@ -57,7 +57,7 @@ class CmdDescTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("not owner — rejected")
+    @DisplayName("not owner - rejected")
     void testNotOwner() {
         when(factionService.isOwner(uuid)).thenReturn(false);
 
@@ -71,7 +71,7 @@ class CmdDescTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("description too long — rejected")
+    @DisplayName("description too long - rejected")
     void testDescriptionTooLong() {
         when(factionService.isOwner(uuid)).thenReturn(true);
         final String tooLong = "a".repeat(251);
@@ -86,7 +86,7 @@ class CmdDescTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("service failure — error message sent")
+    @DisplayName("service failure - error message sent")
     void testServiceFailure() {
         when(factionService.isOwner(uuid)).thenReturn(true);
         when(factionService.setFactionDescription(eq(uuid), any())).thenReturn(false);

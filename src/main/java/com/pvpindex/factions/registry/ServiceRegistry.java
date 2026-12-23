@@ -17,6 +17,16 @@ import com.pvpindex.factions.service.WarpService;
  */
 public class ServiceRegistry {
 
+    private com.pvpindex.factions.competition.CompetitionService competition;
+    public void setCompetition(final com.pvpindex.factions.competition.CompetitionService service) {
+        competition = service;
+    }
+    public com.pvpindex.factions.competition.CompetitionService getCompetition() { return competition; }
+
+    private com.pvpindex.factions.mission.MissionService missionService;
+    public void setMissionService(final com.pvpindex.factions.mission.MissionService service) { missionService = service; }
+    public com.pvpindex.factions.mission.MissionService getMissionService() { return missionService; }
+
     private FactionService factionService;
     private InviteService inviteService;
     private WarpService warpService;

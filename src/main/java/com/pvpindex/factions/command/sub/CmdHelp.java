@@ -8,15 +8,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * {@code /f help [page]} — List all accessible faction commands across 3 pages.
+ * {@code /f help [page]} - List all accessible faction commands across 3 pages.
  *
  * <p>Only commands the sender has permission to use are shown. The command
  * also registers the alias {@code ?} so players can type {@code /f ?}.
  *
  * <p>Each entry is a rich {@link net.kyori.adventure.text.Component} with:
  * <ul>
- *   <li>Hover — shows the command description</li>
- *   <li>Click — suggests the command in the chat bar</li>
+ *   <li>Hover - shows the command description</li>
+ *   <li>Click - suggests the command in the chat bar</li>
  * </ul>
  */
 public final class CmdHelp extends FactionCommand {

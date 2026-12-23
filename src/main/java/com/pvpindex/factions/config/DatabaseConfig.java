@@ -66,6 +66,10 @@ public final class DatabaseConfig {
     // Debug
     // -------------------------------------------------------------------------
 
+    public boolean isSqlMetricsEnabled() {
+        return cfg.getBoolean("debug.sql-metrics.enabled", false);
+    }
+
     /** Returns {@code true} if Jaloquent SQL query logging should be enabled. */
     public boolean isJaloquentLoggingEnabled() {
         return cfg.getBoolean("debug.jaloquent-logging", false);

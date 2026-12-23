@@ -23,13 +23,13 @@ public final class EssentialsInteropFactory {
         final PluginManager pm = ownerPlugin.getServer().getPluginManager();
         final Plugin essentials = pm.getPlugin("Essentials");
         if (essentials == null) {
-            logger.info("EssentialsX not found — interop disabled.");
+            logger.info("EssentialsX not found - interop disabled.");
             return new NoopEssentialsInterop();
         }
         try {
             return createInterop(essentials, logger);
         } catch (LinkageError e) {
-            logger.warning("Essentials classes could not be loaded — interop disabled: " + e.getMessage());
+            logger.warning("Essentials classes could not be loaded - interop disabled: " + e.getMessage());
             return new NoopEssentialsInterop();
         }
     }
@@ -37,11 +37,11 @@ public final class EssentialsInteropFactory {
     private static EssentialsInterop createInterop(final Plugin essentials, final Logger logger) {
         if (!(essentials instanceof IEssentials)) {
             logger.warning("Found plugin named 'Essentials' but it does not implement IEssentials"
-                + " — interop disabled.");
+                + " - interop disabled.");
             return new NoopEssentialsInterop();
         }
         logger.info("EssentialsX " + essentials.getDescription().getVersion()
-            + " detected — home/warp teleport interop enabled.");
+            + " detected - home/warp teleport interop enabled.");
         return new EssentialsXInterop((IEssentials) essentials, logger);
     }
 }

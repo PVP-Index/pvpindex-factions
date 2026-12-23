@@ -1,7 +1,6 @@
 package com.pvpindex.factions.data.repository;
 
 import com.github.ezframework.jaloquent.exception.StorageException;
-import com.github.ezframework.jaloquent.model.ModelRepository;
 import com.github.ezframework.jaloquent.model.TableRegistry;
 import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
 import com.github.ezframework.javaquerybuilder.query.builder.QueryBuilder;
@@ -12,11 +11,16 @@ import java.util.Optional;
 /**
  * Repository for {@link RankModel} instances.
  */
-public class RankRepository extends ModelRepository<RankModel> {
+public class RankRepository extends CachedModelRepository<RankModel> {
 
     public RankRepository(final DataSourceJdbcStore store) {
-        super(store, RankModel.PREFIX, (id, data) -> new RankModel(id));
+        super(store, RankModel.PREFIX, RankModel::empty, 8192);
         TableRegistry.register(RankModel.PREFIX, "ranks", RankModel.COLUMNS);
+    }
+
+    /** Load ranks in one query for integration initialization. */
+    public List<RankModel> findAll() throws StorageException {
+        return query(new QueryBuilder().build());
     }
 
     /**

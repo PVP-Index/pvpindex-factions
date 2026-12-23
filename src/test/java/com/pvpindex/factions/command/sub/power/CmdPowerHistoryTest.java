@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdPowerHistory — /f powerhistory")
+@DisplayName("CmdPowerHistory - /f powerhistory")
 class CmdPowerHistoryTest extends CommandTestBase {
 
 
@@ -57,7 +57,7 @@ class CmdPowerHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("own history — shows entries")
+    @DisplayName("own history - shows entries")
     void testOwnHistoryShowsEntries() throws Exception {
         when(powerHistoryRepo.findRecentByPlayerUuid(anyString(), anyInt(), anyInt()))
             .thenReturn(List.of(
@@ -76,7 +76,7 @@ class CmdPowerHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("own history — empty results show empty message")
+    @DisplayName("own history - empty results show empty message")
     void testOwnHistoryEmpty() throws Exception {
         when(powerHistoryRepo.findRecentByPlayerUuid(anyString(), anyInt(), anyInt()))
             .thenReturn(List.of());
@@ -90,7 +90,7 @@ class CmdPowerHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("own history with page number — uses correct offset")
+    @DisplayName("own history with page number - uses correct offset")
     void testOwnHistoryWithPage() throws Exception {
         when(powerHistoryRepo.findRecentByPlayerUuid(uuid.toString(), 10, 10))
             .thenReturn(List.of(buildEntry("BUY", 5.0, 15.0)));
@@ -104,7 +104,7 @@ class CmdPowerHistoryTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("other player — no permission denied")
+    @DisplayName("other player - no permission denied")
     void testOtherPlayerNoPermission() throws Exception {
         when(player.hasPermission("factions.cmd.power.history.other")).thenReturn(false);
 

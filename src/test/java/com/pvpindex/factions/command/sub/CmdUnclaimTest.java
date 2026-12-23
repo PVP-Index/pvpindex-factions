@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdUnclaim — /f unclaim")
+@DisplayName("CmdUnclaim - /f unclaim")
 class CmdUnclaimTest extends CommandTestBase {
 
 
@@ -52,7 +52,7 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — chunk unclaimed")
+    @DisplayName("success - chunk unclaimed")
     void testUnclaimSuccess() {
         when(engineChunkChange.unclaim(player, chunk)).thenReturn(true);
 
@@ -65,7 +65,7 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("unclaim fails — engine sends own feedback, no double message")
+    @DisplayName("unclaim fails - engine sends own feedback, no double message")
     void testUnclaimFails() {
         when(engineChunkChange.unclaim(player, chunk)).thenReturn(false);
 
@@ -75,7 +75,7 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no permission — rejected before engine call")
+    @DisplayName("no permission - rejected before engine call")
     void testNoPermission() {
         when(player.hasPermission("factions.cmd.unclaim")).thenReturn(false);
 
@@ -88,7 +88,7 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("auto on — persists UNCLAIM mode")
+    @DisplayName("auto on - persists UNCLAIM mode")
     void testAutoOnPersistsMode() {
         when(autoModeCache.setMode(eq(uuid), eq(AutoTerritoryMode.UNCLAIM))).thenReturn(true);
 
@@ -101,7 +101,7 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("auto off — persists OFF mode")
+    @DisplayName("auto off - persists OFF mode")
     void testAutoOffPersistsMode() {
         when(autoModeCache.setMode(eq(uuid), eq(AutoTerritoryMode.OFF))).thenReturn(true);
 

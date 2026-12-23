@@ -156,7 +156,7 @@ public abstract class FactionCommand {
      * support a default action (e.g. {@code /f warp <name>} for teleport) should
      * override this.
      *
-     * @param ctx execution context — args are relative to this command
+     * @param ctx execution context - args are relative to this command
      */
     protected void perform(final CommandContext ctx) {
         MsgUtil.sendKey(ctx.getSender(), "general.invalid-args", "<red>Usage: {usage}", "usage", getUsage());
@@ -186,7 +186,7 @@ public abstract class FactionCommand {
     // -------------------------------------------------------------------------
 
     /**
-     * Full execution dispatch — permission → player → child routing →
+     * Full execution dispatch - permission → player → child routing →
      * arg-count → {@link #perform(CommandContext)}.
      *
      * @param ctx context whose {@link CommandContext#getArgs()} holds the
@@ -340,7 +340,7 @@ public abstract class FactionCommand {
      *
      * <p>Only needed in commands that have {@code requiresPlayer = false} but
      * may still want to obtain the player in some code paths. Commands where
-     * {@code setRequiresPlayer(true)} is called don't need this guard — the
+     * {@code setRequiresPlayer(true)} is called don't need this guard - the
      * base class already rejects non-players.
      *
      * @param ctx execution context

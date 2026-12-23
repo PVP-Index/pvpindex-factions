@@ -10,7 +10,7 @@ import com.pvpindex.factions.command.CommandTestBase;
 import com.pvpindex.factions.command.StorageTest;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.repository.FactionRepository;
-import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdAdminShield — /fa shield <faction> <action>")
+@DisplayName("CmdAdminShield - /fa shield <faction> <action>")
 class CmdAdminShieldTest extends CommandTestBase {
 
     @Mock private FactionRepository factionRepository;
@@ -38,7 +38,7 @@ class CmdAdminShieldTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("war shields disabled — feature-disabled message")
+    @DisplayName("war shields disabled - feature-disabled message")
     void testShieldsDisabled() throws Exception {
         when(config.isWarShieldEnabled()).thenReturn(false);
 
@@ -49,10 +49,10 @@ class CmdAdminShieldTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("faction not found — error message")
+    @DisplayName("faction not found - error message")
     void testFactionNotFound() throws Exception {
         when(config.isWarShieldEnabled()).thenReturn(true);
-        when(factionRepository.findAll()).thenReturn(List.of());
+        when(factionRepository.findByName("Alpha")).thenReturn(Optional.empty());
 
         cmd.execute(ctx("Alpha", "clear"));
 
@@ -60,10 +60,10 @@ class CmdAdminShieldTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("clear action — shield cleared")
+    @DisplayName("clear action - shield cleared")
     void testClearShield() throws Exception {
         when(config.isWarShieldEnabled()).thenReturn(true);
-        when(factionRepository.findAll()).thenReturn(List.of(faction));
+        when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
 
         cmd.execute(ctx("Alpha", "clear"));
 
@@ -74,10 +74,10 @@ class CmdAdminShieldTest extends CommandTestBase {
     }
 
     @StorageTest
-    @DisplayName("valid hour and duration — shield set")
+    @DisplayName("valid hour and duration - shield set")
     void testSetShield() throws Exception {
         when(config.isWarShieldEnabled()).thenReturn(true);
-        when(factionRepository.findAll()).thenReturn(List.of(faction));
+        when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
 
         cmd.execute(ctx("Alpha", "20", "4"));
 
@@ -85,5 +85,33 @@ class CmdAdminShieldTest extends CommandTestBase {
         verify(faction).setShieldDurationHours(4);
         verify(factionRepository).save(faction);
         verify(player).sendMessage(argThat(componentContains("shield")));
+    }
+
+    @StorageTest
+    @DisplayName("schedule changes respect the change cooldown")
+    void testCooldown() throws Exception {
+        when(config.isWarShieldEnabled()).thenReturn(true);
+        when(config.getShieldChangeCooldownSeconds()).thenReturn(3600);
+        when(faction.getShieldChangedAt()).thenReturn(System.currentTimeMillis());
+        when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
+
+        cmd.execute(ctx("Alpha", "20", "4"));
+
+        verify(factionRepository, never()).save(any());
+        verify(player).sendMessage(argThat(componentContains("available")));
+    }
+
+    @StorageTest
+    @DisplayName("schedules must leave the configured activation cooldown")
+    void testActivationSpacing() throws Exception {
+        when(config.isWarShieldEnabled()).thenReturn(true);
+        when(config.getWarShieldMaxDurationHours()).thenReturn(24);
+        when(config.getShieldActivationCooldownSeconds()).thenReturn(3600);
+        when(factionRepository.findByName("Alpha")).thenReturn(Optional.of(faction));
+
+        cmd.execute(ctx("Alpha", "0", "24", "all"));
+
+        verify(factionRepository, never()).save(any());
+        verify(player).sendMessage(argThat(componentContains("too little")));
     }
 }

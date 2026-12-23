@@ -28,7 +28,7 @@ public final class PvPIndexFactions extends JavaPlugin {
     }
 
     // -------------------------------------------------------------------------
-    // Accessors — delegates to registries for external callers
+    // Accessors - delegates to registries for external callers
     // -------------------------------------------------------------------------
 
     public Bootstrap getBootstrap() { return bootstrap; }

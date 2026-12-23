@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("CmdInviteAccept — /f invite accept <faction>")
+@DisplayName("CmdInviteAccept - /f invite accept <faction>")
 class CmdInviteAcceptTest extends CommandTestBase {
 
 
@@ -49,7 +49,7 @@ class CmdInviteAcceptTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("success — joins faction")
+    @DisplayName("success - joins faction")
     void testJoinsSuccessfully() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
@@ -64,7 +64,7 @@ class CmdInviteAcceptTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("already in faction — rejected")
+    @DisplayName("already in faction - rejected")
     void testAlreadyInFaction() {
         when(factionService.isInFaction(uuid)).thenReturn(true);
 
@@ -78,7 +78,7 @@ class CmdInviteAcceptTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("faction not found — rejected")
+    @DisplayName("faction not found - rejected")
     void testFactionNotFound() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.empty());
@@ -93,7 +93,7 @@ class CmdInviteAcceptTest extends CommandTestBase {
 
 
     @StorageTest
-    @DisplayName("no invite — rejected")
+    @DisplayName("no invite - rejected")
     void testNoInvite() {
         when(factionService.isInFaction(uuid)).thenReturn(false);
         when(factionService.getFactionByName("Alpha")).thenReturn(Optional.of(faction));
