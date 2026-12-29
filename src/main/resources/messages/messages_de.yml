@@ -116,6 +116,7 @@ claim:
   enter-warzone: "<#A8B5C7>Betritt <#FF6473>Kriegsgebiet</#FF6473>."
 
 bank:
+  withdraw-denied: "<#FF6473>Deine Rolle darf nicht von der Fraktionsbank abheben."
   balance: "<#F5B942>Kontostand der Fraktion: <#FFD878>{balance}</#FFD878>."
   deposited: "<#55D69E>Eingezahlt <#FFD878>{amount}</#FFD878>. Neue Bilanz: <#FFD878>{balance}</#FFD878>."
   withdrew: "<#55D69E>Zurückgezogen <#FFD878>{amount}</#FFD878>. Neue Bilanz: <#FFD878>{balance}</#FFD878>."
@@ -277,6 +278,7 @@ ezcountdown:
   relation-truce: "<#FFD878>\ud83e\udd1d {source} und {target} haben einen Waffenstillstand ausgerufen!"
 
 merge:
+  chest-open: "<#FF6473>Ein Mitglied dieser Fraktion hat eine Teamtruhe geöffnet. Versuche es erneut, sobald sie geschlossen ist."
   disabled: "<#FF6473>Fraktionszusammenführung ist auf diesem Server nicht aktiviert."
   request-sent: "<#55D69E>Zusammenführungsanforderung an <#FFD878>{faction}<#55D69E> gesendet."
   request-received: >-
@@ -302,6 +304,7 @@ language:
   override-disabled: "<#FF6473>Spieler-Sprach?berschreibungen sind auf diesem Server deaktiviert."
 custom:
   protection:
+    no-container: "<#FF6473>Du darfst hier nicht auf Behälter zugreifen."
     no-break: "<#FF6473>Sie dürfen in diesem Gebiet keine Blöcke zerstören."
     no-place: "<#FF6473>Sie dürfen in diesem Gebiet keine Blöcke platzieren."
     friendly-fire-disabled: "<#FF6473>Friendly Fire ist in deiner Fraktion deaktiviert."

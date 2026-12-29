@@ -507,6 +507,11 @@ public class FactionsConfig {
         return cfg.getBoolean("factions.fly.disable-on-threat", true);
     }
 
+    /** Whether a player whose flight is taken away is spared the resulting fall damage. */
+    public boolean isFlyPreventFallDamage() {
+        return cfg.getBoolean("factions.fly.prevent-fall-damage", true);
+    }
+
     public boolean isFlyRequireOwnTerritory() {
         return cfg.getBoolean("factions.fly.require-own-territory", true);
     }
@@ -534,6 +539,59 @@ public class FactionsConfig {
 
     public boolean isVaultEnabled() {
         return cfg.getBoolean("integrations.vault", true);
+    }
+
+    /** Whether mutual allies may build in each other's claims. */
+    public boolean isAllyBuildEnabled() {
+        return cfg.getBoolean("factions.protection.allies.build", true);
+    }
+
+    /** Whether containers in claims are closed to players outside the owning faction. */
+    public boolean isContainerProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.containers.protect-from-outsiders", true);
+    }
+
+    /** Whether mutual allies may open and break containers in each other's claims. */
+    public boolean isAllyContainerAccessEnabled() {
+        return cfg.getBoolean("factions.protection.containers.allow-allies", false);
+    }
+
+    /** Whether containers in the safezone and warzone are closed to players without bypass. */
+    public boolean isSystemZoneContainerProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.containers.protect-system-zones", true);
+    }
+
+    /** Whether creating a faction wipes the founder's power, including bought power. */
+    public boolean isPowerResetOnFactionCreate() {
+        return cfg.getBoolean("factions.power.reset-on-faction-create", false);
+    }
+
+    /** Whether armor stands, item frames and paintings in claims are protected. */
+    public boolean isDecorationProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.decorations", true);
+    }
+
+    /** Whether water and lava are stopped from flowing into a claim from outside it. */
+    public boolean isLiquidBorderProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.borders.block-liquid-flow", true);
+    }
+
+    /** Whether pistons are stopped from moving blocks into or out of another owner's claim. */
+    public boolean isPistonBorderProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.borders.block-pistons", true);
+    }
+
+    /** Whether dispensers are stopped from firing into another owner's claim. */
+    public boolean isDispenserBorderProtectionEnabled() {
+        return cfg.getBoolean("factions.protection.borders.block-dispensers", true);
+    }
+
+    /** Lowest role that may withdraw from the faction bank: {@code member}, {@code officer} or {@code owner}. */
+    public String getBankWithdrawRole() {
+        final String role = cfg.getString("factions.economy.bank.withdraw-role", "officer")
+            .trim().toLowerCase(java.util.Locale.ROOT);
+        // Anything unrecognised falls back to the restrictive default.
+        return role.equals("member") || role.equals("owner") ? role : "officer";
     }
 
     /** Alias for {@link #isEconomyEnabled()} - whether faction banks are enabled. */

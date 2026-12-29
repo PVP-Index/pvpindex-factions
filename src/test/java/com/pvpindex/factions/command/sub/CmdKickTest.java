@@ -78,6 +78,24 @@ class CmdKickTest extends CommandTestBase {
 
 
     @StorageTest
+    void kicksOfflineMember() throws Exception {
+        final var players = org.mockito.Mockito.mock(com.pvpindex.factions.data.repository.PlayerRepository.class);
+        when(repos.players()).thenReturn(players);
+        when(faction.getId()).thenReturn("own");
+        when(players.findByFactionId("own")).thenReturn(java.util.List.of(
+            new com.pvpindex.factions.data.model.PlayerModel(targetId.toString())));
+        final var offline = org.mockito.Mockito.mock(org.bukkit.OfflinePlayer.class);
+        when(offline.getName()).thenReturn("Bob");
+        when(org.bukkit.Bukkit.getServer().getOfflinePlayer(targetId)).thenReturn(offline);
+        when(factionService.kickMember(actor, targetId)).thenReturn(true);
+
+        cmd.execute(ctx("bob"));
+
+        verify(factionService).kickMember(actor, targetId);
+        verify(player).sendMessage(argThat(componentContains("Kicked")));
+    }
+
+    @StorageTest
     void rejectsSelfKick() {
         final Player target = org.mockito.Mockito.mock(Player.class);
         when(target.getUniqueId()).thenReturn(actor);

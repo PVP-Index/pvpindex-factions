@@ -155,6 +155,35 @@ class FactionServiceImplRoleManagementTest {
     }
 
     @Test
+    @DisplayName("kicking a member announces that they left")
+    void kickFiresLeaveEvent() {
+        assertTrue(service.kickMember(ownerId, memberId));
+
+        org.mockito.Mockito.verify(pluginManager).callEvent(org.mockito.ArgumentMatchers.argThat(
+            event -> event instanceof com.pvpindex.factions.event.FactionLeaveEvent leave
+                && leave.getPlayerUUID().equals(memberId)));
+    }
+
+    @Test
+    @DisplayName("creating a faction keeps the founder's power unless configured otherwise")
+    void creationKeepsPower() throws Exception {
+        for (final boolean reset : new boolean[] {false, true}) {
+            when(config.isPowerResetOnFactionCreate()).thenReturn(reset);
+            final UUID founder = UUID.randomUUID();
+            final PlayerModel model = repos.players().findOrCreate(founder.toString());
+            model.setPower(7.0);
+            model.setPowerBoost(3.0);
+            repos.players().save(model);
+
+            assertTrue(service.createFaction("Founded" + reset, founder).isPresent());
+
+            final PlayerModel after = repos.players().find(founder.toString()).orElseThrow();
+            assertEquals(reset ? 0.0 : 7.0, after.getPower());
+            assertEquals(reset ? 0.0 : 3.0, after.getPowerBoost());
+        }
+    }
+
+    @Test
     @DisplayName("protected core roles cannot be renamed")
     void protectedRoleRenameBlocked() {
         assertFalse(service.renameRole(ownerId, "Owner", "Boss"));

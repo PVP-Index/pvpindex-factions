@@ -103,6 +103,17 @@ class EngineTeamChestsTest {
     }
 
     @Test
+    @DisplayName("faction chests cannot be moved while one is open")
+    void openChestBlocksMerge() {
+        storedChest();
+        open(player);
+
+        org.junit.jupiter.api.Assertions.assertTrue(engine.isInUse(FACTION_ID));
+        org.junit.jupiter.api.Assertions.assertFalse(engine.runIfIdle(FACTION_ID, () -> true));
+        org.junit.jupiter.api.Assertions.assertTrue(engine.runIfIdle("another", () -> true));
+    }
+
+    @Test
     @DisplayName("openChest fails and opens nothing when the chest does not exist")
     void openMissingChest() {
         when(service.getChestContents(FACTION_ID, CHEST)).thenReturn(Optional.empty());

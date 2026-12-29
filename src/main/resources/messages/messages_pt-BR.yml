@@ -116,6 +116,7 @@ claim:
   enter-warzone: "<#A8B5C7>Entrando na <#FF6473>Zona de Guerra</#FF6473>."
 
 bank:
+  withdraw-denied: "<#FF6473>Seu cargo não pode sacar do banco da facção."
   balance: "<#F5B942>Saldo bancário da facção: <#FFD878>{balance}</#FFD878>."
   deposited: "<#55D69E>Depositado <#FFD878>{amount}</#FFD878>. Novo saldo: <#FFD878>{balance}</#FFD878>."
   withdrew: "<#55D69E>Retirou-se <#FFD878>{amount}</#FFD878>. Novo saldo: <#FFD878>{balance}</#FFD878>."
@@ -278,6 +279,7 @@ ezcountdown:
   relation-truce: "<#FFD878>\ud83e\udd1d {source} e {target} estabeleceram uma trégua!"
 
 merge:
+  chest-open: "<#FF6473>Um membro dessa facção está com um baú de equipe aberto. Tente novamente quando ele for fechado."
   disabled: "<#FF6473>A fusão de facções não está habilitada neste servidor."
   request-sent: "<#55D69E>Solicitação de mesclagem enviada para <#FFD878>{faction}<#55D69E>."
   request-received: >-
@@ -303,6 +305,7 @@ language:
   override-disabled: "<#FF6473>As substitui??es de idioma por jogador est?o desativadas neste servidor."
 custom:
   protection:
+    no-container: "<#FF6473>Você não pode acessar recipientes aqui."
     no-break: "<#FF6473>Você não pode quebrar blocos neste território."
     no-place: "<#FF6473>Você não pode colocar blocos neste território."
     friendly-fire-disabled: "<#FF6473>O fogo amigo está desativado em sua facção."

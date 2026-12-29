@@ -52,6 +52,42 @@ class CmdUnclaimTest extends CommandTestBase {
 
 
     @StorageTest
+    @DisplayName("a huge radius is capped")
+    void testHugeRadiusIsCapped() {
+        final org.bukkit.World world = org.mockito.Mockito.mock(org.bukkit.World.class);
+        when(chunk.getWorld()).thenReturn(world);
+        when(world.getChunkAt(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt()))
+            .thenReturn(chunk);
+        when(config.getLandMaxPerCommand()).thenReturn(100_000);
+
+        cmd.execute(ctx("square", "65536"));
+
+        final int side = 2 * com.pvpindex.factions.engine.ClaimSelection.MAX_RADIUS + 1;
+        verify(world, org.mockito.Mockito.times(side * side))
+            .getChunkAt(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @StorageTest
+    @DisplayName("unclaim all uses each claim's own world")
+    void testUnclaimAllAcrossWorlds() throws Exception {
+        final var faction = org.mockito.Mockito.mock(com.pvpindex.factions.data.model.FactionModel.class);
+        when(faction.getId()).thenReturn("own");
+        when(factionService.getFactionByPlayer(uuid)).thenReturn(java.util.Optional.of(faction));
+        when(factionService.isOwner(uuid)).thenReturn(true);
+        final var board = org.mockito.Mockito.mock(com.pvpindex.factions.data.repository.BoardRepository.class);
+        when(repos.board()).thenReturn(board);
+        final var claim = org.mockito.Mockito.mock(com.pvpindex.factions.data.model.BoardEntry.class);
+        when(claim.getWorldName()).thenReturn("world_nether");
+        when(claim.getChunkX()).thenReturn(4);
+        when(claim.getChunkZ()).thenReturn(5);
+        when(board.findByFactionId("own")).thenReturn(java.util.List.of(claim));
+
+        cmd.execute(ctx("all", "confirm"));
+
+        verify(engineChunkChange).unclaim(player, "world_nether", 4, 5, true);
+    }
+
+    @StorageTest
     @DisplayName("success - chunk unclaimed")
     void testUnclaimSuccess() {
         when(engineChunkChange.unclaim(player, chunk)).thenReturn(true);

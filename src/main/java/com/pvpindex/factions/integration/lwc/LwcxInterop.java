@@ -1,7 +1,7 @@
 package com.pvpindex.factions.integration.lwc;
 
 import com.github.ezframework.jaloquent.exception.StorageException;
-import com.pvpindex.factions.Relation;
+import com.pvpindex.factions.service.Alliances;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.data.model.BoardEntry;
@@ -275,33 +275,12 @@ public final class LwcxInterop implements LwcInterop, Listener {
             if (claimOwner.isEmpty() || playerFaction.isEmpty()) {
                 return false;
             }
-            return getRelation(playerFaction.get(), factionId) == Relation.ALLY;
+            return Alliances.isMutual(playerFaction.get(), claimOwner.get());
         } catch (StorageException e) {
             return false;
         }
     }
 
-    private Relation getRelation(final FactionModel faction, final String otherFactionId) {
-        final String relationJson = faction.getRelationsJson();
-        if (relationJson == null) {
-            return Relation.NEUTRAL;
-        }
-        final String token = "\"" + otherFactionId + "\":\"";
-        final int start = relationJson.indexOf(token);
-        if (start < 0) {
-            return Relation.NEUTRAL;
-        }
-        final int valueStart = start + token.length();
-        final int valueEnd = relationJson.indexOf('"', valueStart);
-        if (valueEnd < 0) {
-            return Relation.NEUTRAL;
-        }
-        try {
-            return Relation.valueOf(relationJson.substring(valueStart, valueEnd));
-        } catch (IllegalArgumentException e) {
-            return Relation.NEUTRAL;
-        }
-    }
 
     private Object resolveCancelResult(final Class<?> eventClass) {
         for (final Class<?> nested : eventClass.getDeclaredClasses()) {

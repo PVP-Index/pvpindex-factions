@@ -28,6 +28,8 @@ factions:
     visible-locales: []
 
   power:
+    # Wipe the founder's power, including bought power, when they create a faction.
+    reset-on-faction-create: false
     # Maximum power each online player contributes to the faction.
     per-player-max: 10.0
     # Power regenerated per second while the player is online.
@@ -163,6 +165,28 @@ factions:
     # when using fill/circle/square modes.
     max-per-command: 200
 
+  protection:
+    # Stop outsiders taking from, breaking or placing armor stands, item frames and paintings.
+    decorations: true
+    borders:
+      # Stop these from reaching into a claim from outside it.
+      block-liquid-flow: true
+      block-pistons: true
+      block-dispensers: true
+    allies:
+      # Alliances only count when both factions have set /f relation <other> ally.
+      # Whether mutual allies may build in each other's claims.
+      build: true
+    containers:
+      # Close chests, furnaces, hoppers, storage minecarts and chest boats in claims
+      # to everyone outside the owning faction.
+      protect-from-outsiders: true
+      # Let mutual allies open and break containers anyway.
+      allow-allies: false
+      # Also close containers in the safezone and warzone. Set to false if you keep
+      # public chests or chest-based crates there.
+      protect-system-zones: true
+
   economy:
     enabled: true
     # Cost (in server economy units) to create a faction.
@@ -180,6 +204,8 @@ factions:
       # Skip tiny deductions below this amount.
       min-charge-amount: 0.01
     bank:
+      # Lowest role that may withdraw from the faction bank: member, officer or owner.
+      withdraw-role: officer
       history:
         # Entries per page for /f bank history.
         page-size: 8
@@ -199,6 +225,8 @@ factions:
     disable-on-threat: true
     # Players can only fly inside their own faction's territory.
     require-own-territory: true
+    # Spare players the fall damage when their flight is switched off mid-air.
+    prevent-fall-damage: true
 
   flags:
     # Per-faction toggleable behaviour flags.

@@ -35,12 +35,12 @@ public final class CmdFly extends FactionCommand {
             MsgUtil.sendKey(player, "custom.fly.disabled-global", "<red>Faction fly is disabled.");
             return;
         }
-        if (ctx.getConfig().isFlyRequireOwnTerritory() && !inOwnTerritory(ctx, player, factionOpt.get().getId())) {
+        final boolean newState = !factionService.isFactionFlyEnabled(player.getUniqueId());
+        if (newState && ctx.getConfig().isFlyRequireOwnTerritory() && !inOwnTerritory(ctx, player, factionOpt.get().getId())) {
             MsgUtil.sendKey(player, "custom.fly.own-territory-required",
                 "<red>You can only use faction fly in your own territory.");
             return;
         }
-        final boolean newState = !factionService.isFactionFlyEnabled(player.getUniqueId());
         factionService.setFactionFlyEnabled(player.getUniqueId(), newState);
         player.setAllowFlight(newState);
         if (!newState && player.isFlying()) {

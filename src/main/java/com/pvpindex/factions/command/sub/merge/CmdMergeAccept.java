@@ -52,6 +52,12 @@ public final class CmdMergeAccept extends FactionCommand {
             return;
         }
 
+        if (factionService.hasOpenTeamChest(senderFaction.get().getId())) {
+            MsgUtil.sendKey(player, "merge.chest-open",
+                "<red>A member of that faction has a team chest open. Try again once it is closed.");
+            return;
+        }
+
         final Optional<FactionModel> merged = mergeService.acceptMergeRequest(
             senderFaction.get().getId(), targetFaction.get().getId(), player.getUniqueId());
 

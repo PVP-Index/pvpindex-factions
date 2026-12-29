@@ -1,14 +1,25 @@
 package com.pvpindex.factions.engine;
 
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.player.PlayerBucketEntityEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.EnderCrystal;
+import org.bukkit.entity.ArmorStand;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.FactionFlag;
-import com.pvpindex.factions.Relation;
 import com.pvpindex.factions.config.FactionsConfig;
 import com.pvpindex.factions.data.Repositories;
 import com.pvpindex.factions.data.model.FactionModel;
 import com.pvpindex.factions.data.model.PlayerModel;
 import com.pvpindex.factions.integration.worldguard.TerritoryGuard;
 import com.pvpindex.factions.service.FlagService;
+import com.pvpindex.factions.service.Alliances;
 import com.pvpindex.factions.service.RoleAccess;
 import com.pvpindex.factions.service.RolePermission;
 import com.pvpindex.factions.util.MsgUtil;
@@ -18,8 +29,11 @@ import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.block.Block;
+import org.bukkit.entity.ChestBoat;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.minecart.HopperMinecart;
+import org.bukkit.entity.minecart.StorageMinecart;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -29,7 +43,9 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -40,7 +56,8 @@ import org.bukkit.plugin.Plugin;
  *   <li>Safezone: no pvp, no block break/place by non-members.</li>
  *   <li>Warzone: pvp allowed, no block break/place.</li>
  *   <li>Enemy territory: no block break/place.</li>
- *   <li>Own / ally territory: full access.</li>
+ *   <li>Own territory: access by role.</li>
+ *   <li>Mutual ally territory: build by default, no containers by default.</li>
  * </ul>
  */
 public final class EngineProtection implements Listener {
@@ -72,9 +89,10 @@ public final class EngineProtection implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBreak(final BlockBreakEvent event) {
-        final boolean allowed = wgSync
+        final boolean allowed = (wgSync
             ? canModifyWgSync(event.getPlayer(), event.getBlock())
-            : canModify(event.getPlayer(), event.getBlock().getChunk());
+            : canModify(event.getPlayer(), event.getBlock().getChunk()))
+            && mayBreakContents(event.getPlayer(), event.getBlock());
         if (!allowed) {
             event.setCancelled(true);
             MsgUtil.sendKey(event.getPlayer(), "custom.protection.no-break",
@@ -103,7 +121,8 @@ public final class EngineProtection implements Listener {
         if (!wgSync || !event.isCancelled()) {
             return;
         }
-        if (tryUnlockForAlliedPlayer(event.getPlayer(), event.getBlock())) {
+        if (tryUnlockForAlliedPlayer(event.getPlayer(), event.getBlock())
+                && mayBreakContents(event.getPlayer(), event.getBlock())) {
             event.setCancelled(false);
         }
     }
@@ -119,34 +138,219 @@ public final class EngineProtection implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBucketEmpty(final PlayerBucketEmptyEvent event) {
+        if (!mayBuildAt(event.getPlayer(), event.getBlock())) {
+            event.setCancelled(true);
+            MsgUtil.sendKey(event.getPlayer(), "custom.protection.no-place",
+                "<red>You may not place blocks in this territory.");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBucketFill(final PlayerBucketFillEvent event) {
+        if (!mayBuildAt(event.getPlayer(), event.getBlock())) {
+            event.setCancelled(true);
+            sendNoBreak(event.getPlayer());
+        }
+    }
+
+    /** Scooping up fish and axolotls. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBucketEntity(final PlayerBucketEntityEvent event) {
+        if (!mayBuildAt(event.getPlayer(), event.getEntity().getLocation().getBlock())) {
+            event.setCancelled(true);
+            sendNoBreak(event.getPlayer());
+        }
+    }
+
+    // Armor stands, item frames and paintings
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onArmorStandManipulate(final PlayerArmorStandManipulateEvent event) {
+        if (!mayTouchDecoration(event.getPlayer(), event.getRightClicked())) {
+            event.setCancelled(true);
+            sendNoBreak(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onItemFrameUse(final PlayerInteractEntityEvent event) {
+        if (event.getRightClicked() instanceof ItemFrame frame && !mayTouchDecoration(event.getPlayer(), frame)) {
+            event.setCancelled(true);
+            sendNoBreak(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDecorationDamage(final EntityDamageByEntityEvent event) {
+        final org.bukkit.entity.Entity target = event.getEntity();
+        if (!(target instanceof ItemFrame || target instanceof ArmorStand)) {
+            return;
+        }
+        final Player attacker = responsiblePlayer(event.getDamager());
+        if (attacker != null) {
+            if (!mayTouchDecoration(attacker, target)) {
+                event.setCancelled(true);
+                sendNoBreak(attacker);
+            }
+        } else if (config.isDecorationProtectionEnabled() && isExplosive(event.getDamager())
+                && isProtectedFromExplosion(target.getLocation().getBlock(), new HashMap<>(), new HashMap<>())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHangingBreak(final HangingBreakEvent event) {
+        if (event instanceof HangingBreakByEntityEvent byEntity) {
+            final Player remover = responsiblePlayer(byEntity.getRemover());
+            if (remover != null) {
+                if (!mayTouchDecoration(remover, event.getEntity())) {
+                    event.setCancelled(true);
+                    sendNoBreak(remover);
+                }
+                return;
+            }
+        }
+        if (config.isDecorationProtectionEnabled() && event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION
+                && isProtectedFromExplosion(event.getEntity().getLocation().getBlock(), new HashMap<>(), new HashMap<>())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHangingPlace(final HangingPlaceEvent event) {
+        final Player player = event.getPlayer();
+        if (player != null && config.isDecorationProtectionEnabled()
+                && !mayBuildAt(player, event.getEntity().getLocation().getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Armor stands and end crystals are placed as entities, so no block event fires. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEntityPlace(final EntityPlaceEvent event) {
+        final Player player = event.getPlayer();
+        if (player != null && (event.getEntity() instanceof ArmorStand || event.getEntity() instanceof EnderCrystal)
+                && !mayBuildAt(player, event.getEntity().getLocation().getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean mayBuildAt(final Player player, final Block block) {
+        return wgSync ? canModifyWgSync(player, block) : canModify(player, block.getChunk());
+    }
+
+    /** Frames and stands hold items, so they need both build and container access. */
+    private boolean mayTouchDecoration(final Player player, final org.bukkit.entity.Entity entity) {
+        if (!config.isDecorationProtectionEnabled()) {
+            return true;
+        }
+        final Block block = entity.getLocation().getBlock();
+        return mayBuildAt(player, block) && mayUseContainer(player, block.getChunk());
+    }
+
+    private static Player responsiblePlayer(final org.bukkit.entity.Entity source) {
+        if (source instanceof Projectile projectile) {
+            return projectile.getShooter() instanceof Player shooter ? shooter : null;
+        }
+        return source instanceof Player player ? player : null;
+    }
+
+    private static boolean isExplosive(final org.bukkit.entity.Entity source) {
+        return source instanceof org.bukkit.entity.Explosive || source instanceof org.bukkit.entity.Creeper
+            || source instanceof org.bukkit.entity.TNTPrimed || source instanceof EnderCrystal;
+    }
+
+    private void sendNoBreak(final Player player) {
+        MsgUtil.sendKey(player, "custom.protection.no-break", "<red>You may not break blocks in this territory.");
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onContainerAccess(final PlayerInteractEvent event) {
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
-                || !(event.getClickedBlock().getState() instanceof org.bukkit.block.Container)) {
+                || !isContainer(event.getClickedBlock())) {
             return;
         }
-        final Player player = event.getPlayer();
-        if (player.hasPermission("factions.bypass")) {
+        if (!mayUseContainer(event.getPlayer(), event.getClickedBlock().getChunk())) {
+            event.setCancelled(true);
+            sendContainerDenied(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onStorageEntityAccess(final PlayerInteractEntityEvent event) {
+        if (isStorageVehicle(event.getRightClicked())
+                && !mayUseContainer(event.getPlayer(), event.getRightClicked().getLocation().getChunk())) {
+            event.setCancelled(true);
+            sendContainerDenied(event.getPlayer());
+        }
+    }
+
+    /** Destroying a storage minecart or boat drops its contents. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onStorageVehicleDamage(final VehicleDamageEvent event) {
+        if (!isStorageVehicle(event.getVehicle())) {
             return;
+        }
+        final org.bukkit.entity.Entity source = event.getAttacker() instanceof Projectile projectile
+            && projectile.getShooter() instanceof Player shooter ? shooter : event.getAttacker();
+        if (source instanceof Player player && !mayUseContainer(player, event.getVehicle().getLocation().getChunk())) {
+            event.setCancelled(true);
+            sendContainerDenied(player);
+        }
+    }
+
+    private static boolean isContainer(final Block block) {
+        return block.getState() instanceof org.bukkit.inventory.InventoryHolder;
+    }
+
+    private static boolean isStorageVehicle(final org.bukkit.entity.Entity entity) {
+        return entity instanceof StorageMinecart || entity instanceof HopperMinecart || entity instanceof ChestBoat;
+    }
+
+    private void sendContainerDenied(final Player player) {
+        MsgUtil.sendKey(player, "custom.protection.no-container",
+            "<red>You may not access containers here.");
+    }
+
+    private boolean mayUseContainer(final Player player, final org.bukkit.Chunk chunk) {
+        if (player.hasPermission("factions.bypass")) {
+            return true;
         }
         try {
-            final var chunk = event.getClickedBlock().getChunk();
             final String owner = repos.board().factionIdAt(
                 chunk.getWorld().getName(), chunk.getX(), chunk.getZ()).orElse(null);
             if (owner == null) {
-                return;
+                return true;
             }
-            final var member = repos.players().find(player.getUniqueId().toString()).orElse(null);
-            if (member == null || !member.isInFaction() || member.isOverriding()) {
-                return;
+            final PlayerModel member = repos.players().find(player.getUniqueId().toString()).orElse(null);
+            if (member != null && member.isOverriding()) {
+                return true;
             }
-            if (member.getFactionId().equals(owner) && !RoleAccess.allows(repos, member, RolePermission.ACCESS)) {
-                event.setCancelled(true);
-                MsgUtil.sendKey(player, "permissions.access-denied", "<red>Your role cannot access containers.");
+            if (FactionModel.SAFEZONE_ID.equals(owner)) {
+                return !config.isSafeZoneEnabled() || !config.isSystemZoneContainerProtectionEnabled();
             }
+            if (FactionModel.WARZONE_ID.equals(owner)) {
+                return !config.isWarZoneEnabled() || !config.isSystemZoneContainerProtectionEnabled();
+            }
+            final boolean inFaction = member != null && member.isInFaction();
+            if (inFaction && member.getFactionId().equals(owner)) {
+                return RoleAccess.allows(repos, member, RolePermission.ACCESS);
+            }
+            if (!config.isContainerProtectionEnabled()) {
+                return true;
+            }
+            return inFaction && config.isAllyContainerAccessEnabled() && mutualAllies(member.getFactionId(), owner);
         } catch (StorageException e) {
-            event.setCancelled(true);
             logger.log(Level.WARNING, "Failed to evaluate container access", e);
+            return false;
         }
+    }
+
+    private boolean mutualAllies(final String first, final String second) throws StorageException {
+        final Optional<FactionModel> a = repos.factions().find(first);
+        final Optional<FactionModel> b = repos.factions().find(second);
+        return a.isPresent() && b.isPresent() && Alliances.isMutual(a.get(), b.get());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -378,11 +582,15 @@ public final class EngineProtection implements Listener {
             if (playerFaction.isEmpty()) {
                 return false;
             }
-            return getRelation(playerFaction.get(), factionId) == Relation.ALLY;
+            return config.isAllyBuildEnabled() && mutualAllies(pm.get().getFactionId(), factionId);
         } catch (StorageException e) {
             logger.log(Level.WARNING, "Failed to evaluate ally unlock", e);
             return false;
         }
+    }
+
+    private boolean mayBreakContents(final Player player, final Block block) {
+        return !isContainer(block) || mayUseContainer(player, block.getChunk());
     }
 
     private boolean canModify(final Player player, final org.bukkit.Chunk chunk) {
@@ -414,39 +622,11 @@ public final class EngineProtection implements Listener {
                 return RoleAccess.allows(repos, pm.get(), RolePermission.BUILD);
             }
 
-            // Check relation - allies may build, enemies/neutrals may not
-            final Optional<FactionModel> claimOwner = repos.factions().find(factionId);
-            final Optional<FactionModel> playerFaction = repos.factions().find(pm.get().getFactionId());
-            if (claimOwner.isEmpty() || playerFaction.isEmpty()) {
-                return false;
-            }
-            final Relation rel = getRelation(playerFaction.get(), factionId);
-            return rel == Relation.ALLY;
+            // Only a mutual alliance lets outsiders build
+            return config.isAllyBuildEnabled() && mutualAllies(pm.get().getFactionId(), factionId);
         } catch (StorageException e) {
             logger.log(Level.WARNING, "Failed to check build protection", e);
             return false; // Fail-safe: deny on error
-        }
-    }
-
-    private Relation getRelation(final FactionModel faction, final String otherFactionId) {
-        final String relationJson = faction.getRelationsJson();
-        if (relationJson == null) {
-            return Relation.NEUTRAL;
-        }
-        final String token = "\"" + otherFactionId + "\":\"";
-        final int start = relationJson.indexOf(token);
-        if (start < 0) {
-            return Relation.NEUTRAL;
-        }
-        final int valueStart = start + token.length();
-        final int valueEnd = relationJson.indexOf('"', valueStart);
-        if (valueEnd < 0) {
-            return Relation.NEUTRAL;
-        }
-        try {
-            return Relation.valueOf(relationJson.substring(valueStart, valueEnd));
-        } catch (IllegalArgumentException e) {
-            return Relation.NEUTRAL;
         }
     }
 }

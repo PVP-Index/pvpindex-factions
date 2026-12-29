@@ -52,6 +52,7 @@ class BankTest {
     @Mock private PlayerRepository playerRepo;
 
     private EngineEconomy engine;
+    private com.pvpindex.factions.data.model.PlayerModel member;
     private FactionModel faction;
     private final String factionId = UUID.randomUUID().toString();
 
@@ -74,6 +75,13 @@ class BankTest {
         lenient().when(vaultEconomy.isEnabled()).thenReturn(true);
         lenient().when(notificationsConfig.isEconomyTaxNotifyMembers()).thenReturn(false);
         lenient().when(repos.players()).thenReturn(playerRepo);
+        // Withdrawals need a member with a permitted role: the player owns the faction here.
+        final UUID playerId = UUID.randomUUID();
+        lenient().when(player.getUniqueId()).thenReturn(playerId);
+        faction.setOwnerId(playerId.toString());
+        member = new com.pvpindex.factions.data.model.PlayerModel(playerId.toString());
+        member.setFactionId(factionId);
+        lenient().when(playerRepo.find(playerId.toString())).thenReturn(Optional.of(member));
     }
 
     @AfterEach
@@ -113,6 +121,34 @@ class BankTest {
         final boolean result = engine.deposit(player, factionId, 100.0);
         assertFalse(result);
         verify(factionRepo, never()).save(any());
+    }
+
+    @Test
+    void plainMembersCannotWithdrawByDefault() throws Exception {
+        faction.setOwnerId(UUID.randomUUID().toString());
+
+        assertFalse(engine.withdraw(player, factionId, 100.0));
+
+        assertEquals(500.0, faction.getBank());
+        verify(vaultEconomy, never()).deposit(any(), org.mockito.ArgumentMatchers.anyDouble());
+        verify(player).sendMessage(argThat(componentContains("role")));
+    }
+
+    @Test
+    void membersWithdrawWhenConfigured() throws Exception {
+        faction.setOwnerId(UUID.randomUUID().toString());
+        when(config.getBankWithdrawRole()).thenReturn("member");
+        when(vaultEconomy.deposit(player, 100.0)).thenReturn(true);
+
+        assertTrue(engine.withdraw(player, factionId, 100.0));
+    }
+
+    @Test
+    void outsidersCannotWithdrawEvenWhenMembersMay() throws Exception {
+        member.setFactionId("another");
+        lenient().when(config.getBankWithdrawRole()).thenReturn("member");
+
+        assertFalse(engine.withdraw(player, factionId, 100.0));
     }
 
     @Test

@@ -6,14 +6,13 @@ import com.pvpindex.factions.command.FactionCommand;
 import com.pvpindex.factions.data.model.AutoTerritoryMode;
 import com.pvpindex.factions.data.model.BoardEntry;
 import com.pvpindex.factions.data.model.FactionModel;
+import com.pvpindex.factions.engine.ClaimSelection;
 import com.pvpindex.factions.engine.AutoTerritoryModeCache;
 import com.pvpindex.factions.engine.EngineChunkChange;
 import com.pvpindex.factions.service.FactionService;
 import com.pvpindex.factions.util.MsgUtil;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import org.bukkit.entity.Player;
 
 /** {@code /f unclaim} - Unclaim the chunk you are standing in. */
@@ -84,8 +83,8 @@ public final class CmdUnclaim extends FactionCommand {
             }
             int removed = 0;
             for (final BoardEntry claim : claims) {
-                final org.bukkit.Chunk chunk = player.getWorld().getChunkAt(claim.getChunkX(), claim.getChunkZ());
-                if (engineChunkChange.unclaim(player, chunk, true)) {
+                if (engineChunkChange.unclaim(
+                        player, claim.getWorldName(), claim.getChunkX(), claim.getChunkZ(), true)) {
                     removed++;
                 }
             }
@@ -94,12 +93,10 @@ public final class CmdUnclaim extends FactionCommand {
         }
         final int max = Math.max(1, ctx.getConfig().getLandMaxPerCommand());
         final org.bukkit.Chunk center = player.getLocation().getChunk();
-        final List<org.bukkit.Chunk> chunks = switch (mode) {
-            case "square" -> collectSquare(center, parseRadius(ctx.arg(1)), max);
-            case "circle" -> collectCircle(center, parseRadius(ctx.arg(1)), max);
-            case "fill" -> collectSquare(center, 1, max);
-            default -> List.of(center);
-        };
+        // ClaimSelection caps the radius, as for claiming, so a huge radius cannot stall the server.
+        final List<org.bukkit.Chunk> chunks = ClaimSelection.select(mode, parseRadius(ctx.arg(1)), max).stream()
+            .map(offset -> center.getWorld().getChunkAt(center.getX() + offset.x(), center.getZ() + offset.z()))
+            .toList();
         int success = 0;
         for (final org.bukkit.Chunk chunk : chunks) {
             if (engineChunkChange.unclaim(player, chunk, true)) {
@@ -130,39 +127,4 @@ public final class CmdUnclaim extends FactionCommand {
             return 1;
         }
     }
-
-    private List<org.bukkit.Chunk> collectSquare(final org.bukkit.Chunk center, final int radius, final int max) {
-        final Set<String> seen = new HashSet<>();
-        final java.util.ArrayList<org.bukkit.Chunk> out = new java.util.ArrayList<>();
-        for (int dx = -radius; dx <= radius && out.size() < max; dx++) {
-            for (int dz = -radius; dz <= radius && out.size() < max; dz++) {
-                final org.bukkit.Chunk chunk = center.getWorld().getChunkAt(center.getX() + dx, center.getZ() + dz);
-                final String key = chunk.getX() + ":" + chunk.getZ();
-                if (seen.add(key)) {
-                    out.add(chunk);
-                }
-            }
-        }
-        return out;
-    }
-
-    private List<org.bukkit.Chunk> collectCircle(final org.bukkit.Chunk center, final int radius, final int max) {
-        final Set<String> seen = new HashSet<>();
-        final java.util.ArrayList<org.bukkit.Chunk> out = new java.util.ArrayList<>();
-        final int r2 = radius * radius;
-        for (int dx = -radius; dx <= radius && out.size() < max; dx++) {
-            for (int dz = -radius; dz <= radius && out.size() < max; dz++) {
-                if ((dx * dx) + (dz * dz) > r2) {
-                    continue;
-                }
-                final org.bukkit.Chunk chunk = center.getWorld().getChunkAt(center.getX() + dx, center.getZ() + dz);
-                final String key = chunk.getX() + ":" + chunk.getZ();
-                if (seen.add(key)) {
-                    out.add(chunk);
-                }
-            }
-        }
-        return out;
-    }
-
 }
