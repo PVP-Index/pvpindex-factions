@@ -109,6 +109,7 @@ claim:
   enter-warzone: "<#A8B5C7>进入<#FF6473>战区</#FF6473>。"
 
 bank:
+  withdraw-denied: "<#FF6473>你的职位无法从派系银行取款。"
   balance: "<#F5B942>派系银行余额: <#FFD878>{balance}</#FFD878>。"
   deposited: "<#55D69E>已存入 <#FFD878>{amount}</#FFD878>。新余额: <#FFD878>{balance}</#FFD878>。"
   withdrew: "<#55D69E>已取出 <#FFD878>{amount}</#FFD878>。新余额: <#FFD878>{balance}</#FFD878>。"
@@ -265,6 +266,7 @@ ezcountdown:
   relation-truce: "<#FFD878>🤝 {source} 与 {target} 达成了停战协议！"
 
 merge:
+  chest-open: "<#FF6473>该派系的成员正在打开团队箱子。请在关闭后重试。"
   disabled: "<#FF6473>此服务器未启用派系合并功能。"
   request-sent: "<#55D69E>已向 <#FFD878>{faction}</#FFD878> 发送合并请求。"
   request-received: "<#55D69E><#FFD878>{faction}</#FFD878> 向你的派系发送了合并请求。使用 <#F1F5F9>/f merge accept {faction}</#F1F5F9> 来接受。"
@@ -288,6 +290,7 @@ language:
   usage: "<#A8B5C7>用法: <#F1F5F9>/f language <code></#F1F5F9> 或 <#F1F5F9>/f language reset</#F1F5F9>"
 custom:
   protection:
+    no-container: "<#FF6473>你无法在这里使用容器。"
     no-break: "<#FF6473>你不能在此领土破坏方块。"
     no-place: "<#FF6473>你不能在此领土放置方块。"
     friendly-fire-disabled: "<#FF6473>你的派系中友伤已禁用。"

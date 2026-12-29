@@ -167,12 +167,23 @@ class UpgradeServiceTest {
             repos.upgrades().save(targetLevels);
             config.upgrades().update(sourceLevels);
             config.upgrades().update(targetLevels);
+            for (final String owned : new String[] {factionId, targetId}) {
+                final var chest = new com.pvpindex.factions.data.model.TeamChestModel(UUID.randomUUID().toString());
+                chest.setFactionId(owned);
+                chest.setName("default");
+                chest.setContents(owned);
+                repos.teamChests().save(chest);
+            }
             bukkit.when(org.bukkit.Bukkit::getPluginManager)
                 .thenReturn(org.mockito.Mockito.mock(org.bukkit.plugin.PluginManager.class));
             final var factions = new FactionServiceImpl(null, repos, config, java.util.logging.Logger.getAnonymousLogger());
             assertTrue(factions.mergeFaction(factionId, targetId, owner));
             final var merged = repos.upgrades().find(targetId).orElseThrow();
             assertEquals(2, merged.getUpgradeLevel(UpgradeType.POWER));
+            assertEquals(factionId, repos.teamChests()
+                .findByFactionIdAndName(targetId, "default-2").orElseThrow().getContents());
+            assertEquals(2, repos.teamChests().findByFactionId(targetId).size());
+            assertTrue(repos.teamChests().findByFactionId(factionId).isEmpty());
             assertEquals(1, merged.getUpgradeLevel(UpgradeType.CLAIMS));
             assertEquals(1, merged.getUpgradeLevel(UpgradeType.MEMBERS));
             assertFalse(repos.upgrades().find(factionId).isPresent());

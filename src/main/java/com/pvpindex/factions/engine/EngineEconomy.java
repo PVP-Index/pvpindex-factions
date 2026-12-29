@@ -237,6 +237,11 @@ public class EngineEconomy {
             }
 
             final FactionModel faction = factionOpt.get();
+            if (!mayWithdraw(player, faction)) {
+                MsgUtil.sendKey(player, "bank.withdraw-denied",
+                    "<red>Your role cannot withdraw from the faction bank.");
+                return false;
+            }
             if (faction.getBank() < amount) {
                 MsgUtil.send(player, "<red>The faction bank does not have enough funds.");
                 return false;
@@ -284,6 +289,22 @@ public class EngineEconomy {
             return false;
         }
 
+    }
+
+    private boolean mayWithdraw(final Player player, final FactionModel faction) throws StorageException {
+        final var member = repos.players().find(player.getUniqueId().toString()).orElse(null);
+        if (member == null || !faction.getId().equals(member.getFactionId())) {
+            return false;
+        }
+        final String required = config.getBankWithdrawRole();
+        if ("member".equals(required) || faction.isOwner(player.getUniqueId())) {
+            return true;
+        }
+        final var rank = member.getRankId() == null ? null : repos.ranks().find(member.getRankId()).orElse(null);
+        if (rank == null || !faction.getId().equals(rank.getFactionId())) {
+            return false;
+        }
+        return "owner".equals(required) ? rank.isOwner() : rank.isOfficerOrAbove();
     }
 
     // -------------------------------------------------------------------------

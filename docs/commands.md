@@ -35,7 +35,7 @@ nav_order: 1
 | `/f top [page] [sort]` | `factions.cmd.top` | Show top factions by power, land, or bank. |
 | `/f join [factionName]` | `factions.cmd.join` | Accept an invite and join a faction. |
 | `/f leave` | `factions.cmd.leave` | Leave your current faction. |
-| `/f kick <player>` | `factions.cmd.kick` | Kick a member from your faction. |
+| `/f kick <player>` | `factions.cmd.kick` | Kick a member from your faction, online or offline. |
 | `/f promote <player>` | `factions.cmd.promote` | Promote a faction member one rank. |
 | `/f demote <player>` | `factions.cmd.demote` | Demote a faction member one rank. |
 | `/f leader <player> [confirm]` | `factions.cmd.leader` | Transfer faction ownership to another member. |
@@ -64,10 +64,10 @@ nav_order: 1
 | `/f claim at <chunkX> <chunkZ>` | `factions.cmd.claim` | Claim a specific chunk by coordinates. |
 | `/f unclaim` | `factions.cmd.unclaim` | Unclaim the chunk you are standing in. |
 | `/f unclaim auto [on\|off]` | `factions.cmd.unclaim` | Toggle auto-unclaim mode. |
-| `/f unclaim square [radius]` | `factions.cmd.unclaim` | Unclaim a square of chunks. |
-| `/f unclaim circle [radius]` | `factions.cmd.unclaim` | Unclaim a circle of chunks. |
+| `/f unclaim square [radius]` | `factions.cmd.unclaim` | Unclaim a square of chunks (radius up to 32). |
+| `/f unclaim circle [radius]` | `factions.cmd.unclaim` | Unclaim a circle of chunks (radius up to 32). |
 | `/f unclaim fill` | `factions.cmd.unclaim` | Unclaim nearby chunks. |
-| `/f unclaim all` | `factions.cmd.unclaim` | Unclaim all faction land. |
+| `/f unclaim all` | `factions.cmd.unclaim` | Unclaim all faction land in every world. |
 
 ### `/f invite`
 
@@ -103,7 +103,7 @@ Requires Vault economy.
 |---|---|---|
 | `/f bank` | `factions.cmd.bank` | Show current faction bank balance. |
 | `/f bank deposit <amount>` | `factions.cmd.bank` | Deposit money into the faction bank. |
-| `/f bank withdraw <amount>` | `factions.cmd.bank` | Withdraw money from the faction bank. |
+| `/f bank withdraw <amount>` | `factions.cmd.bank` | Withdraw money from the faction bank (officer+ by default, see `factions.economy.bank.withdraw-role`). |
 | `/f bank transfer <faction> <amount>` | `factions.cmd.bank.transfer` | Transfer money to another faction's bank. |
 | `/f bank history [page]` | `factions.cmd.bank.history` | View faction bank transaction history. |
 

@@ -110,6 +110,7 @@ claim:
   enter-warzone: "<#A8B5C7>Entering <#FF6473>War Zone</#FF6473>."
 
 bank:
+  withdraw-denied: "<#FF6473>Your role cannot withdraw from the faction bank."
   balance: "<#F5B942>Faction bank balance: <#FFD878>{balance}</#FFD878>."
   deposited: "<#55D69E>Deposited <#FFD878>{amount}</#FFD878>. New balance: <#FFD878>{balance}</#FFD878>."
   withdrew: "<#55D69E>Withdrew <#FFD878>{amount}</#FFD878>. New balance: <#FFD878>{balance}</#FFD878>."
@@ -268,6 +269,7 @@ ezcountdown:
   relation-truce: "<#FFD878>\ud83e\udd1d {source} and {target} have called a truce!"
 
 merge:
+  chest-open: "<#FF6473>A member of that faction has a team chest open. Try again once it is closed."
   disabled: "<#FF6473>Faction merging is not enabled on this server."
   request-sent: "<#55D69E>Merge request sent to <#FFD878>{faction}<#55D69E>."
   request-received: >-
@@ -292,6 +294,7 @@ language:
   override-disabled: "<#FF6473>Player language overrides are disabled by the server."
 custom:
   protection:
+    no-container: "<#FF6473>You may not access containers here."
     no-break: "<#FF6473>You may not break blocks in this territory."
     no-place: "<#FF6473>You may not place blocks in this territory."
     friendly-fire-disabled: "<#FF6473>Friendly fire is disabled in your faction."

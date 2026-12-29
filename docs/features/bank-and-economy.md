@@ -31,3 +31,6 @@ Config keys:
 - `factions.economy.tax.min-charge-amount`
 - `factions.economy.tax.notify-members`
 - `factions.economy.bank.history.page-size`
+- `factions.economy.bank.withdraw-role`
+
+Withdrawals require the officer role or above unless `withdraw-role` is set to `member` or `owner`.

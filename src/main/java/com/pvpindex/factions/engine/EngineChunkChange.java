@@ -297,7 +297,13 @@ public class EngineChunkChange {
 
     /** Unclaim a chunk, optionally suppressing individual player messages for bulk operations. */
     public boolean unclaim(final Player player, final Chunk chunk, final boolean quiet) {
-        final String chunkKey = buildKey(chunk);
+        return unclaim(player, chunk.getWorld().getName(), chunk.getX(), chunk.getZ(), quiet);
+    }
+
+    /** Unclaim by coordinates, without loading the chunk or needing its world to be loaded. */
+    public boolean unclaim(
+            final Player player, final String worldName, final int chunkX, final int chunkZ, final boolean quiet) {
+        final String chunkKey = worldName + ":" + chunkX + ":" + chunkZ;
         final Object lock = claimLock(chunkKey);
         synchronized (lock) {
             try {
@@ -313,7 +319,7 @@ public class EngineChunkChange {
                 final String factionId = pmOpt.get().getFactionId();
 
                 final Optional<String> entry = repos.board().factionIdAt(
-                    chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+                    worldName, chunkX, chunkZ);
                 if (entry.isEmpty()) {
                     send(player, quiet, "<red>This chunk is not claimed.");
                     return false;
@@ -326,23 +332,23 @@ public class EngineChunkChange {
                 final Optional<FactionModel> factionOpt = repos.factions().find(factionId);
                 if (factionOpt.isEmpty()) {
                     // Faction gone - clean up the claim anyway
-                    repos.board().unclaimChunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+                    repos.board().unclaimChunk(worldName, chunkX, chunkZ);
                     return true;
                 }
 
                 final FactionChunkUnclaimEvent event = new FactionChunkUnclaimEvent(
                     factionOpt.get(), player.getUniqueId(),
-                    chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+                    worldName, chunkX, chunkZ);
                 Bukkit.getPluginManager().callEvent(event);
                 if (event.isCancelled()) {
                     return false;
                 }
 
-                repos.board().unclaimChunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
+                repos.board().unclaimChunk(worldName, chunkX, chunkZ);
                 if (factionOpt.get().isRaidable()) {
                     try {
-                        RaidRules.recordEvent(repos, factionId, null, "UNCLAIM", chunk.getWorld().getName(),
-                            chunk.getX(), chunk.getZ(), "Territory unclaimed");
+                        RaidRules.recordEvent(repos, factionId, null, "UNCLAIM", worldName,
+                            chunkX, chunkZ, "Territory unclaimed");
                     } catch (StorageException e) {
                         logger.log(Level.WARNING, "Failed to record raid territory change", e);
                     }

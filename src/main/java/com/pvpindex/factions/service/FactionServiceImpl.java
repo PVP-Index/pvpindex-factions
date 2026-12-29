@@ -1,5 +1,8 @@
 package com.pvpindex.factions.service;
 
+import java.util.Set;
+import java.util.Locale;
+import java.util.HashSet;
 import com.github.ezframework.jaloquent.exception.StorageException;
 import com.pvpindex.factions.FactionAuditAction;
 import com.pvpindex.factions.Relation;
@@ -50,6 +53,16 @@ public class FactionServiceImpl implements FactionService {
     private final Logger logger;
     private final ConcurrentHashMap<UUID, Boolean> flyStateByPlayer = new ConcurrentHashMap<>();
     private AuditService auditService = AuditService.NOOP;
+    private ChestMergeGuard chestMergeGuard = ChestMergeGuard.NONE;
+
+    public void setChestMergeGuard(final ChestMergeGuard guard) {
+        this.chestMergeGuard = guard != null ? guard : ChestMergeGuard.NONE;
+    }
+
+    @Override
+    public boolean hasOpenTeamChest(final String factionId) {
+        return chestMergeGuard.isInUse(factionId);
+    }
 
     public void setAuditService(final AuditService service) {
         this.auditService = service != null ? service : AuditService.NOOP;
@@ -197,8 +210,10 @@ public class FactionServiceImpl implements FactionService {
                 owner.setFactionId(factionId);
                 owner.setRankId(ownerRankId);
                 owner.setJoinedAt(System.currentTimeMillis());
-                owner.setPower(0.0);
-                owner.setPowerBoost(0.0);
+                if (config.isPowerResetOnFactionCreate()) {
+                    owner.setPower(0.0);
+                    owner.setPowerBoost(0.0);
+                }
                 owner.setLastActivity(System.currentTimeMillis());
                 owner.setOverriding(false);
                 owner.setTerritoryTitles(true);
@@ -351,6 +366,11 @@ public class FactionServiceImpl implements FactionService {
             targetPm.get().setRankId(null);
             repos.players().save(targetPm.get());
             auditService.record(actorFaction, actorUUID, FactionAuditAction.MEMBER_KICK, resolveName(targetUUID));
+            // Region access, voice chat and caches all hang off this event.
+            final Optional<FactionModel> faction = repos.factions().find(actorFaction);
+            if (faction.isPresent()) {
+                Bukkit.getPluginManager().callEvent(new FactionLeaveEvent(faction.get(), targetUUID));
+            }
             return true;
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Failed to kick " + targetUUID + " by " + actorUUID, e);
@@ -890,7 +910,8 @@ public class FactionServiceImpl implements FactionService {
         final var locks = FactionLocks.pair(senderFactionId, targetFactionId);
         synchronized (locks.first()) {
             synchronized (locks.second()) {
-                return mergeFactionLocked(senderFactionId, targetFactionId, actorUUID);
+                return chestMergeGuard.runIfIdle(senderFactionId,
+                    () -> mergeFactionLocked(senderFactionId, targetFactionId, actorUUID));
             }
         }
     }
@@ -969,6 +990,8 @@ public class FactionServiceImpl implements FactionService {
                         repos.warps().save(warp);
                     }
 
+                    transferTeamChests(senderFactionId, targetFactionId);
+
                     // Migrate members to target faction at default rank
                     for (final var pm : repos.players().findByFactionId(senderFactionId)) {
                         pm.setFactionId(targetFactionId);
@@ -1008,6 +1031,29 @@ public class FactionServiceImpl implements FactionService {
             return false;
         }
 
+    }
+
+    /**
+     * Hand the source faction's chests to the target, renaming on a name clash. The target may
+     * end up over {@code max-team-chests}: it keeps them all, but cannot create more.
+     */
+    private void transferTeamChests(final String senderFactionId, final String targetFactionId)
+            throws StorageException {
+        final Set<String> taken = new HashSet<>();
+        for (final var chest : repos.teamChests().findByFactionId(targetFactionId)) {
+            taken.add(chest.getName().toLowerCase(Locale.ROOT));
+        }
+        for (final var chest : repos.teamChests().findByFactionId(senderFactionId)) {
+            final String original = chest.getName().toLowerCase(Locale.ROOT);
+            String name = original;
+            for (int i = 2; !taken.add(name); i++) {
+                // The name column holds 64 characters.
+                name = original.substring(0, Math.min(original.length(), 56)) + "-" + i;
+            }
+            chest.setName(name);
+            chest.setFactionId(targetFactionId);
+            repos.teamChests().save(chest);
+        }
     }
 
     // -------------------------------------------------------------------------

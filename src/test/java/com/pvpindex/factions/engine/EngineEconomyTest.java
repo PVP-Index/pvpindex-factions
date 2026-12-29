@@ -105,6 +105,11 @@ class EngineEconomyTest {
         factionB.setBank(10.0);
         when(factions.find(FACTION_A)).thenReturn(Optional.of(factionA));
         when(factions.find(FACTION_B)).thenReturn(Optional.of(factionB));
+        // Withdrawals require membership and a permitted role.
+        factionA.setOwnerId(playerUuid.toString());
+        final var owner = new com.pvpindex.factions.data.model.PlayerModel(playerUuid.toString());
+        owner.setFactionId(FACTION_A);
+        when(players.find(playerUuid.toString())).thenReturn(Optional.of(owner));
 
         // Run Jaloquent transactions inline.
         doAnswer(inv -> {

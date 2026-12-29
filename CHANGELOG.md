@@ -6,6 +6,53 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+This release closes several territory and faction exploits. Some defaults are stricter than before,
+so read the upgrade notes and back up your data before upgrading.
+
+### Security
+
+- Containers in claims are closed to players outside the owning faction, including enemies and
+  factionless players. This covers opening and breaking them, storage minecarts and chest boats,
+  and the safezone and warzone. Configure under `factions.protection.containers`.
+- Alliances only grant access when both factions declare them. A one-sided `/f relation <faction> ally`
+  no longer allows building in that faction's land, including through the LWC integration.
+- Only officers and above can withdraw from the faction bank. Change with
+  `factions.economy.bank.withdraw-role`.
+- Buckets, armor stands, item frames and paintings are protected in claims
+  (`factions.protection.decorations`).
+- Water, lava, pistons and dispensers can no longer reach into a claim from outside it
+  (`factions.protection.borders.*`).
+- `/f unclaim` and `/fa unclaim` limit `square` and `circle` to a radius of 32, so a huge radius can
+  no longer freeze the server.
+
+### Fixed
+
+- Faction flight is switched off after leaving your territory, leaving or being kicked from the
+  faction, or meeting an enemy (`factions.fly.disable-on-threat`, previously ignored). Players are
+  spared the fall damage (`factions.fly.prevent-fall-damage`).
+- Merging factions moves the source faction's team chests to the target instead of stranding them.
+  Chests with a clashing name get a numbered suffix. A merge waits while one of those chests is open.
+- Kicking a member now updates WorldGuard regions, voice chat and caches, and closes any team
+  chest they have open.
+- `/f kick` works on offline members.
+- `/f unclaim all` removes claims in every world, not only those matching the current world.
+- Creating a faction no longer wipes the founder's power or bought power. Set
+  `factions.power.reset-on-faction-create: true` for the old behaviour.
+
+### Upgrade notes
+
+- These defaults change existing behaviour without editing your `config.yml`. To keep public chests or
+  crates in the safezone, set `factions.protection.containers.protect-system-zones: false`.
+- Redstone builds that push blocks or liquids across a claim border stop working. Set the matching
+  `factions.protection.borders.*` key to `false` to allow them.
+- Factions that relied on a one-sided alliance lose access until the other faction also sets `ally`.
+- Existing message files are not modified. To translate or customize the new messages, copy
+  `custom.protection.no-container`, `bank.withdraw-denied` and `merge.chest-open` from the bundled
+  file. They show in English otherwise.
+- Chests already stranded by a merge on an earlier version are not restored.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed

@@ -97,6 +97,22 @@ This page documents all shipped configuration keys with a description and a conc
 | `factions.economy.tax.min-charge-amount` | Skip tiny deductions below this amount. | `tax: { min-charge-amount: 0.01 }` |
 | `factions.economy.tax.notify-members` | Notify online members when tax is charged. | `tax: { notify-members: true }` |
 | `factions.economy.bank.history.page-size` | Entries per page for `/f bank history`. | `bank: { history: { page-size: 8 } }` |
+| `factions.economy.bank.withdraw-role` | Lowest role that may withdraw: `member`, `officer` or `owner`. | `bank: { withdraw-role: officer }` |
+
+### `factions.protection.*`
+
+| Key | Description | Example |
+|---|---|---|
+| `factions.protection.allies.build` | Mutual allies may build in each other's claims. | `allies: { build: true }` |
+| `factions.protection.containers.protect-from-outsiders` | Close containers in claims to other factions and factionless players. | `containers: { protect-from-outsiders: true }` |
+| `factions.protection.containers.allow-allies` | Let mutual allies open and break containers. | `containers: { allow-allies: false }` |
+| `factions.protection.containers.protect-system-zones` | Close containers in the safezone and warzone. | `containers: { protect-system-zones: true }` |
+| `factions.power.reset-on-faction-create` | Wipe the founder's power on faction creation. | `power: { reset-on-faction-create: false }` |
+| `factions.protection.decorations` | Protect armor stands, item frames and paintings. | `decorations: true` |
+| `factions.protection.borders.block-liquid-flow` | Stop water and lava flowing into claims. | `borders: { block-liquid-flow: true }` |
+| `factions.protection.borders.block-pistons` | Stop pistons moving blocks across another owner's border. | `borders: { block-pistons: true }` |
+| `factions.protection.borders.block-dispensers` | Stop dispensers firing into another owner's claim. | `borders: { block-dispensers: true }` |
+| `factions.fly.prevent-fall-damage` | Spare fall damage when flight is switched off mid-air. | `fly: { prevent-fall-damage: true }` |
 
 ### `factions.warp.*`
 

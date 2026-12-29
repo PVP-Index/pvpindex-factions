@@ -113,6 +113,7 @@ claim:
   enter-warzone: "<#A8B5C7>Вы вошли в <#FF6473>зону войны</#FF6473>."
 
 bank:
+  withdraw-denied: "<#FF6473>Ваша роль не позволяет снимать деньги из банка фракции."
   balance: "<#F5B942>Баланс банка фракции: <#FFD878>{balance}</#FFD878>."
   deposited: "<#55D69E>Внесено <#FFD878>{amount}</#FFD878>. Новый баланс: <#FFD878>{balance}</#FFD878>."
   withdrew: "<#55D69E>Снято <#FFD878>{amount}</#FFD878>. Новый баланс: <#FFD878>{balance}</#FFD878>."
@@ -272,6 +273,7 @@ ezcountdown:
   relation-truce: "<#FFD878>🤝 {source} и {target} заключили перемирие!"
 
 merge:
+  chest-open: "<#FF6473>Участник этой фракции открыл командный сундук. Повторите попытку, когда он будет закрыт."
   disabled: "<#FF6473>Слияние фракций на этом сервере не включено."
   request-sent: "<#55D69E>Запрос на слияние отправлен фракции <#FFD878>{faction}</#FFD878>."
   request-received: >-
@@ -297,6 +299,7 @@ language:
   usage: "<#A8B5C7>Использование: <#F1F5F9>/f language <code></#F1F5F9> или <#F1F5F9>/f language reset</#F1F5F9>"
 custom:
   protection:
+    no-container: "<#FF6473>Вы не можете открывать контейнеры здесь."
     no-break: "<#FF6473>Вы не можете ломать блоки на этой территории."
     no-place: "<#FF6473>Вы не можете ставить блоки на этой территории."
     friendly-fire-disabled: "<#FF6473>Дружественный огонь отключён в вашей фракции."

@@ -109,6 +109,7 @@ claim:
   enter-warzone: "<#A8B5C7><#FF6473>ウォーゾーン</#FF6473>に入りました。"
 
 bank:
+  withdraw-denied: "<#FF6473>あなたの役職ではファクション銀行から引き出せません。"
   balance: "<#F5B942>ファクション銀行残高: <#FFD878>{balance}</#FFD878>。"
   deposited: "<#55D69E><#FFD878>{amount}</#FFD878> を預け入れました。新しい残高: <#FFD878>{balance}</#FFD878>。"
   withdrew: "<#55D69E><#FFD878>{amount}</#FFD878> を引き出しました。新しい残高: <#FFD878>{balance}</#FFD878>。"
@@ -265,6 +266,7 @@ ezcountdown:
   relation-truce: "<#FFD878>🤝 {source} と {target} が休戦しました！"
 
 merge:
+  chest-open: "<#FF6473>そのファクションのメンバーがチームチェストを開いています。閉じられてからもう一度お試しください。"
   disabled: "<#FF6473>このサーバーではファクションの合併は有効になっていません。"
   request-sent: "<#55D69E>合併リクエストを <#FFD878>{faction}</#55D69E> に送信しました。"
   request-received: "<#55D69E><#FFD878>{faction}</#FFD878> があなたのファクションに合併リクエストを送信しました。<#F1F5F9>/f merge accept {faction}</#F1F5F9> で吸収できます。"
@@ -288,6 +290,7 @@ language:
   override-disabled: "<#FF6473>??????????????????????????"
 custom:
   protection:
+    no-container: "<#FF6473>ここではコンテナを使用できません。"
     no-break: "<#FF6473>このテリトリーではブロックを破壊できません。"
     no-place: "<#FF6473>このテリトリーではブロックを設置できません。"
     friendly-fire-disabled: "<#FF6473>あなたのファクションではフレンドリーファイアが無効です。"

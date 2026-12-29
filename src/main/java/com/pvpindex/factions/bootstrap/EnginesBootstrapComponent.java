@@ -37,6 +37,7 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
     private com.pvpindex.factions.competition.EzSeasonsHook seasonsHook;
     private com.pvpindex.factions.scheduler.CancelableTask competitionTask;
     private EnginePower powerEngine;
+    private com.pvpindex.factions.engine.EngineFly flyEngine;
     private WorldGuardRegionSync worldGuardSync;
 
     @Override
@@ -138,8 +139,18 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
 
         final EngineTeamChests teamChests =
             new EngineTeamChests(context.services().getTeamChestService(), logger(context));
+        teamChests.setScheduler(scheduler);
         teamChests.register(context.plugin());
         context.engines().setTeamChests(teamChests);
+        if (context.services().getFactionService() instanceof com.pvpindex.factions.service.FactionServiceImpl factions) {
+            factions.setChestMergeGuard(teamChests);
+        }
+
+        flyEngine = new com.pvpindex.factions.engine.EngineFly(
+            context.services().getFactionService(), repos, cfg, scheduler, logger(context));
+        flyEngine.start(context.plugin());
+
+        new com.pvpindex.factions.engine.EngineBorders(repos, cfg, logger(context)).register(context.plugin());
 
         if (cfg.isUpdateCheckEnabled()) {
             final String version = context.plugin().getDescription().getVersion();
@@ -175,6 +186,10 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
         if (teamChests != null) {
             org.bukkit.event.HandlerList.unregisterAll(teamChests);
             teamChests.closeAll();
+        }
+        if (flyEngine != null) {
+            flyEngine.stop();
+            flyEngine = null;
         }
         if (competitionTask != null) {
             competitionTask.cancel();

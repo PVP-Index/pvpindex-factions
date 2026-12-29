@@ -162,4 +162,9 @@ public interface FactionService {
      * @return {@code true} if the merge completed successfully.
      */
     boolean mergeFaction(String senderFactionId, String targetFactionId, UUID actorUUID);
+
+    /** Whether a member currently has one of this faction's team chests open. */
+    default boolean hasOpenTeamChest(final String factionId) {
+        return false;
+    }
 }

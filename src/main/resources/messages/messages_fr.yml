@@ -117,6 +117,7 @@ claim:
   enter-warzone: "<#A8B5C7>Entrer dans <#FF6473>Zone de guerre</#FF6473>."
 
 bank:
+  withdraw-denied: "<#FF6473>Votre rôle ne permet pas de retirer de la banque de faction."
   balance: "<#F5B942>Solde bancaire de la faction : <#FFD878>{balance}</#FFD878>."
   deposited: "<#55D69E>Déposé <#FFD878>{amount}</#FFD878>. Nouveau solde : <#FFD878>{balance}</#FFD878>."
   withdrew: "<#55D69E>Retrait <#FFD878>{amount}</#FFD878>. Nouveau solde : <#FFD878>{balance}</#FFD878>."
@@ -283,6 +284,7 @@ ezcountdown:
   relation-truce: "<#FFD878>\ud83e\udd1d {source} et {target} ont appelé à une trêve !"
 
 merge:
+  chest-open: "<#FF6473>Un membre de cette faction a un coffre d'équipe ouvert. Réessayez une fois qu'il sera fermé."
   disabled: "La fusion de <#FF6473>Faction n'est pas activée sur ce serveur."
   request-sent: "<#55D69E>Demande de fusion envoyée à <#FFD878>{faction}<#55D69E>."
   request-received: >-
@@ -308,6 +310,7 @@ language:
   override-disabled: "<#FF6473>Les remplacements de langue par joueur sont d?sactiv?s sur ce serveur."
 custom:
   protection:
+    no-container: "<#FF6473>Vous ne pouvez pas accéder aux conteneurs ici."
     no-break: "<#FF6473>Vous ne pouvez pas casser de blocs sur ce territoire."
     no-place: "<#FF6473>Vous ne pouvez pas placer de blocs sur ce territoire."
     friendly-fire-disabled: "<#FF6473>Le tir ami est désactivé dans votre faction."

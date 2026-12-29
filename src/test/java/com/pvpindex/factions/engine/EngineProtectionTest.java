@@ -96,6 +96,11 @@ class EngineProtectionTest {
         when(repos.board()).thenReturn(board);
         when(config.isSafeZoneEnabled()).thenReturn(true);
         when(config.isWarZoneEnabled()).thenReturn(true);
+        // Mirror the shipped defaults.
+        when(config.isAllyBuildEnabled()).thenReturn(true);
+        when(config.isContainerProtectionEnabled()).thenReturn(true);
+        when(config.isSystemZoneContainerProtectionEnabled()).thenReturn(true);
+        when(config.isDecorationProtectionEnabled()).thenReturn(true);
 
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(block.getChunk()).thenReturn(chunk);
@@ -169,6 +174,144 @@ class EngineProtectionTest {
         myFaction.setRelationsJson(relationsJson);
     }
 
+    /** Both factions declare each other allies. */
+    private void ally() {
+        relate("{\"" + OTHER_FACTION + "\":\"ALLY\"}");
+        otherFaction.setRelationsJson("{\"" + MY_FACTION + "\":\"ALLY\"}");
+    }
+
+    private void placeChest() {
+        when(block.getState()).thenReturn(org.mockito.Mockito.mock(org.bukkit.block.Container.class));
+    }
+
+    private boolean openAllowed() {
+        final var event = org.mockito.Mockito.mock(org.bukkit.event.player.PlayerInteractEvent.class, inline());
+        when(event.getAction()).thenReturn(org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK);
+        when(event.getClickedBlock()).thenReturn(block);
+        when(event.getPlayer()).thenReturn(player);
+        engine.onContainerAccess(event);
+        return org.mockito.Mockito.mockingDetails(event).getInvocations().stream()
+            .noneMatch(i -> i.getMethod().getName().equals("setCancelled"));
+    }
+
+    @Nested
+    @DisplayName("containers and alliances")
+    class Containers {
+
+        @Test
+        void oneSidedAllyGrantsNothing() throws StorageException {
+            claim(OTHER_FACTION);
+            relate("{\"" + OTHER_FACTION + "\":\"ALLY\"}");
+            placeChest();
+            assertFalse(breakAllowed());
+            assertFalse(openAllowed());
+        }
+
+        @Test
+        void outsidersCannotOpenClaimedContainers() throws StorageException {
+            claim(OTHER_FACTION);
+            placeChest();
+            assertFalse(openAllowed());
+            playerModel.setFactionId(null);
+            assertFalse(openAllowed());
+        }
+
+        @Test
+        void wildernessAndOwnContainersOpen() throws StorageException {
+            placeChest();
+            assertTrue(openAllowed());
+            claim(MY_FACTION);
+            assertTrue(openAllowed());
+        }
+
+        @Test
+        void alliesMayBuildButNotUseContainersByDefault() throws StorageException {
+            claim(OTHER_FACTION);
+            ally();
+            assertTrue(breakAllowed());
+            placeChest();
+            assertFalse(openAllowed());
+            assertFalse(breakAllowed());
+        }
+
+        @Test
+        void alliesUseContainersWhenEnabled() throws StorageException {
+            when(config.isAllyContainerAccessEnabled()).thenReturn(true);
+            claim(OTHER_FACTION);
+            ally();
+            placeChest();
+            assertTrue(openAllowed());
+            assertTrue(breakAllowed());
+        }
+
+        @Test
+        void allyBuildingCanBeDisabled() throws StorageException {
+            when(config.isAllyBuildEnabled()).thenReturn(false);
+            claim(OTHER_FACTION);
+            ally();
+            assertFalse(breakAllowed());
+        }
+
+        @Test
+        void outsiderProtectionCanBeDisabled() throws StorageException {
+            when(config.isContainerProtectionEnabled()).thenReturn(false);
+            claim(OTHER_FACTION);
+            placeChest();
+            assertTrue(openAllowed());
+            assertFalse(breakAllowed());
+        }
+
+        @Test
+        void systemZoneContainersAreClosedUnlessConfigured() throws StorageException {
+            claim(FactionModel.SAFEZONE_ID);
+            placeChest();
+            assertFalse(openAllowed());
+            when(config.isSystemZoneContainerProtectionEnabled()).thenReturn(false);
+            assertTrue(openAllowed());
+        }
+
+        @Test
+        void outsidersCannotUseBucketsInClaims() throws StorageException {
+            claim(OTHER_FACTION);
+            final var event = org.mockito.Mockito.mock(
+                org.bukkit.event.player.PlayerBucketEmptyEvent.class, inline());
+            when(event.getPlayer()).thenReturn(player);
+            when(event.getBlock()).thenReturn(block);
+            engine.onBucketEmpty(event);
+            verify(event).setCancelled(true);
+        }
+
+        @Test
+        void outsidersCannotStripArmorStands() throws StorageException {
+            claim(OTHER_FACTION);
+            final var stand = org.mockito.Mockito.mock(org.bukkit.entity.ArmorStand.class);
+            final var location = org.mockito.Mockito.mock(Location.class);
+            when(location.getBlock()).thenReturn(block);
+            when(stand.getLocation()).thenReturn(location);
+            final var event = org.mockito.Mockito.mock(
+                org.bukkit.event.player.PlayerArmorStandManipulateEvent.class, inline());
+            when(event.getPlayer()).thenReturn(player);
+            when(event.getRightClicked()).thenReturn(stand);
+            engine.onArmorStandManipulate(event);
+            verify(event).setCancelled(true);
+        }
+
+        @Test
+        void outsidersCannotUseStorageMinecarts() throws StorageException {
+            claim(OTHER_FACTION);
+            final var cart = org.mockito.Mockito.mock(org.bukkit.entity.minecart.StorageMinecart.class);
+            final var location = org.mockito.Mockito.mock(Location.class);
+            when(location.getChunk()).thenReturn(chunk);
+            when(cart.getLocation()).thenReturn(location);
+            final var event = org.mockito.Mockito.mock(
+                org.bukkit.event.player.PlayerInteractEntityEvent.class, inline());
+            when(event.getPlayer()).thenReturn(player);
+            when(event.getRightClicked()).thenReturn(cart);
+            engine.onStorageEntityAccess(event);
+            verify(event).setCancelled(true);
+        }
+    }
+
     // -------------------------------------------------------------------------
 
     @Nested
@@ -198,7 +341,7 @@ class EngineProtectionTest {
         @DisplayName("ally territory is allowed")
         void allyTerritoryAllowed() throws StorageException {
             claim(OTHER_FACTION);
-            relate("{\"" + OTHER_FACTION + "\":\"ALLY\"}");
+            ally();
             assertTrue(breakAllowed());
         }
 
@@ -663,7 +806,7 @@ class EngineProtectionTest {
         void allyUnlock() throws StorageException {
             when(guard.isFactionRegion(blockLocation)).thenReturn(true);
             claim(OTHER_FACTION);
-            relate("{\"" + OTHER_FACTION + "\":\"ALLY\"}");
+            ally();
             final BlockBreakEvent event = breakEvent();
             when(event.isCancelled()).thenReturn(true);
             engine.onBlockBreakAllyUnlock(event);

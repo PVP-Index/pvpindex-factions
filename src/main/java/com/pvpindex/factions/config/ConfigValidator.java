@@ -102,6 +102,16 @@ public final class ConfigValidator {
         c.integer("factions.land.buffer-zone", 0, 0, 100);
         c.integer("factions.land.max-per-command", 200, 1, 100_000);
         c.bool("factions.economy.enabled", true);
+        c.bool("factions.protection.allies.build", true);
+        c.bool("factions.protection.decorations", true);
+        c.bool("factions.protection.borders.block-liquid-flow", true);
+        c.bool("factions.protection.borders.block-pistons", true);
+        c.bool("factions.protection.borders.block-dispensers", true);
+        c.bool("factions.fly.prevent-fall-damage", true);
+        c.bool("factions.power.reset-on-faction-create", false);
+        c.bool("factions.protection.containers.protect-from-outsiders", true);
+        c.bool("factions.protection.containers.allow-allies", false);
+        c.bool("factions.protection.containers.protect-system-zones", true);
         c.number("factions.economy.cost-create", 50.0, 0.0, Double.MAX_VALUE);
         c.number("factions.economy.cost-claim", 100.0, 0.0, Double.MAX_VALUE);
         c.bool("factions.economy.tax.enabled", false);

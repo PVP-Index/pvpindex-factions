@@ -1,5 +1,9 @@
 package com.pvpindex.factions.engine;
 
+import com.pvpindex.factions.scheduler.TaskScheduler;
+import com.pvpindex.factions.event.FactionLeaveEvent;
+import java.util.function.BooleanSupplier;
+import com.pvpindex.factions.service.ChestMergeGuard;
 import com.pvpindex.factions.service.TeamChestService;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +27,7 @@ import org.bukkit.plugin.Plugin;
  * <p>Each viewer works on a private copy of the stored contents, so a chest may only be
  * open by one player at a time; a second copy would overwrite the first one on save.
  */
-public class EngineTeamChests implements Listener {
+public class EngineTeamChests implements Listener, ChestMergeGuard {
 
     /** Result of {@link #openChest}. */
     public enum OpenResult {
@@ -37,6 +41,7 @@ public class EngineTeamChests implements Listener {
 
     private final TeamChestService teamChestService;
     private final Logger logger;
+    private TaskScheduler scheduler;
     private final Map<UUID, OpenChestSession> sessions = new ConcurrentHashMap<>();
     private final Map<ChestKey, UUID> locks = new ConcurrentHashMap<>();
 
@@ -58,8 +63,10 @@ public class EngineTeamChests implements Listener {
         }
         final ChestKey key = new ChestKey(factionId, chestName.toLowerCase(Locale.ROOT));
         // Lock before loading, so the contents cannot change between the read and the save.
-        if (locks.putIfAbsent(key, playerId) != null) {
-            return OpenResult.IN_USE;
+        synchronized (locks) {
+            if (locks.putIfAbsent(key, playerId) != null) {
+                return OpenResult.IN_USE;
+            }
         }
         boolean opened = false;
         try {
@@ -81,6 +88,37 @@ public class EngineTeamChests implements Listener {
                 sessions.remove(playerId);
                 locks.remove(key, playerId);
             }
+        }
+    }
+
+    @Override
+    public boolean isInUse(final String factionId) {
+        return locks.keySet().stream().anyMatch(key -> key.factionId().equals(factionId));
+    }
+
+    @Override
+    public boolean runIfIdle(final String factionId, final BooleanSupplier action) {
+        synchronized (locks) {
+            return !isInUse(factionId) && action.getAsBoolean();
+        }
+    }
+
+    public void setScheduler(final TaskScheduler scheduler) {
+        this.scheduler = scheduler;
+    }
+
+    /** Close the chest of a player who is no longer in the faction; the close event saves it. */
+    @EventHandler
+    public void onFactionLeave(final FactionLeaveEvent event) {
+        final OpenChestSession session = sessions.get(event.getPlayerUUID());
+        final Player player = session == null ? null : Bukkit.getPlayer(event.getPlayerUUID());
+        if (player == null || !session.key().factionId().equals(event.getFaction().getId())) {
+            return;
+        }
+        if (scheduler == null) {
+            player.closeInventory();
+        } else {
+            scheduler.runSyncForPlayer(player, player::closeInventory);
         }
     }
 

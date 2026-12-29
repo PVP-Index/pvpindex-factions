@@ -21,3 +21,6 @@ Config keys:
 - `factions.fly.enabled`
 - `factions.fly.disable-on-threat`
 - `factions.fly.require-own-territory`
+- `factions.fly.prevent-fall-damage`
+
+Flight switches off automatically when the player is no longer allowed to use it.
