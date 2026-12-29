@@ -73,6 +73,48 @@ class DatabaseManagerTest {
     }
 
     @Test
+    @DisplayName("a new database stores large team chests")
+    void newDatabaseStoresLargeChests() throws Exception {
+        manager.initialize(config, tempDir, logger);
+        final String contents = "x".repeat(200_000);
+
+        try (var conn = manager.getDataSource().getConnection(); var stmt = conn.createStatement()) {
+            stmt.executeUpdate("INSERT INTO team_chests (id, faction_id, name, contents) VALUES ('c', 'f', 'n', '"
+                + contents + "')");
+            assertEquals(contents, storedContents(stmt));
+        }
+    }
+
+    @Test
+    @DisplayName("an existing 64 KB team chest column is widened without losing data")
+    void existingChestColumnIsWidened() throws Exception {
+        final String url = "jdbc:h2:file:" + new File(tempDir, "test/data").getAbsolutePath()
+            + ";MODE=MySQL;NON_KEYWORDS=VALUE";
+        try (var conn = java.sql.DriverManager.getConnection(url, "sa", ""); var stmt = conn.createStatement()) {
+            // H2 treats TEXT as unlimited, so reproduce the MySQL limit with a sized column.
+            stmt.executeUpdate("CREATE TABLE team_chests (id VARCHAR(36) NOT NULL PRIMARY KEY, faction_id VARCHAR(36)"
+                + " NOT NULL, name VARCHAR(64) NOT NULL, contents VARCHAR(65535), created_at BIGINT NOT NULL DEFAULT 0)");
+            stmt.executeUpdate("INSERT INTO team_chests (id, faction_id, name, contents) VALUES ('c', 'f', 'n', 'old')");
+        }
+
+        manager.initialize(config, tempDir, logger);
+
+        try (var conn = manager.getDataSource().getConnection(); var stmt = conn.createStatement()) {
+            assertEquals("old", storedContents(stmt));
+            final String contents = "x".repeat(200_000);
+            stmt.executeUpdate("UPDATE team_chests SET contents = '" + contents + "' WHERE id = 'c'");
+            assertEquals(contents, storedContents(stmt));
+        }
+    }
+
+    private static String storedContents(final java.sql.Statement stmt) throws java.sql.SQLException {
+        try (var rows = stmt.executeQuery("SELECT contents FROM team_chests WHERE id = 'c'")) {
+            assertTrue(rows.next());
+            return rows.getString(1);
+        }
+    }
+
+    @Test
     void cachedReadsAreDetachedAndInvalidatedOnSave() throws Exception {
         manager.initialize(config, tempDir, logger);
         final SqlMetricsDataSource metrics = new SqlMetricsDataSource(manager.getDataSource(), logger);

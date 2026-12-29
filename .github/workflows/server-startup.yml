@@ -102,7 +102,18 @@ jobs:
           curl -fsSL \
             "https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar" \
             -o BuildTools.jar
-          java -jar BuildTools.jar --rev ${{ matrix.mc }} --nogui
+          # Use the runner's Maven. Otherwise BuildTools downloads one from
+          # archive.apache.org, which often resets or times out.
+          export M2_HOME="$(mvn -B -v | sed -n 's/^Maven home: //p')"
+          test -x "$M2_HOME/bin/mvn"
+          # Name the jar after the matrix version: --rev 26.4 can produce spigot-26.4.1.jar.
+          # Retry because BuildTools downloads over the network and connections get reset.
+          for attempt in 1 2 3; do
+            java -jar BuildTools.jar --rev ${{ matrix.mc }} --final-name spigot-${{ matrix.mc }}.jar --nogui && exit 0
+            echo "BuildTools attempt $attempt failed" >&2
+            sleep 30
+          done
+          exit 1
 
       - name: Install Spigot jar into server-env
         if: matrix.platform == 'spigot'

@@ -14,7 +14,7 @@ public class TeamChestModel extends Model {
         Map.entry("id", "VARCHAR(36) NOT NULL"),
         Map.entry("faction_id", "VARCHAR(36) NOT NULL"),
         Map.entry("name", "VARCHAR(64) NOT NULL"),
-        Map.entry("contents", "TEXT"),
+        Map.entry("contents", "LONGTEXT"),
         Map.entry("created_at", "BIGINT NOT NULL DEFAULT 0")
     );
 

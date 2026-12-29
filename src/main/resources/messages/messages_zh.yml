@@ -495,3 +495,6 @@ voice:
   left: "<gold>Factions <gray>· <yellow>Faction voice left."
   unavailable: "<gold>Factions <gray>· <red>Connect to Simple Voice Chat first."
   other-group: "<gold>Factions <gray>· <yellow>Leave your current voice group first."
+
+chest:
+  in-use: "<red>箱子 <yellow>{name}</yellow> 正在被其他成员使用。"

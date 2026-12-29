@@ -135,7 +135,7 @@ public final class DatabaseManager {
             stmt.executeUpdate(createTableSql("factions", FactionModel.COLUMNS, "id"));
             stmt.executeUpdate(createTableSql("faction_missions",
                 com.pvpindex.factions.data.model.FactionMissionModel.COLUMNS, "id"));
-            widenMissionContributors(stmt, logger);
+            widenToLongText(stmt, logger, "faction_missions", "contributors");
             ensureColumn(stmt, logger, "faction_missions", "cooldowns", "LONGTEXT");
             ensureColumn(stmt, logger, "faction_missions", "scale_members", "INT NOT NULL DEFAULT 1");
             ensureColumn(stmt, logger, "faction_missions", "member_cap", "BIGINT NOT NULL DEFAULT -1");
@@ -167,6 +167,7 @@ public final class DatabaseManager {
             ensureColumn(stmt, logger, "audit_logs", "chunk_x", "INT");
             ensureColumn(stmt, logger, "audit_logs", "chunk_z", "INT");
             stmt.executeUpdate(createTableSql("team_chests", TeamChestModel.COLUMNS, "id"));
+            widenToLongText(stmt, logger, "team_chests", "contents");
             ensureColumn(stmt, logger, "ranks", "permissions", "INT NOT NULL DEFAULT 7");
             ensureColumn(stmt, logger, "faction_inbox", "announcement", "TINYINT NOT NULL DEFAULT 0");
             ensureColumn(
@@ -292,17 +293,22 @@ public final class DatabaseManager {
         }
     }
 
-    private void widenMissionContributors(final Statement stmt, final Logger logger) {
+    /** Upgrades a column created as TEXT, which MySQL limits to 64 KB. Does nothing once it is large. */
+    private void widenToLongText(
+            final Statement stmt,
+            final Logger logger,
+            final String tableName,
+            final String columnName) {
         try {
             final int size;
-            try (var rows = stmt.executeQuery("SELECT contributors FROM faction_missions WHERE 1 = 0")) {
+            try (var rows = stmt.executeQuery("SELECT " + columnName + " FROM " + tableName + " WHERE 1 = 0")) {
                 size = rows.getMetaData().getColumnDisplaySize(1);
             }
             if (size <= 65535) {
-                stmt.executeUpdate("ALTER TABLE faction_missions MODIFY COLUMN contributors LONGTEXT");
+                stmt.executeUpdate("ALTER TABLE " + tableName + " MODIFY COLUMN " + columnName + " LONGTEXT");
             }
         } catch (SQLException e) {
-            logger.log(Level.WARNING, "Could not widen mission contributor storage", e);
+            logger.log(Level.WARNING, "Could not widen storage for " + tableName + "." + columnName, e);
         }
     }
 
