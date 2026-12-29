@@ -1,6 +1,6 @@
 package com.pvpindex.factions.engine;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -24,6 +24,7 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +59,8 @@ class EngineTeamChestsTest {
     @Mock private Inventory inventory;
     @Mock private ItemStack apple;
     @Mock private ItemStack sword;
+    @Mock private InventoryView view;
+    @Mock private Player other;
 
     private MockedStatic<Bukkit> bukkit;
     private EngineTeamChests engine;
@@ -68,6 +71,10 @@ class EngineTeamChestsTest {
         bukkit = mockStatic(Bukkit.class, inline());
         bukkit.when(() -> Bukkit.createInventory(any(Player.class), anyInt(), anyString()))
             .thenReturn(inventory);
+        when(player.openInventory(inventory)).thenReturn(view);
+        when(other.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(other.openInventory(inventory)).thenReturn(view);
+        when(inventory.getSize()).thenReturn(3);
         engine = new EngineTeamChests(service, Logger.getLogger("test"));
     }
 
@@ -78,12 +85,21 @@ class EngineTeamChestsTest {
 
     private InventoryCloseEvent closeEvent(final HumanEntity who, final ItemStack... contents) {
         final InventoryCloseEvent event = org.mockito.Mockito.mock(InventoryCloseEvent.class, inline());
-        final Inventory closing = org.mockito.Mockito.mock(Inventory.class);
-        when(closing.getSize()).thenReturn(contents.length);
-        when(closing.getContents()).thenReturn(contents);
+        when(inventory.getSize()).thenReturn(contents.length);
+        when(inventory.getContents()).thenReturn(contents);
         when(event.getPlayer()).thenReturn(who);
-        when(event.getInventory()).thenReturn(closing);
+        when(event.getInventory()).thenReturn(inventory);
         return event;
+    }
+
+    private void storedChest() {
+        when(service.getChestContents(FACTION_ID, CHEST)).thenReturn(Optional.of(List.of()));
+        when(service.setChestContents(anyString(), anyString(), anyList())).thenReturn(true);
+        when(inventory.getContents()).thenReturn(new ItemStack[] {apple});
+    }
+
+    private EngineTeamChests.OpenResult open(final Player who) {
+        return engine.openChest(who, FACTION_ID, CHEST, "Chest");
     }
 
     @Test
@@ -91,7 +107,7 @@ class EngineTeamChestsTest {
     void openMissingChest() {
         when(service.getChestContents(FACTION_ID, CHEST)).thenReturn(Optional.empty());
 
-        assertFalse(engine.openChest(player, FACTION_ID, CHEST, "Chest"));
+        assertEquals(EngineTeamChests.OpenResult.NOT_FOUND, open(player));
 
         verify(player, never()).openInventory(any(Inventory.class));
     }
@@ -101,7 +117,7 @@ class EngineTeamChestsTest {
     void openFillsInventory() {
         when(service.getChestContents(FACTION_ID, CHEST)).thenReturn(Optional.of(List.of(apple, sword)));
 
-        assertTrue(engine.openChest(player, FACTION_ID, CHEST, "Chest"));
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(player));
 
         bukkit.verify(() -> Bukkit.createInventory(player, 54, "Chest"));
         verify(inventory).setItem(0, apple);
@@ -178,6 +194,89 @@ class EngineTeamChestsTest {
         engine.openChest(player, FACTION_ID, CHEST, "Chest");
 
         engine.onInventoryClose(closeEvent(player, apple));
+
+        verify(service).setChestContents(eq(FACTION_ID), eq(CHEST), anyList());
+    }
+
+    @Test
+    @DisplayName("a second member cannot open a chest that is in use")
+    void secondViewerRefused() {
+        storedChest();
+        open(player);
+
+        assertEquals(EngineTeamChests.OpenResult.IN_USE, open(other));
+
+        verify(other, never()).openInventory(any(Inventory.class));
+        verify(service, times(1)).getChestContents(FACTION_ID, CHEST);
+    }
+
+    @Test
+    @DisplayName("the chest is free again once the viewer closes it")
+    void lockReleasedOnClose() {
+        storedChest();
+        open(player);
+        engine.onInventoryClose(closeEvent(player, apple));
+
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(other));
+    }
+
+    @Test
+    @DisplayName("a missing chest does not stay locked")
+    void lockReleasedWhenMissing() {
+        when(service.getChestContents(FACTION_ID, CHEST)).thenReturn(Optional.empty(), Optional.of(List.of()));
+        open(player);
+
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(other));
+    }
+
+    @Test
+    @DisplayName("a cancelled open does not stay locked or save")
+    void lockReleasedWhenCancelled() {
+        storedChest();
+        when(player.openInventory(inventory)).thenReturn(null);
+
+        assertEquals(EngineTeamChests.OpenResult.CANCELLED, open(player));
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(other));
+        verify(service, never()).setChestContents(anyString(), anyString(), anyList());
+    }
+
+    @Test
+    @DisplayName("reopening saves the previous session before loading again")
+    void reopenSavesFirst() {
+        storedChest();
+        open(player);
+
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(player));
+
+        final org.mockito.InOrder order = org.mockito.Mockito.inOrder(service);
+        order.verify(service).getChestContents(FACTION_ID, CHEST);
+        order.verify(service).setChestContents(eq(FACTION_ID), eq(CHEST), anyList());
+        order.verify(service).getChestContents(FACTION_ID, CHEST);
+    }
+
+    @Test
+    @DisplayName("closeAll saves open chests, closes them and releases the lock")
+    void closeAllSaves() {
+        storedChest();
+        bukkit.when(() -> Bukkit.getPlayer(player.getUniqueId())).thenReturn(player);
+        open(player);
+
+        engine.closeAll();
+
+        verify(service).setChestContents(eq(FACTION_ID), eq(CHEST), anyList());
+        verify(player).closeInventory();
+        assertEquals(EngineTeamChests.OpenResult.OPENED, open(other));
+    }
+
+    @Test
+    @DisplayName("closeAll still saves when the inventory cannot be closed")
+    void closeAllSurvivesCloseFailure() {
+        storedChest();
+        bukkit.when(() -> Bukkit.getPlayer(player.getUniqueId())).thenReturn(player);
+        org.mockito.Mockito.doThrow(new IllegalStateException("wrong thread")).when(player).closeInventory();
+        open(player);
+
+        engine.closeAll();
 
         verify(service).setChestContents(eq(FACTION_ID), eq(CHEST), anyList());
     }

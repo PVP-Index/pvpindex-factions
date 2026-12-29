@@ -56,13 +56,23 @@ public final class CmdChest extends FactionCommand {
             return;
         }
         final String title = "Faction Chest: " + ensured.get();
-        if (!teamChestsEngine.openChest(player, factionOpt.get().getId(), ensured.get(), title)) {
+        final EngineTeamChests.OpenResult result = teamChestsEngine.openChest(
+            player, factionOpt.get().getId(), ensured.get(), title);
+        if (result == EngineTeamChests.OpenResult.IN_USE) {
             MsgUtil.sendKey(
                 player,
-                "chest.not-found",
-                "<red>Chest <yellow>{name}</yellow> was not found.",
+                "chest.in-use",
+                "<red>Chest <yellow>{name}</yellow> is being used by another member.",
                 "name",
                 ensured.get());
+            return;
+        }
+        if (result == EngineTeamChests.OpenResult.NOT_FOUND) {
+            MsgUtil.sendKey(
+                player, "chest.not-found", "<red>Chest <yellow>{name}</yellow> was not found.", "name", ensured.get());
+            return;
+        }
+        if (result != EngineTeamChests.OpenResult.OPENED) {
             return;
         }
         MsgUtil.sendKey(player, "chest.opened", "<green>Opened chest <yellow>{name}</yellow>.", "name", ensured.get());

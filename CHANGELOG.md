@@ -6,7 +6,18 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
-## [1.2.0] - Unreleased
+## [1.2.1] - 2026-12-29
+
+### Fixed
+
+- Fix an item duplication in faction chests: only one member can have a chest open at a time,
+  and open chests are saved on shutdown (#67).
+- Fix very full faction chests failing to save on MySQL. The chest contents column is widened
+  to `LONGTEXT` on startup; existing contents are kept.
+- Existing message files are not modified. To translate or customize the new message, copy
+  `chest.in-use` from the bundled file. It shows in English otherwise.
+
+## [1.2.0] - 2026-12-23
 
 This release introduces cooperative missions, permanent faction upgrades, expanded raid controls and optional integrations. Back up your data before upgrading.
 

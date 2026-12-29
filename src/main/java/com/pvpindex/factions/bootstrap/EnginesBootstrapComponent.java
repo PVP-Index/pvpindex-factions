@@ -171,6 +171,11 @@ public final class EnginesBootstrapComponent extends AbstractBootstrapComponent 
 
     @Override
     public void stop(final BootstrapContext context) {
+        final EngineTeamChests teamChests = context.engines().getTeamChests();
+        if (teamChests != null) {
+            org.bukkit.event.HandlerList.unregisterAll(teamChests);
+            teamChests.closeAll();
+        }
         if (competitionTask != null) {
             competitionTask.cancel();
             competitionTask = null;

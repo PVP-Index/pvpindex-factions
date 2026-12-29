@@ -133,6 +133,8 @@ Requires Vault economy.
 | `/f chest create <name>` | `factions.cmd.chest.create` | Create a named faction chest (officer+). |
 | `/f chest delete <name>` | `factions.cmd.chest.delete` | Delete a named faction chest (officer+). |
 
+Only one member can have a given chest open at a time.
+
 ### `/f power`
 
 | Command | Permission | Description |

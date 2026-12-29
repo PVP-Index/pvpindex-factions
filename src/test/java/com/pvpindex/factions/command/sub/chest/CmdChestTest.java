@@ -45,8 +45,10 @@ class CmdChestTest extends CommandTestBase {
         when(cfg.getDefaultTeamChestName()).thenReturn("default");
         when(cfg.getMaxTeamChests()).thenReturn(1);
         when(factionService.getFactionByPlayer(uuid)).thenReturn(Optional.of(faction));
-        when(engine.openChest(player, "f1", "default", "Faction Chest: default")).thenReturn(true);
-        when(engine.openChest(player, "f1", "named", "Faction Chest: named")).thenReturn(true);
+        when(engine.openChest(player, "f1", "default", "Faction Chest: default"))
+            .thenReturn(EngineTeamChests.OpenResult.OPENED);
+        when(engine.openChest(player, "f1", "named", "Faction Chest: named"))
+            .thenReturn(EngineTeamChests.OpenResult.OPENED);
     }
 
     @StorageTest
@@ -54,6 +56,15 @@ class CmdChestTest extends CommandTestBase {
         when(chestService.ensureChestExistsForOpen("f1", "default")).thenReturn(Optional.of("default"));
         cmd.execute(ctx());
         verify(engine).openChest(player, "f1", "default", "Faction Chest: default");
+    }
+
+    @StorageTest
+    void openBusyChestTellsPlayer() {
+        when(chestService.ensureChestExistsForOpen("f1", "default")).thenReturn(Optional.of("default"));
+        when(engine.openChest(player, "f1", "default", "Faction Chest: default"))
+            .thenReturn(EngineTeamChests.OpenResult.IN_USE);
+        cmd.execute(ctx());
+        verify(player).sendMessage(org.mockito.ArgumentMatchers.argThat(componentContains("being used")));
     }
 
     @StorageTest
